@@ -3,7 +3,7 @@
 Reglas: personalizar la primera línea, máximo 3 mensajes por día, no insistir, responder siempre. No enviar nada sin que el fundador lo apruebe. Cambiar [nombre] y [negocio].
 
 ## Versión A: negocio con Instagram
-> Hola [nombre], vi [negocio] en Instagram, ¡se ve muy rico! Estoy probando un asistente de WhatsApp que recibe los pedidos (le pregunta al cliente qué quiere, calcula el total y le avisa a usted) para que no tenga que contestar uno por uno. Armé una demostración con su menú, ¿se la muestro? Es gratis y sin compromiso.
+> Hola [nombre], vi [negocio] en Instagram, ¡se ve muy rico! Estoy probando un asistente de WhatsApp que recibe los pedidos (le pregunta al cliente qué quiere, calcula el total y le avisa a usted) mientras usted atiende su negocio. Armé una demostración con su menú, ¿se la muestro? Es gratis y sin compromiso.
 
 ## Versión B: corta
 > Hola [nombre], ¿cómo recibe hoy los pedidos del almuerzo? Estoy construyendo un asistente para eso y me gustaría que lo probara gratis con su menú.

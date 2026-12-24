@@ -29,7 +29,7 @@ Clasificación: A = repartidor propio y también apps; B = repartidor propio sin
 
 ## Fase 1: salir a mostrarlo (26 dic al 3 ene)
 - [ ] Publicar la maqueta en Vercel (decisión 10 de `CLAUDE.md`) y presentarla desde el celular con el recorrido de 3 casos de la pantalla de escenarios. Esto reemplaza al video para presentar a los negocios; falta decidir si Instagram y los mensajes en frío usan el enlace, un video corto o ambos.
-- [ ] Perfil de Instagram: nombre, frase ("Pedidos por WhatsApp sin contestar uno por uno"), enlace `wa.me` a un WhatsApp Business con mensaje ya escrito, 2 o 3 publicaciones sobre el problema.
+- [ ] Perfil de Instagram: nombre, frase ("Qinti toma sus pedidos por WhatsApp mientras usted atiende su negocio"), enlace `wa.me` a un WhatsApp Business con mensaje ya escrito, 2 o 3 publicaciones sobre el problema.
 - [ ] Recorrer la zona y completar la hoja con 15 negocios.
 - [ ] Enviar los primeros 10 mensajes (3 por día) con el video.
 - [ ] Empezar la **cadena mínima** en `agent/`: webhook de WhatsApp → modelo con el menú → guardar el pedido → avisar al dueño. Sin panel, sin PIN. Capa de modelo intercambiable. Probar con Ollama.

@@ -2,7 +2,7 @@
 
 - **Usuario deseado:** `qinti` (si está tomado: `qinti.app` o `qintichat`). Verificar antes de publicar.
 - **Nombre:** Qinti | Pedidos por WhatsApp
-- **Bio:** Su asistente de WhatsApp para recibir pedidos sin contestar uno por uno. Hecho en Colombia. Escríbanos 👇
+- **Bio:** Qinti toma sus pedidos por WhatsApp mientras usted atiende su negocio. Hecho en Colombia. Escríbanos 👇
 - **Enlace:** `https://wa.me/57XXXXXXXXXX?text=Hola%2C%20quiero%20ver%20la%20demo` (reemplazar `57XXXXXXXXXX` por el número real; no subir el número real al repositorio).
 
 ## Primeras publicaciones

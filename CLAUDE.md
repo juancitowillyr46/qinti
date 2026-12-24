@@ -4,7 +4,7 @@
 
 ## Qué es Qinti
 Qinti (qinti = colibrí en quechua) es un asistente de WhatsApp con IA para negocios pequeños de Colombia.
-Promesa inicial: "Recibe tus pedidos por WhatsApp sin contestar uno por uno".
+Promesa inicial: "Qinti toma sus pedidos por WhatsApp mientras usted atiende su negocio". Es general para cualquier negocio que vende productos (restaurante, panadería, tienda); el ejemplo de cada rubro va en una segunda línea (ver `docs/BRIEF_DEMO.md`, sección 2).
 
 Estado: **validación**. No hay clientes ni producto en producción. Lo primero que se necesita es que un negocio real diga "quiero probarlo".
 

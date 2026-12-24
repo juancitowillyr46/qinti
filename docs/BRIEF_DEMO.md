@@ -16,7 +16,8 @@ Es la guía de la Fase 0 de `PLAN.md`. Léelo completo antes de diseñar o progr
 
 ## 2. Marca
 - **Nombre:** Qinti. En quechua, colibrí o picaflor: pequeño, rapidísimo, va de flor en flor. La metáfora es el agente atendiendo muchos clientes a la vez.
-- **Frase corta:** "Pedidos por WhatsApp sin contestar uno por uno."
+- **Frase corta (general):** "Qinti toma sus pedidos por WhatsApp mientras usted atiende su negocio." Sirve para cualquier negocio que vende productos; dice quién lo hace y lo que gana el dueño (tiempo), en positivo. Reemplaza a "Pedidos por WhatsApp sin contestar uno por uno" (decisión del fundador, 2026-12-23).
+- **Línea por rubro** (mensajes en frío, publicaciones y demo de cada negocio): restaurante: "El menú del día, los domicilios y el cierre, sin soltar la cocina." Otros rubros, cuando se validen.
 - **Personalidad:** cercana, ágil, confiable, respetuosa. **Se trata de usted** (así hablan los negocios en Colombia). Sin tecnicismos ni palabras como "plataforma" o "solución integral". El tratamiento podrá configurarse por negocio más adelante; la demo y los mensajes en frío usan usted.
 - **Quién lo lee:** dueños de comederos y negocios pequeños de Colombia, desde el celular, con poco tiempo.
 - **Reservado y fuera de esta marca:** "Chinca" (línea deportiva futura) y "Teño" (uso personal). No usarlos en materiales.
@@ -57,6 +58,7 @@ Una sans-serif amigable de Google Fonts (por ejemplo Nunito o Poppins). Incrusta
 - **Dos vistas en el mismo `index.html`:**
   - **Video (computador):** iPhone dibujado de 390 × 844 px, centrado y escalado para caber en la pantalla, con controles y tecla R.
   - **Celular (pantallas de hasta 600 px):** sin marco, el chat ocupa toda la pantalla. Abre en una pantalla de escenarios: arriba, el **recorrido para presentar** (3 casos numerados: `today-menu`, `orders-so-far`, `order-alert-and-close`; el cliente pide y paga, el dueño ve sus pedidos y cierra el día) y debajo los demás casos agrupados (Cliente, Dueño del negocio, Domiciliario), con el título y la línea `summary` de cada uno y el botón **Comenzar**. Al terminar un caso del recorrido, **Siguiente: [caso]**; al terminar cualquiera, **Volver a los escenarios** o **Repetir**; la flecha del encabezado también vuelve. El recorrido se define en `index.html` (no cambia `scenarios.js`). Se puede forzar con `?vista=celular` o `?vista=video`.
+- **Cómo se edita:** no se toca `demo/chat/index.html` a mano. La fuente está en `demo/chat/src/` (`index.template.html` más la fuente Nunito, licencia OFL) y se arma con `node demo/chat/src/build.js`, que incrusta la fuente para que la página funcione sin internet. `demo/chat/.vercelignore` deja `src/` fuera de lo publicado.
 - Los escenarios se leen de `demo/chat/scenarios.js` (formato en la sección 9). Cada mensaje del agente aparece tras "escribiendo…" de 1 a 2 s (campo `typingMs`). El **saludo programado** (`origin: "scheduled-greeting"`, `typingMs: 0`) aparece al instante, sin "escribiendo…".
 - Escenarios con `mode: "admin"` muestran una etiqueta discreta "Modo administrador", y con `mode: "courier"`, "Modo repartidor". Ninguno lleva saludo programado.
 - Los mensajes con `origin: "human"` muestran la etiqueta del campo `label` ("Atiende una persona") y se distinguen visualmente del agente.
@@ -101,7 +103,7 @@ Las conversaciones completas están en `demo/chat/scenarios.js` (fuente de verda
 
 ## 5. Instagram (`outreach/instagram.md`)
 - **Nombre:** "Qinti | Pedidos por WhatsApp".
-- **Bio:** "Su asistente de WhatsApp para recibir pedidos sin contestar uno por uno. Hecho en Colombia. Escríbanos 👇"
+- **Bio:** "Qinti toma sus pedidos por WhatsApp mientras usted atiende su negocio. Hecho en Colombia. Escríbanos 👇"
 - **Enlace:** `https://wa.me/57XXXXXXXXXX?text=Hola%2C%20quiero%20ver%20la%20demo` (el número real lo pone el fundador; no publicar números en el repositorio).
 - **Publicaciones iniciales:** (1) el video de la demo, (2) el problema: el menú en foto y el dueño contestando varios chats, (3) cómo se ve el aviso de pedido para el dueño.
 - Verificar que el usuario `qinti` esté libre; si no, probar `qinti.app` o `qintichat`.

@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<script>
+// Decide the view before the first paint, so the desktop layout never flashes on phones.
+// Automatic on narrow screens; force with ?vista=celular or ?vista=video.
+(function () {
+  var v = new URLSearchParams(location.search).get("vista");
+  if (v ? v === "celular" : window.matchMedia("(max-width: 600px)").matches) document.documentElement.classList.add("mobile");
+})();
+</script>
+<title>Qinti: maqueta del chat (demostración)</title>
+<style>
+/* Nunito, Copyright 2014 The Nunito Project Authors. SIL Open Font License 1.1 (https://openfontlicense.org). Latin subset, variable weight. */
+@font-face {
+  font-family: "Nunito";
+  src: url(data:font/woff2;base64,__NUNITO_WOFF2_BASE64__) format("woff2");
+  font-weight: 200 1000;
+  font-style: normal;
+}
+
+/* Tokens copied from brand/tokens.css (kept inline so this file works alone). */
+:root {
+  --qinti-emerald: #0E9F6E;
+  --qinti-magenta: #D6336C;
+  --qinti-ink: #14201B;
+  --qinti-bg: #F7F7F2;
+  --qinti-emerald-deep: #0B7A55;
+  --qinti-magenta-deep: #B4245A;
+  --qinti-ink-soft: #5B6B64;
+  --qinti-magenta-soft: #FBE6EE;
+  --qinti-emerald-soft: #E3F4EC;
+  --qinti-white: #FFFFFF;
+  --qinti-line: #DEDFD6;
+  --qinti-font: "Nunito", system-ui, "Segoe UI", Roboto, sans-serif;
+  --stage: #E8EAE1;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--stage);
+  color: var(--qinti-ink);
+  font-family: var(--qinti-font);
+  font-size: 17px;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  padding: 16px;
+}
+body.recording { cursor: none; }
+body.recording .controls { display: none; }
+
+/* ---------- Phone (generic iPhone-style frame, no brand marks) ---------- */
+.device {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 12px;
+  background: #1D1D1F;
+  border-radius: 64px;
+  box-shadow: 0 0 0 2px #8E8E93, 0 0 0 4px #3A3A3C, 0 24px 48px rgba(20, 32, 27, 0.18);
+}
+.side-btn { position: absolute; width: 4px; background: #8E8E93; border-radius: 2px; }
+.side-btn.action { left: -6px; top: 120px; height: 32px; }
+.side-btn.vol-up { left: -6px; top: 180px; height: 58px; }
+.side-btn.vol-down { left: -6px; top: 250px; height: 58px; }
+.side-btn.power { right: -6px; top: 200px; height: 92px; }
+.phone {
+  position: relative;
+  width: 390px;
+  height: 844px;
+  background: var(--qinti-bg);
+  border-radius: 52px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.status-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 54px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 30px 0 40px;
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--qinti-ink);
+  pointer-events: none;
+}
+.status-icons { display: flex; gap: 6px; align-items: center; }
+.status-icons svg { display: block; }
+.island {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 124px;
+  height: 36px;
+  margin-left: -62px;
+  background: #000;
+  border-radius: 20px;
+  z-index: 7;
+}
+.home-indicator {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  width: 136px;
+  height: 5px;
+  margin-left: -68px;
+  border-radius: 3px;
+  background: var(--qinti-ink);
+  z-index: 7;
+  pointer-events: none;
+}
+
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 56px 10px 10px 6px;
+  background: var(--qinti-white);
+  border-bottom: 1px solid var(--qinti-line);
+}
+.avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--qinti-emerald-deep);
+  color: var(--qinti-white);
+  font-weight: 800;
+  font-size: 17px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+.chat-title { min-width: 0; flex: 1 1 auto; }
+.header-icon {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  color: var(--qinti-ink);
+}
+.chat-sub.is-typing { color: var(--qinti-emerald-deep); font-weight: 700; }
+.chat-name { font-weight: 800; font-size: 18px; line-height: 1.2; }
+.chat-sub { font-size: 14px; color: var(--qinti-ink-soft); }
+.admin-tag {
+  display: none;
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--qinti-emerald-deep);
+  background: var(--qinti-emerald-soft);
+  border-radius: 999px;
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+.phone.admin .admin-tag, .phone.courier .admin-tag { display: inline-block; }
+.phone.admin .chat-sub, .phone.courier .chat-sub { display: none; }
+.phone.agent-typing .chat-sub { display: block; }
+.phone.agent-typing .admin-tag { display: none; }
+
+.chat {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 18px 14px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  scrollbar-width: none;
+}
+.chat::-webkit-scrollbar { display: none; }
+
+/* ---------- Composer (generic input bar; own style, not WhatsApp's) ---------- */
+.composer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 12px 34px;
+  background: var(--qinti-white);
+  border-top: 1px solid var(--qinti-line);
+}
+.composer-btn {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transition: transform 120ms ease, background 150ms ease, color 150ms ease;
+}
+.composer-attach { color: var(--qinti-ink-soft); border: 1.5px solid var(--qinti-line); }
+.composer-attach.pressed { background: var(--qinti-emerald-soft); color: var(--qinti-emerald-deep); transform: scale(0.92); }
+.composer-send { background: var(--qinti-line); color: var(--qinti-white); }
+.composer.has-text .composer-send { background: var(--qinti-ink); }
+.composer-send.pressed { transform: scale(0.88); }
+.composer-input {
+  flex: 1 1 auto;
+  min-height: 40px;
+  max-height: 116px;
+  overflow: hidden;
+  border: 1.5px solid var(--qinti-line);
+  border-radius: 20px;
+  padding: 8px 14px;
+  font-size: 16px;
+  line-height: 1.35;
+  background: var(--qinti-bg);
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.composer-placeholder { color: #8C968F; }
+.composer.has-text .composer-placeholder { display: none; }
+.composer-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.composer.is-typing .composer-input { border-color: var(--qinti-emerald); }
+.composer.is-typing .composer-text::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 1px;
+  vertical-align: text-bottom;
+  background: var(--qinti-emerald-deep);
+  animation: caret 900ms steps(1) infinite;
+}
+@keyframes caret { 50% { opacity: 0; } }
+.attach-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--qinti-emerald-deep);
+  background: var(--qinti-emerald-soft);
+  border-radius: 10px;
+  padding: 3px 8px;
+}
+
+/* ---------- Messages ---------- */
+.msg {
+  max-width: 82%;
+  display: flex;
+  flex-direction: column;
+  animation: pop 180ms ease-out;
+}
+.msg.left { align-self: flex-start; }
+.msg.right { align-self: flex-end; }
+.msg + .msg.same-side { margin-top: -3px; }
+
+@keyframes pop {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.bubble {
+  padding: 9px 13px 6px;
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+.left .bubble {
+  background: var(--qinti-white);
+  border: 1px solid var(--qinti-line);
+  border-bottom-left-radius: 6px;
+}
+.from-customer .bubble {
+  background: var(--qinti-magenta-soft);
+  border-bottom-right-radius: 6px;
+}
+.from-owner .bubble,
+.from-courier .bubble {
+  background: var(--qinti-emerald-soft);
+  border-bottom-right-radius: 6px;
+}
+.bubble strong { font-weight: 800; }
+
+.meta {
+  display: block;
+  text-align: right;
+  font-size: 13px;
+  color: var(--qinti-ink-soft);
+  margin-top: 2px;
+}
+
+.human .bubble {
+  border: 2px solid var(--qinti-magenta);
+  border-bottom-left-radius: 6px;
+}
+.human-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--qinti-magenta-deep);
+  margin-bottom: 2px;
+}
+.human-label::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--qinti-magenta);
+}
+
+/* Reply buttons under a business message (generic Qinti style). */
+.reply-buttons { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.reply-button {
+  font-size: 16px;
+  font-weight: 800;
+  text-align: center;
+  color: var(--qinti-emerald-deep);
+  background: var(--qinti-white);
+  border: 1.5px solid var(--qinti-emerald);
+  border-radius: 12px;
+  padding: 8px 12px;
+  transition: background 200ms ease, color 200ms ease, opacity 200ms ease, transform 120ms ease;
+}
+.reply-buttons.answered .reply-button { opacity: 0.4; }
+.reply-buttons.answered .reply-button.chosen {
+  opacity: 1;
+  background: var(--qinti-emerald-deep);
+  border-color: var(--qinti-emerald-deep);
+  color: var(--qinti-white);
+  transform: scale(0.97);
+}
+.reply-button.list-button { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.reply-button.list-button.chosen-list {
+  background: var(--qinti-emerald-deep);
+  border-color: var(--qinti-emerald-deep);
+  color: var(--qinti-white);
+}
+.list-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: rgba(20, 32, 27, 0.35);
+  display: flex;
+  align-items: flex-end;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.list-sheet-backdrop.open { opacity: 1; }
+.list-sheet {
+  width: 100%;
+  background: var(--qinti-white);
+  border-radius: 24px 24px 0 0;
+  padding: 10px 20px 44px;
+  transform: translateY(100%);
+  transition: transform 260ms cubic-bezier(.2, .8, .2, 1);
+}
+.list-sheet-backdrop.open .list-sheet { transform: none; }
+.sheet-grip { width: 40px; height: 5px; border-radius: 3px; background: var(--qinti-line); margin: 0 auto 12px; }
+.sheet-title { font-weight: 800; font-size: 18px; margin-bottom: 8px; }
+.sheet-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--qinti-line); }
+.sheet-row .radio {
+  width: 22px; height: 22px; flex: 0 0 auto;
+  border-radius: 50%;
+  border: 2px solid #9AA39E;
+  display: grid; place-items: center;
+}
+.sheet-row.selected .radio { border-color: var(--qinti-emerald-deep); }
+.sheet-row.selected .radio::after { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--qinti-emerald-deep); }
+.sheet-row-title { font-weight: 800; font-size: 17px; }
+.sheet-row-desc { font-size: 14px; color: var(--qinti-ink-soft); }
+.sheet-send {
+  margin-top: 12px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 16px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--qinti-line);
+  color: var(--qinti-ink-soft);
+}
+.sheet-send.ready { background: var(--qinti-emerald-deep); color: var(--qinti-white); }
+.sheet-send.pressed { transform: scale(0.97); }
+
+.doc-bubble { width: 290px; }
+.doc-file {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--qinti-bg);
+  border: 1px solid var(--qinti-line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+}
+.doc-icon { flex: 0 0 auto; width: 36px; height: 44px; }
+.doc-name { font-weight: 800; font-size: 15px; overflow-wrap: anywhere; }
+.doc-meta { font-size: 13px; color: var(--qinti-ink-soft); }
+
+.button-reply .bubble, .list-reply .bubble { box-shadow: inset 0 0 0 1.5px var(--qinti-magenta); }
+.choice-label { display: block; font-size: 13px; font-weight: 700; color: var(--qinti-magenta-deep); }
+
+.pin-dots { display: inline-flex; gap: 8px; padding: 6px 2px 2px; }
+.pin-dots span {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--qinti-ink);
+}
+
+/* ---------- Images drawn in HTML/CSS ---------- */
+.image-msg .bubble { padding: 6px 6px 4px; }
+
+.receipt {
+  width: 230px;
+  background: var(--qinti-white);
+  border: 2px dashed #B9BDB2;
+  border-radius: 12px;
+  padding: 14px 16px 12px;
+  text-align: center;
+}
+.receipt-title { font-size: 15px; font-weight: 800; color: var(--qinti-ink-soft); }
+.receipt-amount { font-size: 30px; font-weight: 800; margin: 6px 0 2px; letter-spacing: -0.5px; }
+.receipt-date { font-size: 14px; color: var(--qinti-ink-soft); }
+
+.board {
+  width: 236px;
+  background: #24332C;
+  border: 8px solid #8A6A45;
+  border-radius: 6px;
+  padding: 14px 14px 16px;
+  color: #F4F1E4;
+  transform: rotate(-1.2deg);
+  margin: 4px 2px;
+}
+.board-line { font-size: 16px; line-height: 1.5; }
+.board-line:first-child {
+  font-size: 19px;
+  font-weight: 800;
+  border-bottom: 2px solid rgba(244, 241, 228, 0.35);
+  padding-bottom: 4px;
+  margin-bottom: 6px;
+}
+
+/* ---------- Structured messages: sent as formatted text, the way WhatsApp delivers them ---------- */
+.formatted .bubble { min-width: 240px; }
+
+/* ---------- Opening and closing screens ---------- */
+.screen {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: var(--qinti-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 32px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 400ms ease;
+}
+.screen.show { opacity: 1; pointer-events: auto; }
+.screen .lockup { width: 250px; height: auto; }
+.screen .tagline {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 22px 0 0;
+  max-width: 290px;
+  text-wrap: balance;
+}
+.screen .bird-big { width: 140px; height: 140px; }
+.screen .cta {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.15;
+  margin: 18px 0 10px;
+  letter-spacing: -0.5px;
+  text-wrap: balance;
+}
+.screen .sub { font-size: 18px; color: var(--qinti-ink-soft); margin: 0 0 22px; max-width: 280px; }
+.screen .handle {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--qinti-white);
+  background: var(--qinti-magenta-deep);
+  border-radius: 999px;
+  padding: 6px 20px;
+}
+.screen .fineprint { position: absolute; bottom: 44px; left: 0; right: 0; margin: 0; font-size: 14px; color: var(--qinti-ink-soft); }
+.screen.show .glide { animation: glide 900ms cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes glide {
+  from { opacity: 0; transform: translate(-60px, 30px) rotate(-8deg); }
+  to { opacity: 1; transform: none; }
+}
+
+.empty {
+  margin: auto;
+  text-align: center;
+  color: var(--qinti-ink-soft);
+  max-width: 260px;
+}
+
+/* ---------- Controls ---------- */
+.controls {
+  width: 280px;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  font-size: 16px;
+}
+.controls h1 { font-size: 22px; margin: 0; font-weight: 800; }
+.controls label { display: block; font-weight: 700; margin-bottom: 6px; }
+.controls select {
+  width: 100%;
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid #B9BDB2;
+  border-radius: 10px;
+  background: var(--qinti-white);
+  color: var(--qinti-ink);
+}
+.speed { display: flex; border: 1px solid #B9BDB2; border-radius: 10px; overflow: hidden; }
+.speed button {
+  flex: 1;
+  font: inherit;
+  font-weight: 700;
+  padding: 8px 0;
+  border: 0;
+  background: var(--qinti-white);
+  color: var(--qinti-ink);
+  cursor: pointer;
+}
+.speed button + button { border-left: 1px solid #B9BDB2; }
+.speed button[aria-pressed="true"] { background: var(--qinti-ink); color: var(--qinti-bg); }
+.play {
+  font: inherit;
+  font-weight: 800;
+  font-size: 18px;
+  padding: 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--qinti-emerald-deep);
+  color: var(--qinti-white);
+  cursor: pointer;
+}
+.play:hover { background: #096646; }
+.toggle { display: flex; gap: 8px; align-items: center; font-weight: 400; }
+.toggle input { width: 18px; height: 18px; accent-color: var(--qinti-emerald-deep); }
+.hint { margin: 0; color: var(--qinti-ink-soft); font-size: 15px; }
+kbd {
+  font: inherit;
+  font-weight: 800;
+  border: 1px solid #B9BDB2;
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  padding: 0 6px;
+  background: var(--qinti-white);
+}
+:focus-visible { outline: 3px solid var(--qinti-magenta); outline-offset: 2px; }
+
+/* ---------- Phone view (real phone: no frame, scenario menu, case by case) ---------- */
+html.mobile body { display: block; padding: 0; height: 100dvh; overflow: hidden; background: var(--qinti-bg); }
+html.mobile body .controls,
+html.mobile body .side-btn,
+html.mobile body .status-bar,
+html.mobile body .island,
+html.mobile body .home-indicator { display: none; }
+html.mobile body .device { width: 100%; padding: 0; background: none; box-shadow: none; border-radius: 0; zoom: 1 !important; }
+html.mobile body .phone { width: 100%; height: 100dvh; border-radius: 0; }
+html.mobile body .chat-header { padding-top: calc(env(safe-area-inset-top, 0px) + 10px); }
+html.mobile body .composer { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); }
+html.mobile body .screen .fineprint { bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); }
+html.mobile body .header-back { cursor: pointer; }
+
+.menu-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: var(--qinti-bg);
+  display: none;
+  flex-direction: column;
+}
+html.mobile body .menu-screen.show { display: flex; }
+.menu-scroll { flex: 1 1 auto; overflow-y: auto; padding: calc(env(safe-area-inset-top, 0px) + 24px) 18px 16px; }
+.menu-logo { width: 140px; height: auto; display: block; }
+.menu-title { font-size: 26px; font-weight: 800; line-height: 1.2; margin: 18px 0 4px; }
+.menu-lead { margin: 0 0 8px; color: var(--qinti-ink-soft); }
+.menu-group { font-weight: 800; font-size: 15px; color: var(--qinti-emerald-deep); margin: 20px 0 8px; }
+.menu-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: var(--qinti-white);
+  border: 1.5px solid var(--qinti-line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+.menu-item .radio {
+  width: 22px; height: 22px; flex: 0 0 auto; margin-top: 1px;
+  border-radius: 50%;
+  border: 2px solid #9AA39E;
+  display: grid; place-items: center;
+}
+.menu-item[aria-checked="true"] { border-color: var(--qinti-emerald-deep); box-shadow: inset 0 0 0 1px var(--qinti-emerald-deep); }
+.menu-item[aria-checked="true"] .radio { border-color: var(--qinti-emerald-deep); }
+.menu-item[aria-checked="true"] .radio::after { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--qinti-emerald-deep); }
+.menu-item-title { display: block; font-weight: 800; font-size: 17px; line-height: 1.25; }
+.menu-item-sum { display: block; font-size: 15px; color: var(--qinti-ink-soft); margin-top: 2px; }
+/* Presentation route: a real sequence, so its steps are numbered instead of radio dots. */
+.menu-route-lead { margin: -4px 0 8px; font-size: 15px; color: var(--qinti-ink-soft); }
+.menu-item .step {
+  width: 26px; height: 26px; flex: 0 0 auto;
+  border-radius: 50%;
+  border: 2px solid var(--qinti-emerald-deep);
+  color: var(--qinti-emerald-deep);
+  font-weight: 800; font-size: 14px;
+  display: grid; place-items: center;
+}
+.menu-item[aria-checked="true"] .step { background: var(--qinti-emerald-deep); color: var(--qinti-white); }
+.menu-others { border-top: 1px solid var(--qinti-line); margin-top: 20px; }
+.menu-footer {
+  flex: 0 0 auto;
+  padding: 12px 18px calc(env(safe-area-inset-bottom, 0px) + 14px);
+  background: var(--qinti-white);
+  border-top: 1px solid var(--qinti-line);
+}
+.big-btn {
+  display: block;
+  width: 100%;
+  font: inherit;
+  font-weight: 800;
+  font-size: 18px;
+  padding: 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--qinti-emerald-deep);
+  color: var(--qinti-white);
+  cursor: pointer;
+}
+.big-btn[hidden] { display: none; }
+.big-btn.secondary { background: var(--qinti-white); color: var(--qinti-ink); border: 1.5px solid var(--qinti-line); margin-top: 8px; }
+
+.end-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 7;
+  background: var(--qinti-white);
+  border-top: 1px solid var(--qinti-line);
+  border-radius: 20px 20px 0 0;
+  padding: 16px 18px calc(env(safe-area-inset-bottom, 0px) + 14px);
+  box-shadow: 0 -8px 24px rgba(20, 32, 27, 0.12);
+  display: none;
+}
+html.mobile body .end-panel.show { display: block; }
+.end-title { font-weight: 800; font-size: 17px; margin: 0 0 10px; }
+
+@media (max-width: 760px) {
+  body { flex-direction: column; justify-content: flex-start; }
+  .controls { width: 390px; max-width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .msg, .screen.show .glide { animation: none; }
+  .screen, .reply-button, .list-sheet-backdrop, .list-sheet, .composer-btn { transition: none; }
+  .composer.is-typing .composer-text::after { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="device" id="device">
+<span class="side-btn action"></span><span class="side-btn vol-up"></span><span class="side-btn vol-down"></span><span class="side-btn power"></span>
+<main class="phone" id="phone" aria-label="Maqueta de chat de demostración">
+  <div class="island" aria-hidden="true"></div>
+  <div class="status-bar" aria-hidden="true">
+    <span id="status-time">12:00</span>
+    <span class="status-icons">
+      <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1.5 4.2a9.5 9.5 0 0 1 13 0"/><path d="M4.2 7a5.6 5.6 0 0 1 7.6 0"/><circle cx="8" cy="10" r="1.2" fill="currentColor" stroke="none"/></svg>
+      <svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x="0.5" y="0.5" width="22" height="12" rx="3.5" stroke="currentColor" opacity="0.45"/><rect x="2.5" y="2.5" width="16" height="8" rx="2" fill="currentColor"/><path d="M24.5 4.5v4c0.9-0.3 1.5-1.1 1.5-2s-0.6-1.7-1.5-2z" fill="currentColor" opacity="0.45"/></svg>
+    </span>
+  </div>
+  <div class="home-indicator" aria-hidden="true"></div>
+
+  <header class="chat-header">
+    <span class="header-icon header-back" id="header-back" aria-hidden="true">
+      <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg>
+    </span>
+    <div class="avatar" id="avatar" aria-hidden="true"></div>
+    <div class="chat-title">
+      <div class="chat-name" id="business-name"></div>
+      <div class="chat-sub" id="chat-sub">Asistente automático</div>
+      <span class="admin-tag" id="mode-tag">Modo administrador</span>
+    </div>
+    <span class="header-icon" aria-hidden="true">
+      <svg width="6" height="22" viewBox="0 0 6 22" fill="currentColor"><circle cx="3" cy="3" r="2.4"/><circle cx="3" cy="11" r="2.4"/><circle cx="3" cy="19" r="2.4"/></svg>
+    </span>
+  </header>
+
+  <section class="chat" id="chat" aria-live="polite"></section>
+
+  <div class="composer" id="composer" aria-hidden="true">
+    <span class="composer-btn composer-attach" id="composer-attach">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 2.5v13M2.5 9h13"/></svg>
+    </span>
+    <div class="composer-input">
+      <span class="composer-placeholder">Escriba un mensaje</span>
+      <span class="composer-text" id="composer-text"></span>
+    </div>
+    <span class="composer-btn composer-send" id="composer-send">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15V3M3.5 8.5 9 3l5.5 5.5"/></svg>
+    </span>
+  </div>
+
+  <div class="screen" id="opening" aria-hidden="true">
+    <svg class="lockup glide" viewBox="4 4 308 112" role="img" aria-label="Qinti">
+      <path fill="#0E9F6E" d="M60 54 C50 34 34 20 12 16 C18 36 34 52 60 54 Z"/>
+      <path fill="#0E9F6E" d="M60 38 C72 26 92 32 88 50 C84 66 62 80 30 104 C42 80 44 54 60 38 Z"/>
+      <path fill="#14201B" d="M86 39 L116 31 L87 46 Z"/>
+      <path fill="#D6336C" d="M86 51 C83 60 76 65 68 67 C73 60 78 55 86 51 Z"/>
+      <circle cx="76" cy="41" r="3" fill="#F7F7F2"/>
+      <g transform="translate(130 12)">
+        <g fill="none" stroke="#14201B" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="32" cy="53" r="26"/>
+          <path d="M46 67 L62 85"/>
+          <path d="M78 50 L78 80"/>
+          <path d="M96 50 L96 80 M96 63 C96 53 102 48 110 48 C118 48 124 53 124 63 L124 80"/>
+          <path d="M142 30 L142 70 C142 77 146 80 153 80 M133 49 L153 49"/>
+          <path d="M169 50 L169 80"/>
+        </g>
+        <circle cx="78" cy="33" r="5.5" fill="#14201B"/>
+        <circle cx="169" cy="33" r="5.5" fill="#14201B"/>
+      </g>
+    </svg>
+    <p class="tagline">Qinti toma sus pedidos por WhatsApp mientras usted atiende su negocio.</p>
+  </div>
+
+  <div class="screen" id="closing" aria-hidden="true">
+    <svg class="bird-big glide" viewBox="0 0 120 120" aria-hidden="true">
+      <path fill="#0E9F6E" d="M60 54 C50 34 34 20 12 16 C18 36 34 52 60 54 Z"/>
+      <path fill="#0E9F6E" d="M60 38 C72 26 92 32 88 50 C84 66 62 80 30 104 C42 80 44 54 60 38 Z"/>
+      <path fill="#14201B" d="M86 39 L116 31 L87 46 Z"/>
+      <path fill="#D6336C" d="M86 51 C83 60 76 65 68 67 C73 60 78 55 86 51 Z"/>
+      <circle cx="76" cy="41" r="3" fill="#F7F7F2"/>
+    </svg>
+    <p class="cta">Pruébelo con su menú</p>
+    <p class="sub">Qinti toma sus pedidos por WhatsApp mientras usted atiende su negocio.</p>
+    <span class="handle" id="handle"></span>
+    <p class="fineprint">Demostración con un negocio ficticio.</p>
+  </div>
+  <div class="menu-screen show" id="menu-screen">
+    <div class="menu-scroll">
+      <svg class="menu-logo" viewBox="4 4 308 112" role="img" aria-label="Qinti">
+        <path fill="#0E9F6E" d="M60 54 C50 34 34 20 12 16 C18 36 34 52 60 54 Z"/>
+        <path fill="#0E9F6E" d="M60 38 C72 26 92 32 88 50 C84 66 62 80 30 104 C42 80 44 54 60 38 Z"/>
+        <path fill="#14201B" d="M86 39 L116 31 L87 46 Z"/>
+        <path fill="#D6336C" d="M86 51 C83 60 76 65 68 67 C73 60 78 55 86 51 Z"/>
+        <circle cx="76" cy="41" r="3" fill="#F7F7F2"/>
+        <g transform="translate(130 12)">
+          <g fill="none" stroke="#14201B" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="32" cy="53" r="26"/><path d="M46 67 L62 85"/><path d="M78 50 L78 80"/>
+            <path d="M96 50 L96 80 M96 63 C96 53 102 48 110 48 C118 48 124 53 124 63 L124 80"/>
+            <path d="M142 30 L142 70 C142 77 146 80 153 80 M133 49 L153 49"/><path d="M169 50 L169 80"/>
+          </g>
+          <circle cx="78" cy="33" r="5.5" fill="#14201B"/><circle cx="169" cy="33" r="5.5" fill="#14201B"/>
+        </g>
+      </svg>
+      <h1 class="menu-title">Así funciona Qinti</h1>
+      <p class="menu-lead">Elija un caso y toque Comenzar. Negocio y datos ficticios.</p>
+      <div id="menu-list" role="radiogroup" aria-label="Escenarios"></div>
+    </div>
+    <div class="menu-footer"><button type="button" class="big-btn" id="menu-start">Comenzar</button></div>
+  </div>
+
+  <div class="end-panel" id="end-panel">
+    <p class="end-title" id="end-title">Fin de este caso</p>
+    <button type="button" class="big-btn" id="end-next" hidden>Siguiente caso</button>
+    <button type="button" class="big-btn" id="end-menu">Volver a los escenarios</button>
+    <button type="button" class="big-btn secondary" id="end-replay">Repetir</button>
+  </div>
+</main>
+</div>
+
+<aside class="controls" id="controls">
+  <h1>Maqueta del chat</h1>
+  <div>
+    <label for="scenario">Escenario</label>
+    <select id="scenario"></select>
+  </div>
+  <div>
+    <label id="speed-label">Velocidad</label>
+    <div class="speed" role="group" aria-labelledby="speed-label">
+      <button type="button" data-speed="0.5" aria-pressed="false">0,5x</button>
+      <button type="button" data-speed="1" aria-pressed="true">1x</button>
+      <button type="button" data-speed="2" aria-pressed="false">2x</button>
+    </div>
+  </div>
+  <div>
+    <label class="toggle"><input type="checkbox" id="use-opening" checked> Pantalla de apertura</label>
+    <label class="toggle"><input type="checkbox" id="use-closing" checked> Pantalla de cierre</label>
+  </div>
+  <button type="button" class="play" id="play">Iniciar</button>
+  <p class="hint">Pulse <kbd>R</kbd> para ocultar o mostrar estos controles al grabar.</p>
+</aside>
+
+
+<script src="scenarios.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  // Change before recording if the Instagram username is different.
+  var INSTAGRAM_HANDLE = "@qinti";
+  var OPENING_MS = 2000;
+
+  var SCENARIOS = window.SCENARIOS || [];
+  var DEFAULTS = Object.assign(
+    { typingMs: 1500, pauseMs: 900, readMs: 1200, endPauseMs: 2500 },
+    window.SCENARIO_DEFAULTS || {}
+  );
+
+  var $ = function (id) { return document.getElementById(id); };
+  var phone = $("phone"), chat = $("chat"), opening = $("opening"), closing = $("closing");
+  var select = $("scenario"), playBtn = $("play"), statusTime = $("status-time");
+  var useOpening = $("use-opening"), useClosing = $("use-closing");
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var speed = 1;
+  // Phone view: decided in <head> before the first paint.
+  var isMobile = document.documentElement.classList.contains("mobile");
+  var openingShown = false;
+  var lastButtons = null;
+  var lastList = null;
+  var runId = 0;
+  var CANCELLED = {};
+
+  $("handle").textContent = INSTAGRAM_HANDLE;
+
+  // ---------- Helpers ----------
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function money(n) {
+    var s = String(Math.round(Number(n) || 0));
+    return "$" + s.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  }
+
+  // Safe rich text: only "\n" and **bold**; everything else stays plain text.
+  function richText(text) {
+    var frag = document.createDocumentFragment();
+    String(text || "").split("\n").forEach(function (line, i) {
+      if (i > 0) frag.appendChild(document.createElement("br"));
+      line.split(/(\*\*[^*]+\*\*)/).forEach(function (part) {
+        if (!part) return;
+        var bold = /^\*\*([^*]+)\*\*$/.exec(part);
+        frag.appendChild(bold ? el("strong", null, bold[1]) : document.createTextNode(part));
+      });
+    });
+    return frag;
+  }
+
+  function sleep(ms, id) {
+    return new Promise(function (resolve, reject) {
+      setTimeout(function () {
+        if (id === runId) resolve(); else reject(CANCELLED);
+      }, Math.max(0, ms) / speed);
+    });
+  }
+
+  function scrollToY(y) {
+    if (reduceMotion) chat.scrollTop = y;
+    else chat.scrollTo({ top: y, behavior: "smooth" });
+  }
+
+  function scrollToEnd() {
+    if (reduceMotion) chat.scrollTop = chat.scrollHeight;
+    else chat.scrollTo({ top: chat.scrollHeight, behavior: "smooth" });
+  }
+
+  function current() {
+    return SCENARIOS.find(function (s) { return s.id === select.value; }) || SCENARIOS[0];
+  }
+
+  // ---------- Rendering ----------
+  function sideOf(m) { return m.from === "business" ? "left" : "right"; }
+
+  function wrap(m, extraClass) {
+    var row = el("div", "msg " + sideOf(m) + " from-" + m.from + (extraClass ? " " + extraClass : ""));
+    var last = chat.lastElementChild;
+    if (last && last.classList.contains(sideOf(m))) row.classList.add("same-side");
+    return row;
+  }
+
+  function meta(m) { return el("span", "meta", m.time || ""); }
+
+  function renderText(m) {
+    var isHuman = m.from === "business" && m.origin === "human";
+    var row = wrap(m, isHuman ? "human" : "");
+    var bubble = el("div", "bubble");
+    if (isHuman) bubble.appendChild(el("div", "human-label", m.label || "Atiende una persona"));
+    if (m.masked) {
+      var dots = el("span", "pin-dots");
+      dots.setAttribute("aria-label", "PIN oculto");
+      var count = Math.max(4, Array.from(String(m.text || "")).length);
+      for (var i = 0; i < count; i++) dots.appendChild(el("span"));
+      bubble.appendChild(dots);
+    } else {
+      var body = el("div");
+      body.appendChild(richText(m.text));
+      bubble.appendChild(body);
+    }
+    bubble.appendChild(meta(m));
+    row.appendChild(bubble);
+    return row;
+  }
+
+  function addList(row, m) {
+    var group = el("div", "reply-buttons");
+    var btn = el("div", "reply-button list-button");
+    var icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    icon.setAttribute("viewBox", "0 0 16 12");
+    icon.setAttribute("width", "16");
+    icon.setAttribute("height", "12");
+    icon.setAttribute("aria-hidden", "true");
+    [1, 6, 11].forEach(function (y) {
+      var line = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      line.setAttribute("d", "M1 " + y + " H15");
+      line.setAttribute("stroke", "currentColor");
+      line.setAttribute("stroke-width", "2");
+      line.setAttribute("stroke-linecap", "round");
+      icon.appendChild(line);
+    });
+    btn.appendChild(icon);
+    btn.appendChild(el("span", null, m.list.button));
+    group.appendChild(btn);
+    row.appendChild(group);
+    lastList = { list: m.list, button: btn };
+    return row;
+  }
+
+  function addButtons(row, m) {
+    if (m.list && m.list.rows) addList(row, m);
+    if (!m.buttons || !m.buttons.length) return row;
+    var group = el("div", "reply-buttons");
+    group.setAttribute("role", "group");
+    m.buttons.forEach(function (b) {
+      var btn = el("div", "reply-button", b.title);
+      btn.dataset.buttonId = b.id;
+      group.appendChild(btn);
+    });
+    row.appendChild(group);
+    lastButtons = group;
+    return row;
+  }
+
+  // Structured data (from the database) becomes a formatted text message, as WhatsApp would show it.
+  function textBubble(m, text) {
+    var row = wrap(m, "formatted");
+    var bubble = el("div", "bubble");
+    var body = el("div");
+    body.appendChild(richText(text));
+    bubble.appendChild(body);
+    bubble.appendChild(meta(m));
+    row.appendChild(bubble);
+    return row;
+  }
+
+  function orderText(o) {
+    var lines = ["**" + (o.heading || "Pedido nuevo") + " #" + o.number + "**"];
+    lines.push("Cliente: " + (o.customer || ""));
+    (o.items || []).forEach(function (it) { lines.push("• " + it); });
+    lines.push("Entrega: " + (o.modality === "pickup" ? "recoger en el local" : "domicilio"));
+    if (o.address) lines.push("Dirección: " + o.address);
+    if (o.payment) lines.push("Pago: " + o.payment);
+    lines.push("**Total: " + money(o.total) + "**");
+    if (o.footer) lines.push("", o.footer);
+    return lines.join("\n");
+  }
+
+  function closingText(c) {
+    var lines = ["**" + (c.title || "Cierre de hoy") + "**", "**Total: " + money(c.total) + "** en " + (c.orders || 0) + " pedidos", ""];
+    (c.byPayment || []).forEach(function (p) { lines.push("• " + p.label + ": " + money(p.amount)); });
+    lines.push("");
+    if (c.delivery != null) lines.push("Domicilios: " + c.delivery);
+    if (c.pickup != null) lines.push("Para recoger: " + c.pickup);
+    if (c.topItem) lines.push("Más pedido: " + c.topItem);
+    if (c.peakHours) lines.push("Hora pico: " + c.peakHours);
+    if (c.cancelledNote) lines.push("", c.cancelledNote);
+    if (c.reconcileNote) lines.push(c.reconcileNote);
+    if (c.disclaimer) lines.push(c.disclaimer);
+    return lines.join("\n");
+  }
+
+  function menuText(mn) {
+    var lines = ["**" + (mn.title || "Menú de hoy") + "**", ""];
+    if (mn.daily) {
+      lines.push("**" + mn.daily.name + ": " + money(mn.daily.price) + "**");
+      (mn.daily.lines || []).forEach(function (l) { lines.push(l); });
+    }
+    if (mn.aLaCarte && mn.aLaCarte.length) {
+      lines.push("", "**A la carta**");
+      mn.aLaCarte.forEach(function (d) {
+        lines.push("• " + d.name + ": " + money(d.price) + (d.detail ? " (" + d.detail.charAt(0).toLowerCase() + d.detail.slice(1) + ")" : ""));
+      });
+    }
+    if (mn.note) lines.push("", mn.note);
+    if (mn.footer) lines.push("", mn.footer);
+    return lines.join("\n");
+  }
+
+  function ordersText(o) {
+    var lines = ["**" + (o.title || "Pedidos de hoy") + (o.asOf ? ", hasta las " + o.asOf : "") + "**"];
+    (o.groups || []).forEach(function (g) {
+      var list = g.orders || [];
+      lines.push("", "**" + g.label + " (" + list.length + ")**");
+      list.forEach(function (it) {
+        lines.push("• #" + it.number + " " + it.customer + (it.detail ? ": " + it.detail : "") + (it.total != null ? ", " + money(it.total) : ""));
+      });
+    });
+    var sm = o.summary;
+    if (sm) {
+      if (sm.byPayment && sm.byPayment.length) {
+        lines.push("", "**Medios de pago**");
+        sm.byPayment.forEach(function (p) { lines.push("• " + p.label + ": " + money(p.amount)); });
+        if (sm.total != null) lines.push("**Total hasta ahora: " + money(sm.total) + "**");
+      }
+      lines.push("", "**Domicilios**");
+      if (sm.delivery != null) lines.push("• A domicilio: " + sm.delivery);
+      if (sm.pickup != null) lines.push("• Para recoger: " + sm.pickup);
+      if (sm.deliveryFees != null) lines.push("• Recaudo de domicilios: " + money(sm.deliveryFees));
+      (sm.courierCash || []).forEach(function (c) { lines.push("• Efectivo que debe entregar " + c.name + ": " + money(c.amount)); });
+    }
+    if (o.note) lines.push("", o.note);
+    return lines.join("\n");
+  }
+
+  function renderDocument(m) {
+    var d = m.document || {};
+    var row = wrap(m, "image-msg");
+    var bubble = el("div", "bubble doc-bubble");
+    var file = el("div", "doc-file");
+    var ns = "http://www.w3.org/2000/svg";
+    var icon = document.createElementNS(ns, "svg");
+    icon.setAttribute("viewBox", "0 0 36 44");
+    icon.setAttribute("class", "doc-icon");
+    icon.setAttribute("aria-hidden", "true");
+    var sheet = document.createElementNS(ns, "path");
+    sheet.setAttribute("d", "M4 2 H24 L34 12 V40 a2 2 0 0 1 -2 2 H4 a2 2 0 0 1 -2 -2 V4 a2 2 0 0 1 2 -2 Z");
+    sheet.setAttribute("fill", "#0B7A55");
+    var fold = document.createElementNS(ns, "path");
+    fold.setAttribute("d", "M24 2 V10 a2 2 0 0 0 2 2 H34 Z");
+    fold.setAttribute("fill", "#E3F4EC");
+    var grid = document.createElementNS(ns, "path");
+    grid.setAttribute("d", "M9 20 H27 M9 26 H27 M9 32 H27 M15 18 V35 M21 18 V35");
+    grid.setAttribute("stroke", "#FFFFFF");
+    grid.setAttribute("stroke-width", "1.8");
+    [sheet, fold, grid].forEach(function (n) { icon.appendChild(n); });
+    file.appendChild(icon);
+    var info = el("div");
+    info.appendChild(el("div", "doc-name", d.fileName || "archivo"));
+    info.appendChild(el("div", "doc-meta", [d.kindLabel, d.size].filter(Boolean).join(", ")));
+    file.appendChild(info);
+    bubble.appendChild(file);
+    if (m.text) {
+      var cap = el("div");
+      cap.appendChild(richText(m.text));
+      bubble.appendChild(cap);
+    }
+    bubble.appendChild(meta(m));
+    row.appendChild(bubble);
+    return row;
+  }
+
+  function renderListReply(m) {
+    var row = wrap(m, "list-reply");
+    var bubble = el("div", "bubble");
+    bubble.appendChild(el("span", "choice-label", "Opción elegida"));
+    bubble.appendChild(el("div", null, m.text));
+    bubble.appendChild(meta(m));
+    row.appendChild(bubble);
+    return row;
+  }
+
+  // Composer: the person types the message letter by letter, then taps send.
+  var composer = $("composer"), composerText = $("composer-text");
+  var composerSend = $("composer-send"), composerAttach = $("composer-attach");
+
+  function clearComposer() {
+    composer.classList.remove("has-text", "is-typing");
+    composerText.replaceChildren();
+    composerSend.classList.remove("pressed");
+    composerAttach.classList.remove("pressed");
+  }
+
+  async function pressSend(id) {
+    await sleep(250, id);
+    composerSend.classList.add("pressed");
+    await sleep(160, id);
+    clearComposer();
+  }
+
+  async function typeInComposer(m, pause, id) {
+    await sleep(pause * 0.4, id);
+    var full = m.masked ? Array(Math.max(4, Array.from(String(m.text || "")).length) + 1).join("•")
+                        : String(m.text || "").replace(/\*\*/g, "");
+    var chars = Array.from(full);
+    var per = Math.min(45, 2200 / Math.max(1, chars.length));
+    composer.classList.add("is-typing");
+    for (var i = 0; i < chars.length; i++) {
+      composerText.textContent += chars[i];
+      composer.classList.add("has-text");
+      await sleep(per, id);
+    }
+    composer.classList.remove("is-typing");
+    await pressSend(id);
+  }
+
+  async function attachInComposer(m, pause, id) {
+    await sleep(pause * 0.35, id);
+    composerAttach.classList.add("pressed");
+    await sleep(350, id);
+    composerAttach.classList.remove("pressed");
+    var chip = el("span", "attach-chip", m.image && m.image.kind === "menu-board" ? "Foto del menú" : "Imagen: comprobante");
+    composerText.appendChild(chip);
+    composer.classList.add("has-text");
+    await sleep(Math.max(500, pause * 0.4), id);
+    await pressSend(id);
+  }
+
+  // Animated list sheet: opens from the bottom, selects the row, closes.
+  async function playListChoice(m, id) {
+    var pause = m.pauseMs != null ? m.pauseMs : DEFAULTS.pauseMs;
+    await sleep(pause * 0.25, id);
+    lastList.button.classList.add("chosen-list");
+    var backdrop = el("div", "list-sheet-backdrop");
+    var sheet = el("div", "list-sheet");
+    sheet.appendChild(el("div", "sheet-grip"));
+    sheet.appendChild(el("div", "sheet-title", lastList.list.title || lastList.list.button));
+    var chosen = null;
+    lastList.list.rows.forEach(function (r) {
+      var rowEl = el("div", "sheet-row");
+      rowEl.appendChild(el("span", "radio"));
+      var txt = el("div");
+      txt.appendChild(el("div", "sheet-row-title", r.title));
+      if (r.description) txt.appendChild(el("div", "sheet-row-desc", r.description));
+      rowEl.appendChild(txt);
+      sheet.appendChild(rowEl);
+      if (r.id === m.rowId) chosen = rowEl;
+    });
+    var send = el("div", "sheet-send", "Enviar");
+    sheet.appendChild(send);
+    backdrop.appendChild(sheet);
+    phone.appendChild(backdrop);
+    backdrop.offsetHeight; // start the transition
+    backdrop.classList.add("open");
+    await sleep(pause * 0.3, id);
+    if (chosen) chosen.classList.add("selected");
+    send.classList.add("ready");
+    await sleep(pause * 0.2, id);
+    send.classList.add("pressed");
+    await sleep(pause * 0.1, id);
+    backdrop.classList.remove("open");
+    await sleep(pause * 0.15, id);
+    backdrop.remove();
+    lastList.button.classList.remove("chosen-list");
+  }
+
+  function renderButtonReply(m) {
+    var row = wrap(m, "button-reply");
+    var bubble = el("div", "bubble");
+    bubble.appendChild(el("span", "choice-label", "Opción elegida"));
+    bubble.appendChild(el("div", null, m.text));
+    bubble.appendChild(meta(m));
+    row.appendChild(bubble);
+    return row;
+  }
+
+  function renderImage(m) {
+    var row = wrap(m, "image-msg");
+    var bubble = el("div", "bubble");
+    var img = m.image || {};
+    var box;
+    if (img.kind === "payment-receipt") {
+      box = el("div", "receipt");
+      box.appendChild(el("div", "receipt-title", img.title || "Comprobante de pago (ejemplo)"));
+      box.appendChild(el("div", "receipt-amount", money(img.amount)));
+      box.appendChild(el("div", "receipt-date", img.date || "Fecha de ejemplo"));
+    } else if (img.kind === "menu-board") {
+      box = el("div", "board");
+      (img.lines || []).forEach(function (line) { box.appendChild(el("div", "board-line", line)); });
+    } else {
+      box = el("div", "receipt", m.alt || "Imagen");
+    }
+    box.setAttribute("role", "img");
+    box.setAttribute("aria-label", m.alt || "");
+    bubble.appendChild(box);
+    bubble.appendChild(meta(m));
+    row.appendChild(bubble);
+    return row;
+  }
+
+  function render(m) {
+    var row;
+    switch (m.type) {
+      case "image": row = renderImage(m); break;
+      case "order-card": row = textBubble(m, orderText(m.order || {})); break;
+      case "closing-card": row = textBubble(m, closingText(m.closing || {})); break;
+      case "menu-card": row = textBubble(m, menuText(m.menu || {})); break;
+      case "orders-card": row = textBubble(m, ordersText(m.orders || {})); break;
+      case "button-reply": row = renderButtonReply(m); break;
+      case "list-reply": row = renderListReply(m); break;
+      case "document": row = renderDocument(m); break;
+      default: row = renderText(m);
+    }
+    return m.from === "business" ? addButtons(row, m) : row;
+  }
+
+  // ---------- Playback ----------
+  function setHeaderTyping(on) {
+    var sub = $("chat-sub");
+    sub.textContent = on ? "escribiendo…" : "Asistente automático";
+    sub.classList.toggle("is-typing", on);
+    phone.classList.toggle("agent-typing", on);
+  }
+
+  function setHeader(s) {
+    var b = (s && s.business) || {};
+    $("avatar").textContent = b.initials || "";
+    $("business-name").textContent = b.name || "";
+    var mode = s && s.mode;
+    phone.classList.toggle("admin", mode === "admin");
+    phone.classList.toggle("courier", mode === "courier");
+    $("mode-tag").textContent = mode === "courier" ? "Modo repartidor" : "Modo administrador";
+  }
+
+  function reset() {
+    runId++;
+    chat.replaceChildren();
+    lastButtons = null;
+    lastList = null;
+    clearComposer();
+    setHeaderTyping(false);
+    $("end-panel").classList.remove("show");
+    chat.style.paddingBottom = "";
+    var oldSheet = phone.querySelector(".list-sheet-backdrop");
+    if (oldSheet) oldSheet.remove();
+    opening.classList.remove("show");
+    closing.classList.remove("show");
+    var s = current();
+    setHeader(s);
+    var first = s && s.messages && s.messages.find(function (m) { return m.time; });
+    statusTime.textContent = first ? first.time : "12:00";
+    if (!s) {
+      chat.appendChild(el("p", "empty", "No se encontraron escenarios. Revise que scenarios.js esté en la misma carpeta que este archivo."));
+    }
+  }
+
+  async function play() {
+    reset();
+    var id = runId;
+    var s = current();
+    if (!s) return;
+    playBtn.textContent = "Reiniciar";
+    try {
+      if (useOpening.checked && !(isMobile && openingShown)) {
+        openingShown = true;
+        opening.classList.add("show");
+        await sleep(OPENING_MS, id);
+        opening.classList.remove("show");
+        await sleep(400, id);
+      }
+      for (var i = 0; i < s.messages.length; i++) {
+        var m = s.messages[i];
+        if (m.from === "business") {
+          var t = m.typingMs != null ? m.typingMs : DEFAULTS.typingMs;
+          if (t > 0) {
+            // Only the header shows "escribiendo…"; no bubble in the chat.
+            setHeaderTyping(true);
+            await sleep(t, id);
+            setHeaderTyping(false);
+          }
+        } else if (m.type === "list-reply" && lastList) {
+          await playListChoice(m, id);
+        } else if (m.type === "button-reply" && lastButtons) {
+          // Show the tap first, then the reply bubble.
+          var pause = m.pauseMs != null ? m.pauseMs : DEFAULTS.pauseMs;
+          await sleep(pause * 0.6, id);
+          lastButtons.classList.add("answered");
+          lastButtons.querySelectorAll(".reply-button").forEach(function (b) {
+            b.classList.toggle("chosen", b.dataset.buttonId === m.buttonId);
+          });
+          await sleep(pause * 0.4, id);
+        } else {
+          var p = m.pauseMs != null ? m.pauseMs : DEFAULTS.pauseMs;
+          if (m.type === "text") await typeInComposer(m, p, id);
+          else if (m.type === "image") await attachInComposer(m, p, id);
+          else await sleep(p, id);
+        }
+        var node = render(m);
+        chat.appendChild(node);
+        if (m.time) statusTime.textContent = m.time;
+        var read = m.readMs != null ? m.readMs : DEFAULTS.readMs;
+        if (node.offsetHeight > chat.clientHeight * 0.85) {
+          // Tall card: show its top first, then move to the end halfway through the reading time.
+          scrollToY(node.offsetTop - chat.offsetTop - 12);
+          await sleep(read / 2, id);
+          scrollToEnd();
+          await sleep(read / 2, id);
+        } else {
+          scrollToEnd();
+          await sleep(read, id);
+        }
+      }
+      await sleep(DEFAULTS.endPauseMs, id);
+      if (useClosing.checked) closing.classList.add("show");
+      if (isMobile) showEndPanel();
+      document.title = "Qinti: maqueta del chat (fin)";
+    } catch (e) {
+      if (e !== CANCELLED) throw e;
+    }
+  }
+
+  // ---------- Fit: scale the whole phone uniformly so it keeps its shape on short screens ----------
+  var device = $("device");
+  function fitDevice() {
+    if (isMobile) { device.style.zoom = "1"; return; }
+    var h = 844 + 24 + 8, w = 390 + 24 + 8, margin = 32;
+    var scale = Math.min(1, (window.innerHeight - margin) / h, (window.innerWidth - margin) / w);
+    device.style.zoom = String(Math.max(0.4, scale));
+  }
+  window.addEventListener("resize", fitDevice);
+  fitDevice();
+
+  // ---------- Controls ----------
+  SCENARIOS.forEach(function (s, i) {
+    var opt = el("option", null, (i + 1) + ". " + s.title);
+    opt.value = s.id;
+    select.appendChild(opt);
+  });
+
+  function setSpeed(value) {
+    speed = Number(value) || 1;
+    document.querySelectorAll(".speed button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(Number(b.dataset.speed) === speed));
+    });
+  }
+
+  document.querySelectorAll(".speed button").forEach(function (b) {
+    b.addEventListener("click", function () { setSpeed(b.dataset.speed); });
+  });
+  playBtn.addEventListener("click", play);
+  select.addEventListener("change", function () { reset(); playBtn.textContent = "Iniciar"; });
+
+  document.addEventListener("keydown", function (e) {
+    if ((e.key === "r" || e.key === "R") && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      document.body.classList.toggle("recording");
+    }
+  });
+
+  // URL options, handy for testing: ?scenario=<id>&speed=2&autoplay=1&rec=1&opening=0&closing=0
+  var params = new URLSearchParams(location.search);
+  if (params.get("scenario")) select.value = params.get("scenario");
+  if (params.get("speed")) setSpeed(params.get("speed"));
+  if (params.get("rec") === "1") document.body.classList.add("recording");
+  if (params.get("opening") === "0") useOpening.checked = false;
+  if (params.get("closing") === "0") useClosing.checked = false;
+  // ---------- Phone view: scenario menu ----------
+  var GROUPS = [
+    { mode: "customer", label: "Cliente" },
+    { mode: "admin", label: "Dueño del negocio" },
+    { mode: "courier", label: "Domiciliario" }
+  ];
+  // Short route for presenting to a business owner: a customer orders and pays,
+  // the owner checks the orders, then the day closes. The rest stay below, by role.
+  var ROUTE = ["today-menu", "orders-so-far", "order-alert-and-close"].filter(function (id) {
+    return SCENARIOS.some(function (sc) { return sc.id === id; });
+  });
+  function byId(id) { return SCENARIOS.filter(function (sc) { return sc.id === id; })[0]; }
+  var chosenId = ROUTE.length ? ROUTE[0] : (SCENARIOS.length ? SCENARIOS[0].id : null);
+  function renderMenu() {
+    var list = $("menu-list");
+    list.replaceChildren();
+    if (ROUTE.length) {
+      list.appendChild(el("div", "menu-group", "Recorrido para presentar"));
+      list.appendChild(el("p", "menu-route-lead", "Tres casos seguidos: el cliente pide y paga, el dueño ve sus pedidos y cierra el día."));
+      ROUTE.forEach(function (id, i) { list.appendChild(menuItem(byId(id), i + 1)); });
+    }
+    var others = el("div", ROUTE.length ? "menu-others" : null);
+    GROUPS.forEach(function (g) {
+      var items = SCENARIOS.filter(function (sc) { return (sc.mode || "customer") === g.mode && ROUTE.indexOf(sc.id) < 0; });
+      if (!items.length) return;
+      others.appendChild(el("div", "menu-group", g.label));
+      items.forEach(function (sc) { others.appendChild(menuItem(sc)); });
+    });
+    list.appendChild(others);
+  }
+  function menuItem(sc, step) {
+        var b = el("button", "menu-item");
+        b.type = "button";
+        b.setAttribute("role", "radio");
+        b.setAttribute("aria-checked", String(sc.id === chosenId));
+        b.appendChild(step ? el("span", "step", String(step)) : el("span", "radio"));
+        var txt = el("span");
+        txt.appendChild(el("span", "menu-item-title", sc.title));
+        if (sc.summary) txt.appendChild(el("span", "menu-item-sum", sc.summary));
+        b.appendChild(txt);
+        b.addEventListener("click", function () { chosenId = sc.id; renderMenu(); });
+        return b;
+  }
+  function nextInRoute() {
+    var i = ROUTE.indexOf(select.value);
+    return i >= 0 && i < ROUTE.length - 1 ? byId(ROUTE[i + 1]) : null;
+  }
+  function showEndPanel() {
+    var next = nextInRoute(), inRoute = ROUTE.indexOf(select.value) >= 0;
+    $("end-title").textContent = inRoute && !next ? "Fin del recorrido" : "Fin de este caso";
+    $("end-next").hidden = !next;
+    if (next) $("end-next").textContent = "Siguiente: " + next.title;
+    $("end-menu").classList.toggle("secondary", !!next);
+    $("end-panel").classList.add("show");
+    // Leave room so the panel does not cover the last messages.
+    chat.style.paddingBottom = $("end-panel").offsetHeight + 12 + "px";
+    scrollToEnd();
+  }
+  function showMenu() {
+    reset();
+    renderMenu();
+    $("menu-screen").classList.add("show");
+  }
+  function startChosen() {
+    $("menu-screen").classList.remove("show");
+    if (chosenId) select.value = chosenId;
+    play();
+  }
+  $("menu-start").addEventListener("click", startChosen);
+  $("end-menu").addEventListener("click", showMenu);
+  $("end-next").addEventListener("click", function () {
+    var next = nextInRoute();
+    if (!next) return;
+    chosenId = next.id;
+    select.value = next.id;
+    play();
+  });
+  $("end-replay").addEventListener("click", function () { play(); });
+  $("header-back").addEventListener("click", function () { if (isMobile) showMenu(); });
+  if (isMobile) useClosing.checked = false;
+
+  reset();
+  if (params.get("autoplay") === "1") { $("menu-screen").classList.remove("show"); play(); }
+  else if (isMobile) showMenu();
+})();
+</script>
+</body>
+</html>
