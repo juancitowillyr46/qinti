@@ -1,6 +1,6 @@
 # Qinti: documentación técnica
 
-Diseño del agente y de su API, consolidado en las sesiones de análisis del 24 de diciembre de 2026. Todavía no hay código: estos documentos son la base del plan de la v0.1, que se arma con el modo plan de Claude Code.
+Diseño del agente y de su API, consolidado en las sesiones de análisis del 24 de diciembre de 2026. Todavía no hay código: estos documentos son la base de la v0.1, cuyo plan en 9 hitos está en `PLAN.md` (sección "Cadena mínima (v0.1)").
 
 El contexto del negocio y las decisiones cerradas están en [`CLAUDE.md`](../CLAUDE.md); las fases y las tareas, en [`PLAN.md`](../PLAN.md).
 
@@ -11,7 +11,7 @@ El contexto del negocio y las decisiones cerradas están en [`CLAUDE.md`](../CLA
 | [architecture.md](architecture.md) | Stack, estructura de la API, orden de trabajo (consola, simulador, WhatsApp), flujo de un mensaje, el agente, los canales, el contrato de la v0.1 y lo que queda fuera |
 | [data-model.md](data-model.md) | Convenciones, relaciones, diccionario de las 19 tablas con ejemplos y estados del pedido |
 | [security.md](security.md) | Las dos puertas (portal y webhook), las 5 barreras, un mensaje por dentro, Supabase, reglas del agente y el simulador |
-| [conventions.md](conventions.md) | Idioma y nombres, código .NET, API REST, commits, y TypeScript y React |
+| [conventions.md](conventions.md) | Idioma y nombres, código .NET (estilo, comentarios, slices, entidades y concurrencia), API REST, commits, ramas y PR, y TypeScript y React |
 | [testing.md](testing.md) | Estrategia mínima de pruebas y evaluación del modelo |
 
 Documentos del producto:

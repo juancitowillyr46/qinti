@@ -1,6 +1,6 @@
 # Pruebas
 
-Estado: estrategia para la v0.1 (2026-12-24). La meta es probar poco, pero de forma efectiva: unas 15 pruebas en lugar de las cerca de 90 de la POC de pizza o las más de 550 de la academia.
+Estado: estrategia para la v0.1 (2026-12-24). La meta es probar poco, pero de forma efectiva: unas 16 pruebas en lugar de las cerca de 90 de la POC de pizza o las más de 550 de la academia.
 
 ## 1. Principio
 
@@ -8,7 +8,8 @@ Estado: estrategia para la v0.1 (2026-12-24). La meta es probar poco, pero de fo
 - una prueba por **riesgo**, no por método;
 - tablas de casos con `[Theory]`;
 - PostgreSQL real y modelo con guion: nada de EF InMemory, SQLite ni simulaciones de la base;
-- los nombres se leen como criterios (`Takes_a_whole_order_and_creates_it_only_once`).
+- los nombres se leen como criterios (`Takes_a_whole_order_and_creates_it_only_once`);
+- primero las pruebas del cambio y después el código hasta que pasen, como en la academia.
 
 **Las pruebas miden el código; la evaluación (sección 7) mide el modelo.**
 
@@ -29,7 +30,7 @@ Sin Docker y en menos de un segundo. Son unas 7:
 
 ## 3. Integración
 
-Testcontainers con la imagen `supabase/postgres` (trae el esquema `auth` y los roles de Supabase que usan las políticas RLS y `tenant_members.user_id`), `WebApplicationFactory` y el `ScriptedChatClient` de la POC, que responde como el modelo según un guion. Son unas 7:
+Testcontainers con la imagen `supabase/postgres` (trae el esquema `auth` y los roles de Supabase que usan las políticas RLS y `tenant_members.user_id`), `WebApplicationFactory` y el `ScriptedChatClient` de la POC, que responde como el modelo según un guion. Son unas 8:
 
 | Prueba | Qué riesgo cubre |
 |---|---|
@@ -40,6 +41,7 @@ Testcontainers con la imagen `supabase/postgres` (trae el esquema `auth` y los r
 | **Botones revalidados** | El cliente usa el id del botón "Listo" de la caja y no pasa nada. La caja toca dos veces y el pedido cambia una sola vez |
 | **Simulador cerrado en producción** | Con el entorno `Production`, `/api/v1/simulator/*` responde 404 |
 | **Contrato OpenAPI** | El documento generado debe ser igual al guardado en el repositorio. Una sola prueba protege todo el contrato |
+| **Enums y `check`** | Cada enum de C# coincide con el `check` de su columna en la base, como en la academia. Si se agrega un valor sin su migración, guardar falla en segundo plano y la persona solo recibe "Perdone, ¿me lo repite?" |
 | *Paso 3:* webhook | Firma inválida → 401; válida → se guarda y responde 200; canal desconocido → 200 y se ignora |
 
 ## 4. Lo que no se prueba a propósito
@@ -74,5 +76,5 @@ Las **20 conversaciones** con Ollama, y con Haiku en enero, **no son pruebas de 
 | | POC | Academia | **Qinti v0.1** |
 |---|---|---|---|
 | Unitarias | ~24 | 56 | **~7**, con tablas de casos |
-| Integración | ~64 | 465 | **~7**, más 1 con WhatsApp |
+| Integración | ~64 | 465 | **~8**, más 1 con WhatsApp |
 | Tiempo estimado | — | — | Unitarias en menos de 1 s; integración en unos 30 s, casi todo por el arranque del contenedor |

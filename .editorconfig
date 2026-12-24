@@ -11,8 +11,8 @@ indent_size = 4
 [*.{json,yml,yaml,csproj,props,targets,slnx,xml,md}]
 indent_size = 2
 
-# The demo and the simulator (HTML, CSS and JavaScript) use two spaces
-[*.{js,mjs,html,css}]
+# The demo and the simulator (HTML, CSS, JavaScript and TypeScript) use two spaces, like the academy's mobile app
+[*.{js,mjs,ts,tsx,html,css}]
 indent_size = 2
 
 [*.md]

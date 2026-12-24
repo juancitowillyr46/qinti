@@ -51,7 +51,7 @@ apps/api/
 │   └── Qinti.Console/            cliente de consola sobre los endpoints del simulador
 └── tests/
     ├── Qinti.UnitTests/
-    └── Qinti.IntegrationTests/
+    └── Qinti.Integration.Tests/
 apps/simulator/                   app Expo del simulador, en el navegador; solo en desarrollo
 database/                         SQL que viaja dentro de las migraciones
 supabase/config.jsonc             Supabase local
