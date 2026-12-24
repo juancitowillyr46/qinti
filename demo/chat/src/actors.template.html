@@ -30,6 +30,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { height: 100%; }
 body {
   margin: 0;
@@ -69,6 +70,20 @@ body {
   padding: 10px 22px; border: 0; border-radius: 12px;
   background: var(--qinti-emerald-deep); color: var(--qinti-white); cursor: pointer;
 }
+.picker { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: var(--qinti-ink-soft); }
+.picker select {
+  font: inherit; font-weight: 700; color: var(--qinti-ink);
+  padding: 7px 10px; border: 1px solid #B9BDB2; border-radius: 10px; background: var(--qinti-white);
+}
+.payments { display: flex; border: 1px solid #B9BDB2; border-radius: 10px; overflow: hidden; }
+.payments button {
+  font: inherit; font-weight: 700; font-size: 15px;
+  padding: 8px 12px; border: 0;
+  background: var(--qinti-white); color: var(--qinti-ink); cursor: pointer;
+}
+.payments button + button { border-left: 1px solid #B9BDB2; }
+.payments button[aria-pressed="true"] { background: var(--qinti-emerald-deep); color: var(--qinti-white); }
+.options { flex: 0 0 auto; display: flex; align-items: center; gap: 18px; padding: 0 28px 10px; }
 .back { color: var(--qinti-emerald-deep); font-weight: 800; font-size: 15px; text-underline-offset: 3px; }
 button:focus-visible, a:focus-visible { outline: 3px solid var(--qinti-magenta); outline-offset: 2px; }
 
@@ -145,7 +160,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--qinti-magenta);
   </svg>
   <div class="intro">
     <h1 id="story-title">Un pedido de punta a punta</h1>
-    <p>Así trabajan juntos los chats del cliente, el dueño y el domiciliario. Negocio y datos ficticios.</p>
+    <p><span id="story-lead"></span> Negocio y datos ficticios.</p>
   </div>
   <div class="actions">
     <div class="speed" role="group" aria-label="Velocidad">
@@ -158,6 +173,11 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--qinti-magenta);
   </div>
 </header>
 
+<div class="options">
+  <label class="picker" id="story-picker">Historia <select id="story"></select></label>
+  <div class="picker" id="payment-picker">Forma de pago <div class="payments" id="payments" role="group" aria-label="Forma de pago"></div></div>
+</div>
+
 <main class="lanes" id="lanes"></main>
 
 <p class="narrow">Esta vista muestra tres chats a la vez y necesita una pantalla de computador. En el celular, <a href="index.html">abra la maqueta con los escenarios</a>.</p>
@@ -167,8 +187,10 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--qinti-magenta);
 (function () {
   "use strict";
 
-  var STORY = (window.STORIES || [])[0];
+  var STORIES = window.STORIES || [];
+  var PAYMENTS = window.STORY_PAYMENTS || {};
   var LANE_ORDER = ["customer", "owner", "courier"];
+  var story = STORIES[0], payment = null, built = null;
   // Phone frame drawn by index.html: 390 x 844 screen + bezel + its fit margin.
   var FRAME_W = 390 + 24 + 8 + 16, FRAME_H = 844 + 24 + 8 + 16;
 
@@ -182,35 +204,79 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--qinti-magenta);
   var pending = {};        // seq -> resolve
   var CANCELLED = {};
 
-  if (!STORY) {
+  if (!story) {
     lanesEl.textContent = "No se encontró la historia. Revise que scenarios.js esté en la misma carpeta que este archivo.";
     return;
   }
-  $("story-title").textContent = STORY.title;
 
-  // ---------- Build the three lanes ----------
+  // ---------- Build the three lanes (a story may use only some of them) ----------
   LANE_ORDER.forEach(function (key) {
-    var cfg = STORY.lanes[key];
-    if (!cfg) return;
     var lane = document.createElement("section");
     lane.className = "lane";
     var label = document.createElement("div");
     label.className = "lane-label";
-    label.textContent = cfg.label;
     var frame = document.createElement("iframe");
-    frame.title = "Chat: " + cfg.label;
     frame.src = "index.html?embed=1";
     lane.appendChild(label);
     lane.appendChild(frame);
     lanesEl.appendChild(lane);
-    lanes[key] = { el: lane, frame: frame, ready: false, cfg: cfg };
+    lanes[key] = { el: lane, label: label, frame: frame, ready: false, cfg: null };
   });
+
+  function visibleKeys() {
+    return LANE_ORDER.filter(function (k) { return lanes[k].cfg; });
+  }
+
+  // Builds the chosen story with its options and updates titles, labels and visible lanes.
+  function buildStory() {
+    if (story.payments && story.payments.indexOf(payment) < 0) payment = story.payments[0];
+    built = story.build({ payment: payment });
+    var used = {};
+    built.steps.forEach(function (st) { used[st.lane] = true; });
+    LANE_ORDER.forEach(function (k) {
+      var cfg = used[k] ? built.lanes[k] : null;
+      lanes[k].cfg = cfg;
+      lanes[k].el.hidden = !cfg;
+      if (cfg) {
+        lanes[k].label.textContent = cfg.label;
+        lanes[k].frame.title = "Chat: " + cfg.label;
+      }
+    });
+    $("story-title").textContent = story.title;
+    $("story-lead").textContent = story.lead || "";
+    renderPayments();
+    fit();
+  }
+
+  function renderPayments() {
+    var box = $("payments");
+    box.replaceChildren();
+    $("payment-picker").hidden = !story.payments;
+    (story.payments || []).forEach(function (key) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = (PAYMENTS[key] || {}).label || key;
+      b.setAttribute("aria-pressed", String(key === payment));
+      b.addEventListener("click", function () { payment = key; choose(); });
+      box.appendChild(b);
+    });
+  }
+
+  // A new choice stops the story and leaves the phones ready to start again.
+  function choose() {
+    buildStory();
+    resetAll();
+    playBtn.textContent = "Iniciar";
+    document.title = "Qinti: los tres chats";
+  }
 
   // ---------- Size the phones so all three fit the window ----------
   function fit() {
-    var keys = Object.keys(lanes);
+    var keys = visibleKeys();
+    if (!keys.length) return;
     var labelH = 34, gap = 20;
-    var availH = lanesEl.clientHeight - labelH - 12;
+    // Measure from the window, not the flex box, so the phones always use the full height left.
+    var availH = window.innerHeight - lanesEl.getBoundingClientRect().top - labelH - 16;
     var availW = (window.innerWidth - 40 - gap * (keys.length - 1)) / keys.length;
     var w = Math.max(160, Math.min(availW, availH * FRAME_W / FRAME_H));
     var h = w * FRAME_H / FRAME_W;
@@ -220,7 +286,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--qinti-magenta);
     });
   }
   window.addEventListener("resize", fit);
-  fit();
+  window.addEventListener("load", fit);
 
   // ---------- Talking to the phones ----------
   function send(key, data) { lanes[key].frame.contentWindow.postMessage(data, "*"); }
@@ -231,7 +297,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--qinti-magenta);
       Object.keys(lanes).forEach(function (k) {
         if (lanes[k].frame.contentWindow === e.source) {
           lanes[k].ready = true;
-          setupLane(k);
+          if (lanes[k].cfg) setupLane(k);
         }
       });
       if (allReady() && new URLSearchParams(location.search).get("autoplay") === "1") play();
@@ -278,7 +344,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--qinti-magenta);
   // Consecutive steps marked "together" start at the same time (e.g. owner and courier alerts).
   function groups() {
     var out = [];
-    STORY.steps.forEach(function (step) {
+    built.steps.forEach(function (step) {
       if (step.together && out.length) out[out.length - 1].push(step);
       else out.push([step]);
     });
@@ -291,7 +357,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--qinti-magenta);
     setActive([]);
     Object.keys(lanes).forEach(function (k) {
       lanes[k].el.classList.remove("pulse");
-      if (lanes[k].ready) setupLane(k);
+      if (lanes[k].ready && lanes[k].cfg) setupLane(k);
     });
   }
 
@@ -334,8 +400,28 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--qinti-magenta);
   });
   playBtn.addEventListener("click", play);
 
-  // URL options, handy for testing: ?autoplay=1&speed=2
+  // ---------- Story picker ----------
+  var select = $("story");
+  STORIES.forEach(function (st) {
+    var opt = document.createElement("option");
+    opt.value = st.id;
+    opt.textContent = st.title;
+    select.appendChild(opt);
+  });
+  $("story-picker").hidden = STORIES.length < 2;
+  select.addEventListener("change", function () {
+    story = STORIES.filter(function (st) { return st.id === select.value; })[0] || STORIES[0];
+    choose();
+  });
+
+  // URL options, handy for testing: ?historia=<id>&pago=nequi|bancolombia|cash&autoplay=1&speed=2
   var params = new URLSearchParams(location.search);
+  if (params.get("historia")) {
+    story = STORIES.filter(function (st) { return st.id === params.get("historia"); })[0] || story;
+    select.value = story.id;
+  }
+  if (params.get("pago")) payment = params.get("pago");
+  buildStory();
   if (params.get("speed")) setSpeed(params.get("speed"));
 })();
 </script>

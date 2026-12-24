@@ -445,77 +445,123 @@ window.SCENARIO_DEFAULTS = { typingMs: 1500, pauseMs: 900, readMs: 1200, endPaus
     }
   ];
 
-  // Multi-actor stories for actors.html: three chats side by side (customer, owner, courier).
-  // Each step goes to one lane; "together: true" starts it at the same time as the previous step.
-  // Message fields are the same as in SCENARIOS.
-  window.STORIES = [
-    {
-      id: "full-order",
-      title: "Un pedido de punta a punta",
-      lanes: {
-        customer: { label: "Cliente: Sofía", mode: "customer", business: BUSINESS, startTime: "13:02" },
-        owner: { label: "Dueño del negocio", mode: "admin", business: BUSINESS, startTime: "13:02" },
-        courier: { label: "Domiciliario: Pedro", mode: "courier", business: BUSINESS, startTime: "13:02" }
-      },
-      steps: [
-        { lane: "customer", message: { from: "customer", type: "text", text: "Buenas tardes.", time: "13:02", pauseMs: 800 } },
-        { lane: "customer", message: Object.assign({}, GREETING, { time: "13:02" }) },
-        { lane: "customer", message: { from: "customer", type: "text", text: "Un almuerzo con pollo guisado, para domicilio.", time: "13:03", pauseMs: 1000 } },
-        { lane: "customer", message: { from: "business", origin: "agent", type: "text", text: "Listo: 1 almuerzo con pollo guisado. ¿A nombre de quién y cuál es la dirección? El domicilio cuesta $3.000.", time: "13:03", typingMs: 1500 } },
-        { lane: "customer", message: { from: "customer", type: "text", text: "Sofía Castro, Cra 12 #25-14, apto 502.", time: "13:04", pauseMs: 1100 } },
-        { lane: "customer", message: { from: "business", origin: "agent", type: "text", text: "Gracias, Sofía. Resumen: 1 almuerzo ($14.000) + domicilio ($3.000) = **$17.000**. ¿Cómo desea pagar?", time: "13:04", typingMs: 1600, buttons: paymentButtons("Efectivo al recibir") } },
-        { lane: "customer", message: { from: "customer", type: "button-reply", buttonId: "cash", text: "Efectivo al recibir", time: "13:04", pauseMs: 1400 } },
-        { lane: "customer", message: { from: "business", origin: "agent", type: "text", text: "Listo. Su pedido #17 ya está en preparación; lo paga en efectivo al recibirlo. Le avisamos cuando salga.", time: "13:05", typingMs: 1500 } },
-        {
-          lane: "owner",
-          message: {
-            from: "business", origin: "agent", type: "order-card", time: "13:05", typingMs: 1000, readMs: 2000,
-            order: {
-              number: 17,
-              customer: "Sofía Castro",
-              items: ["1 almuerzo con pollo guisado"],
-              modality: "delivery",
-              address: "Cra 12 #25-14, apto 502",
-              total: 17000,
-              payment: "Efectivo al recibir",
-              footer: "Lo asigné a Pedro, que estaba disponible. Ya le envié la dirección y el valor a cobrar."
-            }
-          }
-        },
-        {
-          lane: "courier", together: true,
-          message: {
-            from: "business", origin: "agent", type: "order-card", time: "13:05", typingMs: 1000, readMs: 2000,
-            order: {
-              heading: "Pedido para entregar",
-              number: 17,
-              customer: "Sofía Castro",
-              items: ["1 almuerzo con pollo guisado"],
-              modality: "delivery",
-              address: "Cra 12 #25-14, apto 502",
-              total: 17000,
-              payment: "Cobrar en efectivo: $17.000"
-            },
-            buttons: [{ id: "picked-up-17", title: "Salí con el pedido" }]
-          }
-        },
-        { lane: "courier", message: { from: "courier", type: "button-reply", buttonId: "picked-up-17", text: "Salí con el pedido", time: "13:15", pauseMs: 1600 } },
-        {
-          lane: "courier",
-          message: {
-            from: "business", origin: "agent", type: "text", text: "Listo. Le avisé a Sofía que su pedido va en camino. Cuando lo entregue, toque un botón.", time: "13:15", typingMs: 1300,
-            buttons: [
-              { id: "delivered-17", title: "Entregado y cobrado" },
-              { id: "problem-17", title: "Hubo un problema" }
-            ]
-          }
-        },
-        { lane: "customer", together: true, message: { from: "business", origin: "agent", type: "text", text: "Su pedido #17 va en camino. Tenga listos $17.000 en efectivo, por favor.", time: "13:15", typingMs: 1300 } },
-        { lane: "courier", message: { from: "courier", type: "button-reply", buttonId: "delivered-17", text: "Entregado y cobrado", time: "13:27", pauseMs: 1800 } },
-        { lane: "courier", message: { from: "business", origin: "agent", type: "text", text: "Gracias, Pedro. Pedido #17 entregado y cobrado: $17.000 en efectivo.", time: "13:27", typingMs: 1300 } },
-        { lane: "owner", message: { from: "owner", type: "text", text: "¿Cómo va el 17?", time: "13:30", pauseMs: 1200 } },
-        { lane: "owner", message: { from: "business", origin: "agent", type: "text", text: "El pedido #17 de Sofía se entregó a las 13:27. Pedro cobró $17.000 en efectivo.", time: "13:30", typingMs: 1400 } }
-      ]
+  // Multi-actor stories for actors.html: up to three chats side by side (customer, owner, courier).
+  // Each story has build(options) -> { lanes, steps }. Options: payment ("nequi" | "bancolombia" | "cash")
+  // for stories that list "payments". Each step goes to one lane; "together: true" starts it at the same
+  // time as the previous step. Message fields are the same as in SCENARIOS.
+  var PAYMENTS = {
+    nequi: { label: "Nequi", transfer: true, instructions: "Puede enviar $17.000 al Nequi 300 000 0000, a nombre de Comedor Doña Rosa. Cuando lo haga, por favor envíenos la captura." },
+    bancolombia: { label: "Bancolombia", transfer: true, instructions: "Puede transferir $17.000 a la cuenta de ahorros Bancolombia 000-000000-00, a nombre de Comedor Doña Rosa. Cuando lo haga, por favor envíenos la captura." },
+    cash: { label: "Efectivo", transfer: false }
+  };
+
+  function receiptImage(amount, time) {
+    return {
+      from: "customer", type: "image", time: time, pauseMs: 1500,
+      alt: "Comprobante de pago de ejemplo",
+      image: { kind: "payment-receipt", title: "Comprobante de transferencia (ejemplo)", amount: amount, rows: [{ label: "Pagado a", value: "Comedor Doña Rosa" }, { label: "Fecha", value: "Hoy, " + time + " p. m." }, { label: "Referencia", value: "M000000" }], note: "Imagen ficticia y genérica, sin logos, colores ni diseño de ninguna entidad." }
+    };
+  }
+
+  var LANES_ALL = {
+    customer: { label: "Cliente: Sofía", mode: "customer", business: BUSINESS, startTime: "13:02" },
+    owner: { label: "Dueño del negocio", mode: "admin", business: BUSINESS, startTime: "13:02" },
+    courier: { label: "Domiciliario: Pedro", mode: "courier", business: BUSINESS, startTime: "13:02" }
+  };
+
+  // One delivery order from start to finish; the payment method changes what each actor sees.
+  function fullOrder(options) {
+    var key = (options && options.payment) || "nequi";
+    var pay = PAYMENTS[key] || PAYMENTS.nequi;
+    var c = function (m) { return { lane: "customer", message: m }; };
+    var steps = [
+      c({ from: "customer", type: "text", text: "Buenas tardes.", time: "13:02", pauseMs: 800 }),
+      c(Object.assign({}, GREETING, { time: "13:02" })),
+      c({ from: "customer", type: "text", text: "Un almuerzo con pollo guisado, para domicilio.", time: "13:03", pauseMs: 1000 }),
+      c({ from: "business", origin: "agent", type: "text", text: "Listo: 1 almuerzo con pollo guisado. ¿A nombre de quién y cuál es la dirección? El domicilio cuesta $3.000.", time: "13:03", typingMs: 1500 }),
+      c({ from: "customer", type: "text", text: "Sofía Castro, Cra 12 #25-14, apto 502.", time: "13:04", pauseMs: 1100 }),
+      c({ from: "business", origin: "agent", type: "text", text: "Gracias, Sofía. Resumen: 1 almuerzo ($14.000) + domicilio ($3.000) = **$17.000**. ¿Cómo desea pagar?", time: "13:04", typingMs: 1600, buttons: paymentButtons("Efectivo al recibir") })
+    ];
+    if (pay.transfer) {
+      steps.push(
+        c({ from: "customer", type: "button-reply", buttonId: key, text: pay.label, time: "13:04", pauseMs: 1400 }),
+        c({ from: "business", origin: "agent", type: "text", text: pay.instructions, time: "13:04", typingMs: 1600 }),
+        c(receiptImage(17000, "13:05")),
+        c({ from: "business", origin: "agent", type: "text", text: "Recibimos su comprobante, gracias. Su pedido #17 ya está en preparación; le avisamos cuando salga.", time: "13:05", typingMs: 1500 })
+      );
+    } else {
+      steps.push(
+        c({ from: "customer", type: "button-reply", buttonId: "cash", text: "Efectivo al recibir", time: "13:04", pauseMs: 1400 }),
+        c({ from: "business", origin: "agent", type: "text", text: "Listo. Su pedido #17 ya está en preparación; lo paga en efectivo al recibirlo. Le avisamos cuando salga.", time: "13:05", typingMs: 1500 })
+      );
     }
+    var ownerPayment = pay.transfer ? pay.label + ", comprobante recibido" : "Efectivo al recibir";
+    var order = {
+      number: 17,
+      customer: "Sofía Castro",
+      items: ["1 almuerzo con pollo guisado"],
+      modality: "delivery",
+      address: "Cra 12 #25-14, apto 502",
+      total: 17000
+    };
+    steps.push(
+      {
+        lane: "owner",
+        message: {
+          from: "business", origin: "agent", type: "order-card", time: "13:05", typingMs: 1000, readMs: 2000,
+          order: Object.assign({}, order, {
+            payment: ownerPayment,
+            footer: pay.transfer
+              ? "Lo asigné a Pedro, que estaba disponible. Ya le envié la dirección."
+              : "Lo asigné a Pedro, que estaba disponible. Ya le envié la dirección y el valor a cobrar."
+          })
+        }
+      },
+      {
+        lane: "courier", together: true,
+        message: {
+          from: "business", origin: "agent", type: "order-card", time: "13:05", typingMs: 1000, readMs: 2000,
+          order: Object.assign({}, order, {
+            heading: "Pedido para entregar",
+            payment: pay.transfer ? "transferencia por " + pay.label + ". **No cobrar.**" : "Cobrar en efectivo: $17.000"
+          }),
+          buttons: [{ id: "picked-up-17", title: "Salí con el pedido" }]
+        }
+      },
+      { lane: "courier", message: { from: "courier", type: "button-reply", buttonId: "picked-up-17", text: "Salí con el pedido", time: "13:15", pauseMs: 1600 } },
+      {
+        lane: "courier",
+        message: {
+          from: "business", origin: "agent", type: "text", text: "Listo. Le avisé a Sofía que su pedido va en camino. Cuando lo entregue, toque un botón.", time: "13:15", typingMs: 1300,
+          buttons: [
+            pay.transfer ? { id: "delivered-17", title: "Entregado" } : { id: "delivered-17", title: "Entregado y cobrado" },
+            { id: "problem-17", title: "Hubo un problema" }
+          ]
+        }
+      },
+      {
+        lane: "customer", together: true,
+        message: { from: "business", origin: "agent", type: "text", text: pay.transfer ? "Su pedido #17 va en camino." : "Su pedido #17 va en camino. Tenga listos $17.000 en efectivo, por favor.", time: "13:15", typingMs: 1300 }
+      },
+      { lane: "courier", message: { from: "courier", type: "button-reply", buttonId: "delivered-17", text: pay.transfer ? "Entregado" : "Entregado y cobrado", time: "13:27", pauseMs: 1800 } },
+      { lane: "courier", message: { from: "business", origin: "agent", type: "text", text: pay.transfer ? "Gracias, Pedro. Pedido #17 entregado." : "Gracias, Pedro. Pedido #17 entregado y cobrado: $17.000 en efectivo.", time: "13:27", typingMs: 1300 } },
+      { lane: "owner", message: { from: "owner", type: "text", text: "¿Cómo va el 17?", time: "13:30", pauseMs: 1200 } },
+      {
+        lane: "owner",
+        message: {
+          from: "business", origin: "agent", type: "text",
+          text: pay.transfer
+            ? "El pedido #17 de Sofía se entregó a las 13:27. Pago: " + pay.label + ", comprobante recibido."
+            : "El pedido #17 de Sofía se entregó a las 13:27. Pedro cobró $17.000 en efectivo.",
+          time: "13:30", typingMs: 1400
+        }
+      }
+    );
+    return { lanes: LANES_ALL, steps: steps };
+  }
+
+  window.STORIES = [
+    { id: "full-order", title: "Un pedido de punta a punta", lead: "Así trabajan juntos los chats del cliente, el dueño y el domiciliario.", payments: ["nequi", "bancolombia", "cash"], build: fullOrder }
   ];
+  window.STORY_PAYMENTS = PAYMENTS;
 })();
