@@ -526,7 +526,8 @@ window.SCENARIO_DEFAULTS = { typingMs: 1500, pauseMs: 900, readMs: 1200, endPaus
   // Multi-actor stories for actors.html: chats side by side (customer, owner, cashier, courier); only the
   // lanes a story uses are shown (up to four fit a laptop screen).
   // Each story has build(options) -> { lanes, steps }. Options: payment ("nequi" | "bancolombia" | "cash")
-  // for stories that list "payments". Each step goes to one lane; "together: true" starts it at the same
+  // for stories that list "payments", and modality ("delivery" | "pickup") for stories that list
+  // "modalities". Each step goes to one lane; "together: true" starts it at the same
   // time as the previous step. Message fields are the same as in SCENARIOS.
   var PAYMENTS = {
     nequi: { label: "Nequi", transfer: true, instructions: "Puede enviar $17.000 al Nequi 300 000 0000, a nombre de Comedor Doña Rosa. Cuando lo haga, por favor envíenos la captura." },
@@ -553,6 +554,7 @@ window.SCENARIO_DEFAULTS = { typingMs: 1500, pauseMs: 900, readMs: 1200, endPaus
   function fullOrder(options) {
     var key = (options && options.payment) || "nequi";
     var pay = PAYMENTS[key] || PAYMENTS.nequi;
+    if (options && options.modality === "pickup") return fullOrderPickup(key, pay);
     var c = function (m) { return { lane: "customer", message: m }; };
     var steps = [
       c({ from: "customer", type: "text", text: "Buenas tardes.", time: "13:02", pauseMs: 800 }),
@@ -644,6 +646,65 @@ window.SCENARIO_DEFAULTS = { typingMs: 1500, pauseMs: 900, readMs: 1200, endPaus
           time: "13:30", typingMs: 1400
         }
       }
+    );
+    return { lanes: LANES_ALL, steps: steps };
+  }
+
+  // The same order picked up at the counter: no courier; the cashier hands it over and confirms.
+  function fullOrderPickup(key, pay) {
+    var c = function (m) { return { lane: "customer", message: m }; };
+    var steps = [
+      c({ from: "customer", type: "text", text: "Buenas tardes.", time: "13:02", pauseMs: 800 }),
+      c(Object.assign({}, GREETING, { time: "13:02" })),
+      c({ from: "customer", type: "text", text: "Un almuerzo con pollo guisado, para recoger.", time: "13:03", pauseMs: 1000 }),
+      c({ from: "business", origin: "agent", type: "text", text: "Listo: 1 almuerzo con pollo guisado, $14.000, para recoger. ¿A nombre de quién lo dejamos?", time: "13:03", typingMs: 1500 }),
+      c({ from: "customer", type: "text", text: "Sofía Castro.", time: "13:04", pauseMs: 900 }),
+      c({ from: "business", origin: "agent", type: "text", text: "Gracias, Sofía. Total: **$14.000**. ¿Cómo desea pagar?", time: "13:04", typingMs: 1300, buttons: paymentButtons("Efectivo al recoger") })
+    ];
+    if (pay.transfer) {
+      steps.push(
+        c({ from: "customer", type: "button-reply", buttonId: key, text: pay.label, time: "13:04", pauseMs: 1400 }),
+        c({ from: "business", origin: "agent", type: "text", text: pay.instructions.replace("$17.000", "$14.000"), time: "13:04", typingMs: 1600 }),
+        c(receiptImage(14000, "13:05")),
+        c({ from: "business", origin: "agent", type: "text", text: "Recibimos su comprobante, gracias. Su pedido #17 ya está en preparación; le avisamos cuando esté listo para recoger.", time: "13:05", typingMs: 1500 })
+      );
+    } else {
+      steps.push(
+        c({ from: "customer", type: "button-reply", buttonId: "cash", text: "Efectivo al recoger", time: "13:04", pauseMs: 1400 }),
+        c({ from: "business", origin: "agent", type: "text", text: "Listo. Su pedido #17 ya está en preparación; lo paga al recogerlo. Le avisamos cuando esté listo.", time: "13:05", typingMs: 1500 })
+      );
+    }
+    var done = pay.transfer ? "Entregado" : "Entregado y cobrado";
+    steps.push(
+      on("cashier", {
+        from: "business", origin: "agent", type: "document", time: "13:05", typingMs: 1000, readMs: 2200,
+        document: {
+          fileName: "comanda-17.pdf", kindLabel: "PDF para impresora de tickets", size: "1 página", icon: "pdf",
+          preview: ["**COMANDA #17**", "13:05  RECOGER: SOFÍA", "--------------------", "1 almuerzo pollo guisado", "--------------------"].concat(
+            pay.transfer ? ["Pago: " + pay.label, "  con comprobante"] : ["Cobrar: $14.000", "  al recoger"]
+          )
+        },
+        text: "Pedido #17, para recoger. Imprímalo y páselo a la cocina.",
+        buttons: [{ id: "ready-17", title: "Listo" }]
+      }),
+      on("cashier", { from: "cashier", type: "button-reply", buttonId: "ready-17", text: "Listo", time: "13:14", pauseMs: 1800 }),
+      on("cashier", {
+        from: "business", origin: "agent", type: "text", text: "Listo. Le avisé a Sofía que su pedido #17 está listo para recoger. Cuando se lo entregue, toque el botón.", time: "13:14", typingMs: 1300,
+        buttons: [{ id: "delivered-17", title: done }]
+      }),
+      on("customer", { from: "business", origin: "agent", type: "text", text: pay.transfer ? "Su pedido #17 está listo. Puede pasar a recogerlo cuando quiera." : "Su pedido #17 está listo. Puede pasar a recogerlo; lo paga en el local: $14.000.", time: "13:14", typingMs: 1300 }, true),
+      on("customer", { from: "customer", type: "text", text: "Voy para allá, gracias.", time: "13:15", pauseMs: 1200 }),
+      on("cashier", { from: "cashier", type: "button-reply", buttonId: "delivered-17", text: done, time: "13:22", pauseMs: 2000 }),
+      on("cashier", { from: "business", origin: "agent", type: "text", text: pay.transfer ? "Gracias. Pedido #17 entregado." : "Gracias. Pedido #17 entregado y cobrado: $14.000 en efectivo.", time: "13:22", typingMs: 1200 }),
+      on("customer", { from: "business", origin: "agent", type: "text", text: pay.transfer ? "Su pedido #17 fue entregado. ¡Gracias por su compra y buen provecho!" : "Su pedido #17 fue entregado; recibimos $14.000 en efectivo. ¡Gracias por su compra y buen provecho!", time: "13:22", typingMs: 1200 }, true),
+      on("owner", { from: "owner", type: "text", text: "¿Cómo va el 17?", time: "13:30", pauseMs: 1200 }),
+      on("owner", {
+        from: "business", origin: "agent", type: "text",
+        text: pay.transfer
+          ? "Sofía recogió el pedido #17 a las 13:22. Pago: " + pay.label + ", comprobante recibido."
+          : "Sofía recogió el pedido #17 a las 13:22 y lo pagó en la caja: $14.000 en efectivo.",
+        time: "13:30", typingMs: 1400
+      })
     );
     return { lanes: LANES_ALL, steps: steps };
   }
@@ -809,49 +870,13 @@ window.SCENARIO_DEFAULTS = { typingMs: 1500, pauseMs: 900, readMs: 1200, endPaus
     };
   }
 
-  // F. The cashier prints each order and taps Listo; the agent tells the pickup customer or the courier.
-  function cashierTickets() {
-    return {
-      lanes: lanes("Andrés", { customer: "13:21", cashier: "13:20", courier: "13:20" }),
-      steps: [
-        on("cashier", scenarioMessage("cashier-tickets", 0)),
-        on("customer", { from: "customer", type: "text", text: "Buenas tardes. Un almuerzo con carne asada, para recoger.", time: "13:21", pauseMs: 1000 }),
-        on("customer", Object.assign({}, GREETING, { time: "13:21" })),
-        on("customer", { from: "business", origin: "agent", type: "text", text: "Listo: 1 almuerzo con carne asada, $14.000, para recoger. ¿A nombre de quién lo dejamos?", time: "13:21", typingMs: 1500 }),
-        on("customer", { from: "customer", type: "text", text: "Andrés Gil.", time: "13:22", pauseMs: 900 }),
-        on("customer", { from: "business", origin: "agent", type: "text", text: "Gracias, Andrés. ¿Cómo desea pagar?", time: "13:22", typingMs: 1200, buttons: paymentButtons("Efectivo al recoger") }),
-        on("customer", { from: "customer", type: "button-reply", buttonId: "cash", text: "Efectivo al recoger", time: "13:22", pauseMs: 1400 }),
-        on("customer", { from: "business", origin: "agent", type: "text", text: "Listo, Andrés. Su pedido #22 ya está en preparación; lo paga al recogerlo. Le avisamos cuando esté listo.", time: "13:22", typingMs: 1400 }),
-        on("cashier", scenarioMessage("cashier-tickets", 1), true),
-        on("cashier", scenarioMessage("cashier-tickets", 2)),
-        on("cashier", scenarioMessage("cashier-tickets", 3)),
-        on("customer", { from: "business", origin: "agent", type: "text", text: "Su pedido #22 está listo. Puede pasar a recogerlo; lo paga en el local.", time: "13:34", typingMs: 1200 }, true),
-        on("cashier", scenarioMessage("cashier-tickets", 4)),
-        on("cashier", scenarioMessage("cashier-tickets", 5)),
-        on("courier", {
-          from: "business", origin: "agent", type: "order-card", time: "13:38", typingMs: 1000, readMs: 2000,
-          order: {
-            heading: "Pedido para entregar", number: 21, customer: "Diana Rojas",
-            items: ["1 almuerzo con pollo guisado", "1 almuerzo con carne asada, sin ensalada"],
-            modality: "delivery", address: "Calle 22 #9-15", total: 31000,
-            payment: "transferencia por Nequi. **No cobrar.**"
-          },
-          buttons: [{ id: "picked-up-21", title: "Salí con el pedido" }]
-        }, true),
-        on("courier", { from: "courier", type: "button-reply", buttonId: "picked-up-21", text: "Salí con el pedido", time: "13:40", pauseMs: 1600 }),
-        on("courier", { from: "business", origin: "agent", type: "text", text: "Listo. Le avisé a Diana que su pedido va en camino. Cuando lo entregue, toque un botón.", time: "13:40", typingMs: 1300, buttons: [{ id: "delivered-21", title: "Entregado" }, { id: "problem-21", title: "Hubo un problema" }] })
-      ]
-    };
-  }
-
   window.STORIES = [
-    { id: "full-order", title: "Un pedido de punta a punta", lead: "Así trabajan juntos los chats del cliente, la caja y el domiciliario; el dueño solo pregunta cómo va.", payments: ["nequi", "bancolombia", "cash"], defaultPayment: "cash", build: fullOrder },
+    { id: "full-order", title: "Un pedido de punta a punta", lead: "Un pedido completo, a domicilio o para recoger en el local: la caja imprime la comanda y avisa cuando está listo; el dueño solo pregunta cómo va.", modalities: [{ id: "delivery", label: "Domicilio" }, { id: "pickup", label: "Recoger en el local" }], payments: ["nequi", "bancolombia", "cash"], defaultPayment: "cash", build: fullOrder },
     { id: "menu-to-close", title: "Del menú al cierre", lead: "Un día de trabajo: el dueño publica el menú, un cliente pide con ese menú y en la tarde llega el cierre.", build: menuToClose },
     { id: "live-sold-out", title: "Se acabó el plato en vivo", lead: "El dueño avisa que se acabó un plato y el agente se lo cambia a un cliente que lo estaba pidiendo.", build: liveSoldOut },
     { id: "human-handoff-live", title: "Pasar a una persona", lead: "Un reclamo pasa del asistente al dueño, que responde desde su propio chat y luego se lo devuelve.", build: humanHandoff },
     { id: "cancel-confirmed", title: "Cancelar un pedido confirmado", lead: "El cliente pide cancelar un pedido ya pagado: el agente le pregunta al dueño, que decide y hace la devolución.", build: cancelConfirmed },
-    { id: "delivery-problem", title: "Problema en la entrega", lead: "El cliente no contesta: el domiciliario avisa, el agente insiste y solo entonces le pregunta al dueño.", build: deliveryProblem },
-    { id: "cashier-tickets-live", title: "Las comandas en la caja", lead: "Cada pedido le llega a la caja para imprimir; con Listo, el agente avisa al cliente que recoge o le pasa el pedido al domiciliario.", build: cashierTickets }
+    { id: "delivery-problem", title: "Problema en la entrega", lead: "El cliente no contesta: el domiciliario avisa, el agente insiste y solo entonces le pregunta al dueño.", build: deliveryProblem }
   ];
   window.STORY_PAYMENTS = PAYMENTS;
 })();

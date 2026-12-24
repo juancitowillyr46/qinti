@@ -180,6 +180,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--qinti-magenta);
 
 <div class="options">
   <label class="picker" id="story-picker">Historia <select id="story"></select></label>
+  <div class="picker" id="modality-picker">Entrega <div class="payments" id="modalities" role="group" aria-label="Entrega"></div></div>
   <div class="picker" id="payment-picker">Forma de pago <div class="payments" id="payments" role="group" aria-label="Forma de pago"></div></div>
 </div>
 
@@ -195,7 +196,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--qinti-magenta);
   var STORIES = window.STORIES || [];
   var PAYMENTS = window.STORY_PAYMENTS || {};
   var LANE_ORDER = ["customer", "cashier", "courier", "owner"];
-  var story = STORIES[0], payment = null, built = null;
+  var story = STORIES[0], payment = null, modality = null, built = null;
   // Phone frame drawn by index.html: 390 x 844 screen + bezel + its fit margin.
   var FRAME_W = 390 + 24 + 8 + 16, FRAME_H = 844 + 24 + 8 + 16;
 
@@ -235,7 +236,9 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--qinti-magenta);
   // Builds the chosen story with its options and updates titles, labels and visible lanes.
   function buildStory() {
     if (story.payments && story.payments.indexOf(payment) < 0) payment = story.defaultPayment || story.payments[0];
-    built = story.build({ payment: payment });
+    var modalityIds = (story.modalities || []).map(function (m) { return m.id; });
+    if (modalityIds.length && modalityIds.indexOf(modality) < 0) modality = modalityIds[0];
+    built = story.build({ payment: payment, modality: modality });
     var used = {};
     built.steps.forEach(function (st) { used[st.lane] = true; });
     LANE_ORDER.forEach(function (k) {
@@ -253,18 +256,26 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--qinti-magenta);
     fit();
   }
 
-  function renderPayments() {
-    var box = $("payments");
+  // Option pickers (delivery mode and payment) for the stories that offer them.
+  function renderOptions(boxId, pickerId, items, current, onPick) {
+    var box = $(boxId);
     box.replaceChildren();
-    $("payment-picker").hidden = !story.payments;
-    (story.payments || []).forEach(function (key) {
+    $(pickerId).hidden = !items.length;
+    items.forEach(function (item) {
       var b = document.createElement("button");
       b.type = "button";
-      b.textContent = (PAYMENTS[key] || {}).label || key;
-      b.setAttribute("aria-pressed", String(key === payment));
-      b.addEventListener("click", function () { payment = key; choose(); });
+      b.textContent = item.label;
+      b.setAttribute("aria-pressed", String(item.id === current));
+      b.addEventListener("click", function () { onPick(item.id); choose(); });
       box.appendChild(b);
     });
+  }
+  function renderPayments() {
+    renderOptions("modalities", "modality-picker", story.modalities || [], modality, function (id) { modality = id; });
+    var pays = (story.payments || []).map(function (key) {
+      return { id: key, label: (modality === "pickup" && key === "cash") ? "Efectivo al recoger" : ((PAYMENTS[key] || {}).label || key) };
+    });
+    renderOptions("payments", "payment-picker", pays, payment, function (id) { payment = id; });
   }
 
   // A new choice stops the story and leaves the phones ready to start again.
@@ -416,17 +427,20 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--qinti-magenta);
   $("story-picker").hidden = STORIES.length < 2;
   select.addEventListener("change", function () {
     story = STORIES.filter(function (st) { return st.id === select.value; })[0] || STORIES[0];
-    payment = null; // each story starts with its own default payment
+    payment = null; // each story starts with its own default payment and delivery mode
+    modality = null;
     choose();
   });
 
-  // URL options, handy for testing: ?historia=<id>&pago=nequi|bancolombia|cash&autoplay=1&speed=2
+  // URL options, handy for testing:
+  // ?historia=<id>&entrega=delivery|pickup&pago=nequi|bancolombia|cash&autoplay=1&speed=2
   var params = new URLSearchParams(location.search);
   if (params.get("historia")) {
     story = STORIES.filter(function (st) { return st.id === params.get("historia"); })[0] || story;
     select.value = story.id;
   }
   if (params.get("pago")) payment = params.get("pago");
+  if (params.get("entrega")) modality = params.get("entrega");
   buildStory();
   if (params.get("speed")) setSpeed(params.get("speed"));
 })();
