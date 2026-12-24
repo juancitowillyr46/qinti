@@ -629,6 +629,10 @@ window.SCENARIO_DEFAULTS = { typingMs: 1500, pauseMs: 900, readMs: 1200, endPaus
       },
       { lane: "courier", message: { from: "courier", type: "button-reply", buttonId: "delivered-17", text: pay.transfer ? "Entregado" : "Entregado y cobrado", time: "13:27", pauseMs: 1800 } },
       { lane: "courier", message: { from: "business", origin: "agent", type: "text", text: pay.transfer ? "Gracias, Pedro. Pedido #17 entregado." : "Gracias, Pedro. Pedido #17 entregado y cobrado: $17.000 en efectivo.", time: "13:27", typingMs: 1300 } },
+      {
+        lane: "customer", together: true,
+        message: { from: "business", origin: "agent", type: "text", text: pay.transfer ? "Su pedido #17 fue entregado. ¡Gracias por su compra y buen provecho!" : "Su pedido #17 fue entregado; recibimos $17.000 en efectivo. ¡Gracias por su compra y buen provecho!", time: "13:27", typingMs: 1300 }
+      },
       { lane: "owner", message: { from: "owner", type: "text", text: "¿Cómo va el 17?", time: "13:30", pauseMs: 1200 } },
       {
         lane: "owner",
@@ -768,6 +772,7 @@ window.SCENARIO_DEFAULTS = { typingMs: 1500, pauseMs: 900, readMs: 1200, endPaus
         on("courier", { from: "business", origin: "agent", type: "text", text: "Andrea ya va a salir. Cuando lo entregue, toque un botón.", time: "13:59", typingMs: 1000, buttons: deliveryButtons }),
         on("courier", { from: "courier", type: "button-reply", buttonId: "delivered-19", text: "Entregado y cobrado", time: "14:01", pauseMs: 1600 }),
         on("courier", { from: "business", origin: "agent", type: "text", text: "Gracias, Pedro. Pedido #19 entregado y cobrado: $17.000 en efectivo.", time: "14:01", typingMs: 1100 }),
+        on("customer", { from: "business", origin: "agent", type: "text", text: "Su pedido #19 fue entregado; recibimos $17.000 en efectivo. ¡Gracias por su compra y buen provecho!", time: "14:01", typingMs: 1100 }, true),
         on("owner", { from: "business", origin: "agent", type: "text", text: "Pedido #19 resuelto: entregado y cobrado.", time: "14:01", typingMs: 1000 })
       ]
     };
