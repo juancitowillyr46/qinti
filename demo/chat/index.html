@@ -300,26 +300,6 @@ html.embed .device { box-shadow: 0 0 0 2px #8E8E93, 0 0 0 4px #3A3A3C; }
   margin-top: 2px;
 }
 
-.human .bubble {
-  border: 2px solid var(--qinti-magenta);
-  border-bottom-left-radius: 6px;
-}
-.human-label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  font-weight: 800;
-  color: var(--qinti-magenta-deep);
-  margin-bottom: 2px;
-}
-.human-label::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--qinti-magenta);
-}
 
 /* Reply buttons under a business message (generic Qinti style). */
 .reply-buttons { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
@@ -929,10 +909,10 @@ html.mobile body .end-panel.show { display: block; }
   function meta(m) { return el("span", "meta", m.time || ""); }
 
   function renderText(m) {
-    var isHuman = m.from === "business" && m.origin === "human";
-    var row = wrap(m, isHuman ? "human" : "");
+    // A message written by a person (origin "human") looks like any other message from the business,
+    // as in a real chat; the person introduces themselves in the text ("soy Rosa").
+    var row = wrap(m, "");
     var bubble = el("div", "bubble");
-    if (isHuman) bubble.appendChild(el("div", "human-label", m.label || "Atiende una persona"));
     if (m.masked) {
       var dots = el("span", "pin-dots");
       dots.setAttribute("aria-label", "PIN oculto");

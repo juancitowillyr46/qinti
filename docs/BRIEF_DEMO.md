@@ -63,7 +63,7 @@ Una sans-serif amigable de Google Fonts (por ejemplo Nunito o Poppins). Incrusta
 - **Cómo se edita:** no se toca `demo/chat/index.html` a mano. La fuente está en `demo/chat/src/` (`index.template.html` más la fuente Nunito, licencia OFL) y se arma con `node demo/chat/src/build.js`, que incrusta la fuente para que la página funcione sin internet. `demo/chat/.vercelignore` deja `src/` fuera de lo publicado.
 - Los escenarios se leen de `demo/chat/scenarios.js` (formato en la sección 9). Cada mensaje del agente aparece tras "escribiendo…" de 1 a 2 s (campo `typingMs`). El **saludo programado** (`origin: "scheduled-greeting"`, `typingMs: 0`) aparece al instante, sin "escribiendo…".
 - Escenarios con `mode: "admin"` muestran una etiqueta discreta "Modo administrador", y con `mode: "courier"`, "Modo repartidor". Ninguno lleva saludo programado.
-- Los mensajes con `origin: "human"` muestran la etiqueta del campo `label` ("Atiende una persona") y se distinguen visualmente del agente.
+- Los mensajes con `origin: "human"` (los escribe una persona) se ven como cualquier mensaje del negocio, sin etiqueta ni borde, como en un chat real (decisión del fundador, 2026-12-23). La persona se presenta en el texto ("Hola Carlos, soy Rosa").
 - Los mensajes con `masked: true` (PIN) se dibujan como puntos; nunca escribir un PIN real.
 - Tras cada burbuja se espera `readMs` (por omisión 1,2 s) para que se pueda leer; con eso `delivery-order` dura unos 35 a 40 s a velocidad 1x.
 - Botón **Iniciar/Reiniciar**, selector de escenario y selector de velocidad (0,5x, 1x, 2x).
@@ -153,7 +153,7 @@ window.SCENARIOS = [
 
 Campos de cada mensaje:
 - `from`: `customer`, `business` (el negocio, es decir, el agente o una persona) , `owner` (el administrador, en modo administrador) o `courier` (el domiciliario, en modo repartidor). En `order-card`, `order.heading` cambia el título ("Pedido para entregar"); en `closing-card`, `closing.reconcileNote` agrega la nota para cuadrar.
-- `origin` (solo `business`): `scheduled-greeting`, `agent` o `human`. Con `human` se usa `label`.
+- `origin` (solo `business`): `scheduled-greeting`, `agent` o `human` (se ve igual que los demás mensajes del negocio).
 - `type`: `text`, `image`, `order-card` (usa `order`), `closing-card` (usa `closing`) , `orders-card` (usa `orders`: `title`, `asOf`, `groups` con `status`, `label` y `orders` de `number`, `customer`, `detail` y `total` opcional, `summary` opcional con `byPayment`, `total`, `delivery`, `pickup`, `deliveryFees` y `courierCash` de `name` y `amount`, `note`) o `menu-card` (usa `menu`: `title`, `daily` con `name`, `price` y `lines`, `aLaCarte` con `name`, `price` y `detail`, `note`, `footer`).
 - `image.kind`: `payment-receipt` o `menu-board`.
 - `buttons` (solo `business`, opcional): `[{ id, title }]`, máximo 3 y títulos de hasta 20 caracteres (límites de WhatsApp).

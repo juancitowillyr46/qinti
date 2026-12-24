@@ -6,7 +6,7 @@
 //
 // Message fields:
 //   from:    "customer" | "business" | "owner" | "courier"
-//   origin:  (business only) "scheduled-greeting" | "agent" | "human"
+//   origin:  (business only) "scheduled-greeting" | "agent" | "human" (a person writes; shown like any business message, no label)
 //   type:    "text" | "image" | "order-card" | "closing-card" | "menu-card" | "orders-card" | "document" | "button-reply" | "list-reply"
 //   buttons: (business only, optional) [{ id, title }] reply buttons under the message; max 3, title max 20 chars (WhatsApp API limits)
 //   buttons may follow any business message type (text or card); a "button-reply" can come from the customer or the owner
@@ -129,7 +129,7 @@ window.SCENARIO_DEFAULTS = { typingMs: 1500, pauseMs: 900, readMs: 1200, endPaus
         { from: "business", origin: "agent", type: "text", text: "Lamento lo ocurrido. Este caso lo debe atender directamente Doña Rosa. ¿Me confirma su nombre y el número del pedido?", time: "14:11", typingMs: 1800 },
         { from: "customer", type: "text", text: "Carlos Pérez, pedido 12.", time: "14:11", pauseMs: 1000 },
         { from: "business", origin: "agent", type: "text", text: "Gracias, Carlos. Ya le pasé su caso a Doña Rosa y ella le responderá por este mismo chat.", time: "14:11", typingMs: 1600 },
-        { from: "business", origin: "human", label: "Atiende una persona", type: "text", text: "Hola Carlos, soy Rosa. Qué pena lo de ayer. Mañana le repongo su almuerzo, ¿le parece?", time: "14:15", typingMs: 2500 }
+        { from: "business", origin: "human", type: "text", text: "Hola Carlos, soy Rosa. Qué pena lo de ayer. Mañana le repongo su almuerzo, ¿le parece?", time: "14:15", typingMs: 2500 }
       ]
     },
 
@@ -639,7 +639,7 @@ window.SCENARIO_DEFAULTS = { typingMs: 1500, pauseMs: 900, readMs: 1200, endPaus
         on("owner", { from: "owner", type: "button-reply", buttonId: "take-over", text: "Lo atiendo yo", time: "14:12", pauseMs: 1500 }),
         on("owner", { from: "business", origin: "agent", type: "text", text: "Lo que escriba aquí le llega a Carlos. Cuando termine, toque **Volver al asistente**.", time: "14:12", typingMs: 1200 }),
         on("owner", { from: "owner", type: "text", text: reply, time: "14:13", pauseMs: 1200 }),
-        on("customer", { from: "business", origin: "human", label: "Atiende una persona", type: "text", text: reply, time: "14:13", typingMs: 800 }),
+        on("customer", { from: "business", origin: "human", type: "text", text: reply, time: "14:13", typingMs: 800 }),
         on("customer", { from: "customer", type: "text", text: "Listo, gracias.", time: "14:14", pauseMs: 1300 }),
         on("owner", {
           from: "business", origin: "agent", type: "text", text: "**Carlos:** Listo, gracias.", time: "14:14", typingMs: 700,
