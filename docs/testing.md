@@ -1,0 +1,74 @@
+# Pruebas
+
+Estado: estrategia para la v0.1 (2026-12-24). La meta es probar poco, pero de forma efectiva: unas 15 pruebas en lugar de las cerca de 90 de la POC de pizza o las más de 550 de la academia.
+
+## 1. Principio
+
+**Solo lo que puede romperse en silencio merece una prueba automatizada** (regla de `academy-platform`). Además:
+- una prueba por **riesgo**, no por método;
+- tablas de casos con `[Theory]`;
+- PostgreSQL real y modelo con guion: nada de EF InMemory, SQLite ni simulaciones de la base;
+- los nombres se leen como criterios (`Takes_a_whole_order_and_creates_it_only_once`).
+
+**Las pruebas miden el código; la evaluación (sección 6) mide el modelo.**
+
+## 2. Unitarias
+
+Sin Docker y en menos de un segundo. Son unas 7:
+
+| Prueba | Qué riesgo cubre |
+|---|---|
+| Total del pedido | (precio + recargo) × cantidad + domicilio; para recoger, sin domicilio |
+| Transiciones de estado | Una sola tabla con las válidas y las inválidas (como la POC: 1 prueba) |
+| Búsqueda de platos | "pollo guisado" encuentra uno; "pollo" con dos platos pregunta; un alias funciona; lo que no existe no se encuentra |
+| Normalización del teléfono | "300 000 0011" → "+573000000011". **Si falla, la caja se atiende como cliente y nadie se da cuenta** |
+| Día de servicio | Un pedido a las 23:30 de Bogotá cae en el día correcto, y el #17 se reinicia cada día |
+| Límites de WhatsApp en `OutboundMessage` | 4 botones, un título de 21 caracteres o una lista de 11 filas se rechazan |
+| `ClaimCheck` (de la POC) | El modelo dice "ya confirmé" sin haber llamado a la función |
+| *Paso 3:* firma de Meta | Firma válida, cuerpo alterado, sin encabezado y secreto equivocado |
+
+## 3. Integración
+
+Testcontainers con la imagen `supabase/postgres` (trae el esquema `auth` y los roles de Supabase que usan las políticas RLS y `tenant_members.user_id`), `WebApplicationFactory` y el `ScriptedChatClient` de la POC, que responde como el modelo según un guion. Son unas 7:
+
+| Prueba | Qué riesgo cubre |
+|---|---|
+| **Pedido de punta a punta** | La columna vertebral: Sofía pide, la caja recibe la comanda y toca Listo, el domiciliario sale y entrega, y el pedido queda `DELIVERED` con $17.000. Recorre la cola, el negocio, los roles, los botones, los estados y los destinatarios |
+| **El modelo no puede inventar** | Pide un plato que no está hoy o con otro precio, y el código lo rechaza. El resumen usa el precio de la base (decisión 6) |
+| **Aislamiento entre negocios** | El mismo número escribe a dos negocios y cada uno ve solo lo suyo. Es la prueba obligatoria de la academia |
+| **Mensaje duplicado** | El mismo `externalId` dos veces produce una sola respuesta |
+| **Botones revalidados** | El cliente usa el id del botón "Listo" de la caja y no pasa nada. La caja toca dos veces y el pedido cambia una sola vez |
+| **Simulador cerrado en producción** | Con el entorno `Production`, `/api/v1/simulator/*` responde 404 |
+| **Contrato OpenAPI** | El documento generado debe ser igual al guardado en el repositorio. Una sola prueba protege todo el contrato |
+| *Paso 3:* webhook | Firma inválida → 401; válida → se guarda y responde 200; canal desconocido → 200 y se ignora |
+
+## 4. Lo que no se prueba a propósito
+
+- Cada regla de validación por separado: la cubren la prueba del contrato y la de punta a punta.
+- El mapeo de EF: lo recorre la prueba de punta a punta.
+- El transporte SSE: las pruebas leen el historial con `GET /api/v1/simulator/messages`, y el SSE se revisa a ojo en el simulador.
+- La interfaz web y la arquitectura: es un solo proyecto.
+- El inventario manual de pruebas de la academia: su costo hoy no se justifica.
+
+## 5. Para que corran rápido
+
+- **Un solo contenedor** por corrida, como en la POC y la academia.
+- **Cada prueba crea su propio negocio** con ids nuevos. No hace falta limpiar entre pruebas, y el aislamiento entre negocios queda cubierto de paso.
+- Un ayudante espera a que el mensaje quede `PROCESSED`, con un máximo de 5 segundos. Con el modelo con guion es casi inmediato.
+- CI en GitHub Actions, como el `api.yml` de los dos proyectos: compilar, formato, pruebas y búsqueda de secretos con gitleaks. Solo corre cuando cambian `apps/api/` o `database/`.
+
+## 6. Evaluación del modelo
+
+Las **20 conversaciones** con Ollama, y con Haiku en enero, **no son pruebas de CI**: son lentas y no siempre dan el mismo resultado. Viven en `apps/api/evals/`, se corren a mano con la consola y dejan un informe con:
+- pedidos correctos;
+- inventos (deben ser 0);
+- mensajes por pedido;
+- tiempo por mensaje.
+
+## 7. En números
+
+| | POC | Academia | **Qinti v0.1** |
+|---|---|---|---|
+| Unitarias | ~24 | 56 | **~7**, con tablas de casos |
+| Integración | ~64 | 465 | **~7**, más 1 con WhatsApp |
+| Tiempo estimado | — | — | Unitarias en menos de 1 s; integración en unos 30 s, casi todo por el arranque del contenedor |
