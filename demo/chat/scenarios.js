@@ -560,8 +560,140 @@ window.SCENARIO_DEFAULTS = { typingMs: 1500, pauseMs: 900, readMs: 1200, endPaus
     return { lanes: LANES_ALL, steps: steps };
   }
 
+  function scenarioMessage(id, index, changes) {
+    var sc = window.SCENARIOS.filter(function (x) { return x.id === id; })[0];
+    return Object.assign({}, sc.messages[index], changes || {});
+  }
+  function lanes(customerName, startTimes) {
+    return {
+      customer: Object.assign({}, LANES_ALL.customer, { label: "Cliente: " + customerName, startTime: startTimes.customer }),
+      owner: Object.assign({}, LANES_ALL.owner, { startTime: startTimes.owner }),
+      courier: Object.assign({}, LANES_ALL.courier, { startTime: startTimes.courier || startTimes.owner })
+    };
+  }
+  function on(lane, message, together) { return together ? { lane: lane, together: true, message: message } : { lane: lane, message: message }; }
+
+  // A. One day: the owner publishes the menu, a customer orders from it, the day closes.
+  function menuToClose() {
+    return {
+      lanes: lanes("Andrés", { owner: "10:45", customer: "12:10" }),
+      steps: [
+        on("owner", scenarioMessage("owner-uploads-menu", 0)),
+        on("owner", scenarioMessage("owner-uploads-menu", 1)),
+        on("owner", { from: "owner", type: "text", text: "Sí.", time: "10:46", pauseMs: 1000 }),
+        on("owner", { from: "business", origin: "agent", type: "text", text: "Menú del día publicado; lo ofrezco hasta las 2:30, como siempre.", time: "10:46", typingMs: 1400 }),
+        on("customer", { from: "customer", type: "text", text: "Buenas tardes, ¿qué hay de almuerzo hoy?", time: "12:10", pauseMs: 1000 }),
+        on("customer", Object.assign({}, GREETING, { time: "12:10" })),
+        on("customer", { from: "business", origin: "agent", type: "text", text: "Hoy el almuerzo está a $14.000: sopa de ajiaco, arroz, ensalada y jugo. Secos: pollo guisado, carne asada o pescado frito. ¿Qué desea?", time: "12:10", typingMs: 1700 }),
+        on("customer", { from: "customer", type: "text", text: "Un almuerzo con carne asada, para recoger.", time: "12:11", pauseMs: 1100 }),
+        on("customer", { from: "business", origin: "agent", type: "text", text: "Listo: 1 almuerzo con carne asada, $14.000, para recoger. ¿A nombre de quién lo dejamos?", time: "12:11", typingMs: 1500 }),
+        on("customer", { from: "customer", type: "text", text: "Andrés Gil.", time: "12:11", pauseMs: 900 }),
+        on("customer", { from: "business", origin: "agent", type: "text", text: "Gracias, Andrés. ¿Cómo desea pagar?", time: "12:11", typingMs: 1200, buttons: paymentButtons("Efectivo al recoger") }),
+        on("customer", { from: "customer", type: "button-reply", buttonId: "cash", text: "Efectivo al recoger", time: "12:12", pauseMs: 1400 }),
+        on("customer", { from: "business", origin: "agent", type: "text", text: "Listo, Andrés. Su pedido #9 estará listo en 15 minutos; lo paga al recogerlo.", time: "12:12", typingMs: 1400 }),
+        on("owner", {
+          from: "business", origin: "agent", type: "order-card", time: "12:12", typingMs: 1000, readMs: 1800,
+          order: { number: 9, customer: "Andrés Gil", items: ["1 almuerzo con carne asada"], modality: "pickup", total: 14000, payment: "Efectivo en el local" }
+        }, true),
+        on("owner", { from: "owner", type: "text", text: "Cierre.", time: "15:30", pauseMs: 1400 }),
+        on("owner", scenarioMessage("order-alert-and-close", 2, { readMs: 3500 }))
+      ]
+    };
+  }
+
+  // B. The owner says a dish ran out while a customer is ordering it; the agent offers a swap.
+  function liveSoldOut() {
+    return {
+      lanes: lanes("Mónica", { owner: "12:50", customer: "12:50" }),
+      steps: [
+        on("customer", { from: "customer", type: "text", text: "¿Todavía hay pescado frito?", time: "12:50", pauseMs: 900 }),
+        on("customer", { from: "business", origin: "agent", type: "text", text: "Sí, hoy hay pescado frito. ¿Cuántos almuerzos desea?", time: "12:50", typingMs: 1300 }),
+        on("customer", { from: "customer", type: "text", text: "Dos, para domicilio.", time: "12:51", pauseMs: 1000 }),
+        on("owner", { from: "owner", type: "text", text: "Se acabó el pescado.", time: "12:51", pauseMs: 900 }),
+        on("owner", {
+          from: "business", origin: "agent", type: "text", text: "Listo, marqué **pescado frito** como agotado y ya no lo ofrezco. Hay un cliente pidiéndolo en este momento; le ofrezco otro plato.", time: "12:51", typingMs: 1500,
+          buttons: [{ id: "undo", title: "Deshacer" }]
+        }),
+        on("customer", {
+          from: "business", origin: "agent", type: "text", text: "Disculpe, el pescado frito se acabó hace un momento. ¿Se los cambio por pollo guisado o carne asada?", time: "12:51", typingMs: 1500,
+          buttons: [{ id: "chicken", title: "Pollo guisado" }, { id: "beef", title: "Carne asada" }, { id: "cancel", title: "Cancelar" }]
+        }),
+        on("customer", { from: "customer", type: "button-reply", buttonId: "beef", text: "Carne asada", time: "12:52", pauseMs: 1400 }),
+        on("customer", { from: "business", origin: "agent", type: "text", text: "Listo: 2 almuerzos con carne asada. ¿A nombre de quién y cuál es la dirección?", time: "12:52", typingMs: 1400 })
+      ]
+    };
+  }
+
+  // C. A complaint goes to the owner, who answers from his own chat and then hands back to the assistant.
+  function humanHandoff() {
+    var reply = "Hola Carlos, soy Rosa. Qué pena lo de ayer. Mañana le repongo su almuerzo, ¿le parece?";
+    return {
+      lanes: lanes("Carlos", { owner: "14:10", customer: "14:10" }),
+      steps: [
+        on("customer", { from: "customer", type: "text", text: "Mi almuerzo de ayer llegó frío y quiero que me lo reconozcan.", time: "14:10", pauseMs: 1300 }),
+        on("customer", { from: "business", origin: "agent", type: "text", text: "Lamento lo ocurrido. Ya le paso su caso a Doña Rosa, que le responderá por este mismo chat.", time: "14:10", typingMs: 1600 }),
+        on("owner", {
+          from: "business", origin: "agent", type: "text", text: "**Un cliente necesita hablar con usted.**\nCarlos Pérez: «Mi almuerzo de ayer llegó frío y quiero que me lo reconozcan.»", time: "14:10", typingMs: 1000,
+          buttons: [{ id: "take-over", title: "Lo atiendo yo" }]
+        }),
+        on("owner", { from: "owner", type: "button-reply", buttonId: "take-over", text: "Lo atiendo yo", time: "14:12", pauseMs: 1500 }),
+        on("owner", { from: "business", origin: "agent", type: "text", text: "Lo que escriba aquí le llega a Carlos. Cuando termine, toque **Volver al asistente**.", time: "14:12", typingMs: 1200 }),
+        on("owner", { from: "owner", type: "text", text: reply, time: "14:13", pauseMs: 1200 }),
+        on("customer", { from: "business", origin: "human", label: "Atiende una persona", type: "text", text: reply, time: "14:13", typingMs: 800 }),
+        on("customer", { from: "customer", type: "text", text: "Listo, gracias.", time: "14:14", pauseMs: 1300 }),
+        on("owner", {
+          from: "business", origin: "agent", type: "text", text: "**Carlos:** Listo, gracias.", time: "14:14", typingMs: 700,
+          buttons: [{ id: "hand-back", title: "Volver al asistente" }]
+        }),
+        on("owner", { from: "owner", type: "button-reply", buttonId: "hand-back", text: "Volver al asistente", time: "14:15", pauseMs: 1500 }),
+        on("owner", { from: "business", origin: "agent", type: "text", text: "Listo, el asistente vuelve a atender a Carlos.", time: "14:15", typingMs: 1100 })
+      ]
+    };
+  }
+
+  // D. The customer does not answer: the courier reports it, the agent insists, and only then asks the owner.
+  function deliveryProblem() {
+    var deliveryButtons = [{ id: "delivered-19", title: "Entregado y cobrado" }, { id: "problem-19", title: "Hubo un problema" }];
+    return {
+      lanes: lanes("Andrea", { owner: "13:40", customer: "13:40", courier: "13:40" }),
+      steps: [
+        on("courier", {
+          from: "business", origin: "agent", type: "order-card", time: "13:40", typingMs: 1000, readMs: 1800,
+          order: { heading: "Pedido para entregar", number: 19, customer: "Andrea Ruiz", items: ["1 almuerzo con pollo guisado"], modality: "delivery", address: "Calle 40 #15-22", total: 17000, payment: "Cobrar en efectivo: $17.000" },
+          buttons: [{ id: "picked-up-19", title: "Salí con el pedido" }]
+        }),
+        on("courier", { from: "courier", type: "button-reply", buttonId: "picked-up-19", text: "Salí con el pedido", time: "13:42", pauseMs: 1400 }),
+        on("courier", { from: "business", origin: "agent", type: "text", text: "Listo. Le avisé a Andrea que su pedido va en camino. Cuando lo entregue, toque un botón.", time: "13:42", typingMs: 1200, buttons: deliveryButtons }),
+        on("customer", { from: "business", origin: "agent", type: "text", text: "Su pedido #19 va en camino. Tenga listos $17.000 en efectivo, por favor.", time: "13:42", typingMs: 1200 }, true),
+        on("courier", { from: "courier", type: "button-reply", buttonId: "problem-19", text: "Hubo un problema", time: "13:52", pauseMs: 1600 }),
+        on("courier", {
+          from: "business", origin: "agent", type: "text", text: "¿Qué pasó?", time: "13:52", typingMs: 900,
+          buttons: [{ id: "no-answer", title: "No contesta" }, { id: "wrong-address", title: "Dirección errada" }, { id: "other", title: "Otro problema" }]
+        }),
+        on("courier", { from: "courier", type: "button-reply", buttonId: "no-answer", text: "No contesta", time: "13:52", pauseMs: 1300 }),
+        on("courier", { from: "business", origin: "agent", type: "text", text: "Le escribo a Andrea. Espere 5 minutos en la dirección, por favor.", time: "13:52", typingMs: 1200 }),
+        on("customer", { from: "business", origin: "agent", type: "text", text: "Pedro, su domiciliario, está en la puerta con su pedido #19. ¿Puede salir a recibirlo?", time: "13:52", typingMs: 1200 }, true),
+        on("owner", {
+          from: "business", origin: "agent", type: "text", text: "**Problema con el pedido #19.**\nAndrea Ruiz no contesta; Pedro lleva 5 minutos en Calle 40 #15-22.", time: "13:57", typingMs: 1200,
+          buttons: [{ id: "wait-more", title: "Que espere 5 más" }, { id: "come-back", title: "Que regrese" }]
+        }),
+        on("owner", { from: "owner", type: "button-reply", buttonId: "wait-more", text: "Que espere 5 más", time: "13:58", pauseMs: 1500 }),
+        on("courier", { from: "business", origin: "agent", type: "text", text: "Doña Rosa pide esperar 5 minutos más.", time: "13:58", typingMs: 1000 }),
+        on("customer", { from: "customer", type: "text", text: "Ya bajo, disculpe.", time: "13:59", pauseMs: 1300 }),
+        on("courier", { from: "business", origin: "agent", type: "text", text: "Andrea ya va a salir. Cuando lo entregue, toque un botón.", time: "13:59", typingMs: 1000, buttons: deliveryButtons }),
+        on("courier", { from: "courier", type: "button-reply", buttonId: "delivered-19", text: "Entregado y cobrado", time: "14:01", pauseMs: 1600 }),
+        on("courier", { from: "business", origin: "agent", type: "text", text: "Gracias, Pedro. Pedido #19 entregado y cobrado: $17.000 en efectivo.", time: "14:01", typingMs: 1100 }),
+        on("owner", { from: "business", origin: "agent", type: "text", text: "Pedido #19 resuelto: entregado y cobrado.", time: "14:01", typingMs: 1000 })
+      ]
+    };
+  }
+
   window.STORIES = [
-    { id: "full-order", title: "Un pedido de punta a punta", lead: "Así trabajan juntos los chats del cliente, el dueño y el domiciliario.", payments: ["nequi", "bancolombia", "cash"], build: fullOrder }
+    { id: "full-order", title: "Un pedido de punta a punta", lead: "Así trabajan juntos los chats del cliente, el dueño y el domiciliario.", payments: ["nequi", "bancolombia", "cash"], defaultPayment: "cash", build: fullOrder },
+    { id: "menu-to-close", title: "Del menú al cierre", lead: "Un día de trabajo: el dueño publica el menú, un cliente pide con ese menú y en la tarde llega el cierre.", build: menuToClose },
+    { id: "live-sold-out", title: "Se acabó el plato en vivo", lead: "El dueño avisa que se acabó un plato y el agente se lo cambia a un cliente que lo estaba pidiendo.", build: liveSoldOut },
+    { id: "human-handoff-live", title: "Pasar a una persona", lead: "Un reclamo pasa del asistente al dueño, que responde desde su propio chat y luego se lo devuelve.", build: humanHandoff },
+    { id: "delivery-problem", title: "Problema en la entrega", lead: "El cliente no contesta: el domiciliario avisa, el agente insiste y solo entonces le pregunta al dueño.", build: deliveryProblem }
   ];
   window.STORY_PAYMENTS = PAYMENTS;
 })();

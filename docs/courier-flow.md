@@ -26,7 +26,7 @@ Idea para después: cuando el cliente elige efectivo, el agente pregunta "¿Con 
 ## 4. Durante y después de la entrega
 - **"Salí con el pedido":** el agente avisa al cliente que su pedido va en camino.
 - **"Entregado y cobrado":** el pedido queda pagado (efectivo) y entregado.
-- **"Hubo un problema":** el agente pregunta qué pasó (no contesta, dirección errada, no tenía el dinero) y solo en ese caso avisa al dueño.
+- **"Hubo un problema":** el agente pregunta qué pasó con botones (**No contesta**, **Dirección errada**, **Otro problema**). Con "No contesta", le escribe al cliente ("Pedro, su domiciliario, está en la puerta…") y le pide al domiciliario esperar 5 minutos. Solo si el cliente sigue sin responder avisa al dueño, con los botones **Que espere 5 más** y **Que regrese**; cuando se resuelve, le cuenta al dueño en una línea. Lo muestra la historia "Problema en la entrega" de `demo/chat/actors.html` (decisión 16 de `CLAUDE.md`).
 - Al final del turno, el agente le envía su resumen ("Hoy cobró $150.000 en efectivo, en 9 pedidos"). El dueño ve lo mismo en "Pedidos" y en el cierre, para recibirle la plata.
 
 ## 5. Requisitos y costos (verificar antes del piloto)

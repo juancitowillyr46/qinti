@@ -229,7 +229,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--qinti-magenta);
 
   // Builds the chosen story with its options and updates titles, labels and visible lanes.
   function buildStory() {
-    if (story.payments && story.payments.indexOf(payment) < 0) payment = story.payments[0];
+    if (story.payments && story.payments.indexOf(payment) < 0) payment = story.defaultPayment || story.payments[0];
     built = story.build({ payment: payment });
     var used = {};
     built.steps.forEach(function (st) { used[st.lane] = true; });
@@ -411,6 +411,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--qinti-magenta);
   $("story-picker").hidden = STORIES.length < 2;
   select.addEventListener("change", function () {
     story = STORIES.filter(function (st) { return st.id === select.value; })[0] || STORIES[0];
+    payment = null; // each story starts with its own default payment
     choose();
   });
 
