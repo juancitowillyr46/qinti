@@ -15,7 +15,7 @@ Estado: 2026-12-24. Tomadas de `academy-platform` (su `docs/conventions.md`, sec
 ## 2. Código .NET
 
 **Lo verifican las herramientas, no la revisión manual:**
-- `Directory.Build.props`: `Nullable` activado, `TreatWarningsAsErrors`, `EnforceCodeStyleInBuild` y `AnalysisMode` `Recommended`.
+- `Directory.Build.props`, el mismo de la POC y de la academia: `Nullable` activado, `TreatWarningsAsErrors`, `EnforceCodeStyleInBuild`, `AnalysisLevel` `latest` y `AnalysisMode` `Recommended`.
 - `.editorconfig` en la raíz, con las reglas de C# como `warning`. El CI ejecuta `dotnet format --verify-no-changes`.
 
 **Estilo:**
@@ -23,11 +23,34 @@ Estado: 2026-12-24. Tomadas de `academy-platform` (su `docs/conventions.md`, sec
 - Nombres: casos de uso con verbo + objeto (`SendMessage`, `MarkOrderReady`); interfaces con `I`; campos privados `_camelCase`.
 - Métodos cortos, con un solo nivel de abstracción. Si un handler crece, sus reglas pasan a la entidad o a métodos privados con nombre.
 
+**Comentarios** (como en la academia, decisión del 2026-12-17):
+- El código se explica solo. Antes de escribir un comentario se extrae un método o se nombra la condición o la constante, también en concurrencia, seguridad y reglas de negocio.
+- Solo queda el comentario que cuenta algo externo que ningún nombre puede decir: un límite de WhatsApp o de Supabase, una llave foránea que agrega la migración.
+- Los `<summary>` van en una línea y solo en los tipos que publica Scalar; en lo interno no repiten el nombre.
+- Sin código comentado. Un `TODO` dice en qué hito o idea de `PLAN.md` se resuelve (`// TODO PLAN.md ideas: several couriers`).
+
 **Slices:**
-- Cada caso de uso vive en `Features/<Área>/<CasoDeUso>/`, con `Request`, `Response`, `Validator`, `Handler` y `Endpoint`.
-- Sin repositorios sobre EF, sin mediador y sin abstracciones nuevas sin una razón concreta. Los canales sí la tienen: dos implementaciones reales (simulador y WhatsApp).
-- Errores de negocio con `Result` y `Error(Code, Title, Detail, Status)`; FluentValidation para la forma de las peticiones.
-- Enums en PascalCase en C#, guardados como `text` en UPPER_SNAKE.
+- Cada caso de uso vive en `Features/<Área>/<CasoDeUso>/`, con un archivo por pieza y el nombre del caso de uso como prefijo, como en los dos proyectos: `SendMessageEndpoint.cs`, `SendMessageRequest.cs`, `SendMessageResponse.cs`, `SendMessageValidator.cs` y `SendMessageHandler.cs`.
+- El endpoint llama al handler y convierte su `Result` en HTTP (Problem Details si falla).
+- Sin repositorios sobre EF, sin mediador, sin AutoMapper (mapeos a mano), sin clases `Helper` o `Utils`, sin herencia de más de un nivel y sin abstracciones nuevas sin una razón concreta. Los canales sí la tienen: dos implementaciones reales (simulador y WhatsApp).
+- Si varios slices repiten una consulta, se extrae como extensión de `IQueryable` (como `MenuQueries` en la POC), no como repositorio.
+- Errores de negocio con `Result` y `Error(Code, Title, Detail, Status)`, agrupados en una clase estática por área en `Domain/` (`OrderErrors`, `MenuErrors`), como en la POC; FluentValidation para la forma de las peticiones.
+
+**Entidades y datos:**
+- Las entidades son clases `sealed` en `Infrastructure/Database/`, con su configuración de EF (`IEntityTypeConfiguration`) en el mismo archivo, como en la academia. Sus reglas viven en métodos pequeños de la entidad (`order.MarkReady()`); las que involucran varias entidades (totales, transiciones de estado) van en `Domain/`.
+- Los ids son uuid v7 y los genera la API (`Guid.CreateVersion7()`), nunca la base.
+- Enums en PascalCase en C#, guardados como `text` en UPPER_SNAKE con un conversor aplicado a todos (`UpperSnakeEnumConverter<T>`, como en la academia). El `check` de cada columna sale del enum ([data-model.md](data-model.md), sección 1).
+- **Escrituras que pueden chocar:** toda escritura que pueda cruzarse con otra va en una transacción serializable con reintento, como `SerializableTransaction` en la academia: confirma solo si el `Result` es un éxito. Por ejemplo, el número del día y el contador de vendidos cuando dos pedidos se confirman a la vez, o un cambio de estado.
+
+**Arranque y configuración:**
+- `Program.cs` solo llama a extensiones por área (`AddDatabase`, `AddAgent`, `AddFeatures`, `MapFeatures`), como en la POC, y no se edita al agregar un caso de uso.
+- Una clase de opciones por sección (`AgentOptions`, con su `Section`), validada al arrancar (`ValidateOnStart`). Los secretos, en User Secrets ([apps/api/CLAUDE.md](../apps/api/CLAUDE.md)).
+
+**Código terminado en la primera entrega** (como en la academia, decisión del 2026-12-13): el código se escribe en su forma final; nada se deja para refactorizar después. Vale para la API y para el simulador. Antes del PR se revisa el diff:
+- **Base de datos:** cada handler va a la base las veces necesarias y no más; sin consultas repetidas, sin cargar entidades o columnas que no usa y sin N+1.
+- **Una regla, un lugar:** un filtro, una condición o un cálculo no se copia entre slices o pantallas; se extrae.
+- **Legible:** nombres que dicen qué hace el código; métodos cortos; sin condicionales duplicados.
+- **Sin sobrar:** ninguna abstracción sin razón, nada "por si acaso" y sin código muerto.
 
 ## 3. API REST
 
@@ -100,8 +123,13 @@ Estado: 2026-12-24. Tomadas de `academy-platform` (su `docs/conventions.md`, sec
 - Ejemplos: `feat(agent): take a lunch order by chat`, `fix(demo): keep the list button inside the bubble`, `docs(product): add the cashier decision`.
 - **Cuerpo** opcional, en inglés, para explicar el porqué; si el cambio es grande, con una lista corta de lo que toca.
 - Cuando Claude participa, el commit termina con su línea `Co-Authored-By`.
-- **Título del PR** con el mismo formato: al fusionar con *squash*, GitHub lo usa como mensaje del commit en `main`.
 - Sin código de historia al final: Qinti no tiene un backlog con códigos (la academia usa `HU-NN.MM`).
+
+**Una rama y un PR por hito**, como en la academia:
+- La rama se llama `<tipo>/<descripción>`, en inglés y en `kebab-case`, como en la POC (`feat/api-foundation`, `fix/agent-local-model`).
+- El CI corre en el PR, y no se fusiona con el CI fallando. En un repositorio privado, volver obligatorio el check en GitHub requiere un plan de pago; mientras tanto, la regla es nuestra.
+- Se fusiona con *squash*. El **título del PR** lleva el formato de los commits, porque GitHub lo usa como mensaje del commit en `main`.
+- Antes de abrir el PR se revisa el diff contra "Código terminado en la primera entrega" (sección 2) y, si toca la API o la base, contra la lista de `apps/api/CLAUDE.md`.
 
 ## 5. TypeScript y React
 

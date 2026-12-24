@@ -11,11 +11,12 @@ Todo el documento usa un mismo ejemplo ficticio, el de la demo: **Comedor Doña 
   - `id uuid` (v7, generado en la API);
   - `tenant_id uuid` → `tenants.id`, en todas salvo `tenants`, **incluidas las tablas hijas**, porque lo necesitan el filtro de EF (B4) y las políticas RLS (B5);
   - `created_at timestamptz`, y `updated_at` en las que cambian.
+- **Llaves foráneas con el negocio**, como en la academia: toda relación entre tablas de un negocio incluye `tenant_id`, por ejemplo `orders (tenant_id, customer_id)` → `customers (tenant_id, id)`. Cada tabla tiene la clave única `(tenant_id, id)` que lo permite. Así la base impide que un pedido apunte al cliente de otro negocio, aunque el código falle.
 - Fechas en `timestamptz` (UTC). El **día de servicio** (`service_date`) se calcula en la zona horaria del negocio (`America/Bogota`).
-- Listas cerradas como `text` + `check`, en UPPER_SNAKE.
+- Listas cerradas como `text` + `check`, en UPPER_SNAKE. El `check` se genera desde el enum de C#, y una prueba compara cada enum con su `check` en la base ([testing.md](testing.md), sección 3), como en la academia.
 - **Dinero en pesos enteros** (`integer`), como en la POC de pizza. La academia usa `numeric(12,2)`, pero en Colombia no se cobran centavos y la academia terminó rechazándolos.
 - Teléfonos en formato E.164, siempre ficticios en los datos de prueba.
-- **RLS activado desde la primera migración** en todas las tablas y sin políticas, es decir, todo negado. Ver [security.md](security.md) (sección 4).
+- **RLS activado desde la primera migración** en todas las tablas. `anon` no tiene políticas, así que la API de datos de Supabase no ve nada; `app_agent` tiene las suyas, por `app.tenant_id`. Ver [security.md](security.md) (sección 4).
 - **Las migraciones las lleva solo EF Core.** Las funciones, las políticas y los roles se escriben en `database/` y viajan dentro de las migraciones, como en la academia. No se mezclan con `supabase migration`.
 
 ## 2. Relaciones

@@ -11,7 +11,7 @@ El contexto del negocio y las decisiones cerradas están en [`CLAUDE.md`](../CLA
 | [architecture.md](architecture.md) | Stack, estructura de la API, orden de trabajo (consola, simulador, WhatsApp), flujo de un mensaje, el agente, los canales, el contrato de la v0.1 y lo que queda fuera |
 | [data-model.md](data-model.md) | Convenciones, relaciones, diccionario de las 19 tablas con ejemplos y estados del pedido |
 | [security.md](security.md) | Las dos puertas (portal y webhook), las 5 barreras, un mensaje por dentro, Supabase, reglas del agente y el simulador |
-| [conventions.md](conventions.md) | Idioma y nombres, código .NET, API REST, commits, y TypeScript y React |
+| [conventions.md](conventions.md) | Idioma y nombres, código .NET (estilo, comentarios, slices, entidades y concurrencia), API REST, commits, ramas y PR, y TypeScript y React |
 | [testing.md](testing.md) | Estrategia mínima de pruebas y evaluación del modelo |
 
 Documentos del producto:
