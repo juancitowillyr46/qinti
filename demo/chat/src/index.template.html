@@ -58,7 +58,8 @@ body {
 }
 body.recording { cursor: none; }
 body.recording .controls { display: none; }
-html.embed body { padding: 0; gap: 0; background: transparent; overflow: hidden; }
+/* Keep a small margin so the frame outline is not clipped at the edges of the iframe. */
+html.embed body { padding: 8px; gap: 0; background: transparent; overflow: hidden; flex-direction: row; justify-content: center; align-items: center; }
 html.embed .controls { display: none; }
 html.embed .device { box-shadow: 0 0 0 2px #8E8E93, 0 0 0 4px #3A3A3C; }
 
