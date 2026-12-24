@@ -114,7 +114,12 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--qinti-magenta);
 }
 /* The lane that is playing now. */
 .lane.active .lane-label { color: var(--qinti-ink); }
-.lane.active .lane-label::before { background: var(--qinti-emerald); }
+.lane.active .lane-label::before { background: var(--qinti-emerald); animation: blink 1100ms ease-in-out infinite; }
+/* The dot of the chat that is playing blinks, like a live light. */
+@keyframes blink {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(14, 159, 110, 0.5); }
+  50% { opacity: 0.35; box-shadow: 0 0 0 4px rgba(14, 159, 110, 0); }
+}
 /* A message from another chat just triggered this one. */
 .lane.pulse .lane-label { background: var(--qinti-emerald-soft); color: var(--qinti-emerald-deep); animation: nudge 900ms ease-out; }
 @keyframes nudge {
@@ -136,7 +141,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--qinti-magenta);
   .narrow { display: block; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lane.pulse .lane-label { animation: none; }
+  .lane.pulse .lane-label, .lane.active .lane-label::before { animation: none; }
   .lane-label, .lane-label::before { transition: none; }
 }
 </style>
