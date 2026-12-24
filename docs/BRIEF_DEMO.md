@@ -19,7 +19,7 @@ Es la guía de la Fase 0 de `PLAN.md`. Léelo completo antes de diseñar o progr
 - **Frase corta (general):** "Qinti toma sus pedidos por WhatsApp mientras usted atiende su negocio." Sirve para cualquier negocio que vende productos; dice quién lo hace y lo que gana el dueño (tiempo), en positivo. Reemplaza a "Pedidos por WhatsApp sin contestar uno por uno" (decisión del fundador, 2026-12-23).
 - **Línea por rubro** (mensajes en frío, publicaciones y demo de cada negocio): restaurante: "El menú del día, los domicilios y el cierre, sin soltar la cocina." Otros rubros, cuando se validen.
 - **Personalidad:** cercana, ágil, confiable, respetuosa. **Se trata de usted** (así hablan los negocios en Colombia). Sin tecnicismos ni palabras como "plataforma" o "solución integral". El tratamiento podrá configurarse por negocio más adelante; la demo y los mensajes en frío usan usted.
-- **Quién lo lee:** dueños de comederos y negocios pequeños de Colombia, desde el celular, con poco tiempo.
+- **Quién lo lee:** dueños de restaurantes y negocios pequeños de Colombia, desde el celular, con poco tiempo.
 - **Reservado y fuera de esta marca:** "Chinca" (línea deportiva futura) y "Teño" (uso personal). No usarlos en materiales.
 
 ### Logo
@@ -62,7 +62,7 @@ Una sans-serif amigable de Google Fonts (por ejemplo Nunito o Poppins). Incrusta
 - **Historias de varios chats** (selector en `actors.html`): `full-order` Un pedido de punta a punta (a domicilio: cliente, caja, domiciliario y dueño; para recoger: cliente, caja y dueño; por defecto domicilio en efectivo; también Nequi y Bancolombia), `menu-to-close` Del menú al cierre (dueño y cliente), `live-sold-out` Se acabó el plato en vivo (dueño y cliente), `human-handoff-live` Pasar a una persona ("Lo atiendo yo" / "Volver al asistente"), `cancel-confirmed` Cancelar un pedido confirmado (el dueño decide y hace la devolución) y `delivery-problem` Problema en la entrega (domiciliario, cliente y dueño). Reutilizan textos de los escenarios sueltos cuando se puede.
 - **Cómo se edita:** no se toca `demo/chat/index.html` a mano. La fuente está en `demo/chat/src/` (`index.template.html` más la fuente Nunito, licencia OFL) y se arma con `node demo/chat/src/build.js`, que incrusta la fuente para que la página funcione sin internet. `demo/chat/.vercelignore` deja `src/` fuera de lo publicado.
 - Los escenarios se leen de `demo/chat/scenarios.js` (formato en la sección 9). Cada mensaje del agente aparece tras "escribiendo…" de 1 a 2 s (campo `typingMs`). El **saludo programado** (`origin: "scheduled-greeting"`, `typingMs: 0`) aparece al instante, sin "escribiendo…".
-- Escenarios con `mode: "admin"` muestran una etiqueta discreta "Modo administrador", y con `mode: "courier"`, "Modo repartidor". Ninguno lleva saludo programado.
+- Escenarios con `mode: "admin"` muestran una etiqueta discreta "Modo administrador", y con `mode: "courier"`, "Modo domiciliario". Ninguno lleva saludo programado.
 - Los mensajes con `origin: "human"` (los escribe una persona) se ven como cualquier mensaje del negocio, sin etiqueta ni borde, como en un chat real (decisión del fundador, 2026-12-23). La persona se presenta en el texto ("Hola Carlos, soy Rosa").
 - Los mensajes con `masked: true` (PIN) se dibujan como puntos; nunca escribir un PIN real.
 - Tras cada burbuja se espera `readMs` (por omisión 1,2 s) para que se pueda leer; con eso `delivery-order` dura unos 35 a 40 s a velocidad 1x.
@@ -89,7 +89,7 @@ Las conversaciones completas están en `demo/chat/scenarios.js` (fuente de verda
 | `today-menu` | El cliente pide el menú de hoy: tarjeta con el almuerzo del día y platos a la carta (datos de la base de datos), pide uno a la carta, domicilio y pago por transferencia Bancolombia (botones) |
 | `orders-so-far` | El dueño escribe "Pedidos" y ve los pedidos del día (sin PIN por ahora): estados, consolidado por medio de pago, total hasta ahora, domicilios y efectivo por entregar de cada domiciliario; luego "Exportar" (botones Hoy, Esta semana, Este mes) y llega una hoja de Excel |
 | `courier-delivery` | El domiciliario recibe el pedido, toca "Salí con el pedido" (aviso al cliente) y "Entregado y cobrado" (efectivo) |
-| `assign-courier` | El agente asigna solo al repartidor disponible y el dueño queda avisado (#17); si nadie está libre, el dueño elige de una lista quién lo lleva en su próxima salida (#18) |
+| `assign-courier` | El agente asigna solo al domiciliario disponible y el dueño queda avisado (#17); si nadie está libre, el dueño elige de una lista quién lo lleva en su próxima salida (#18) |
 | `dish-sold-out` | Disponibilidad de platos (decisión 15 de `CLAUDE.md`): el aviso del pedido #21 muestra el cupo que queda y trae **Se acabó un plato** y **Falta en este pedido**; el dueño marca el pescado agotado desde una lista (la confirmación trae **Deshacer**), dice que no alcanza para el #21 y el agente le ofrece un cambio a la clienta; luego "Volvió el pescado, hay 5 más". En el producto real, todos los avisos de pedido traen esos dos botones; los escenarios 6 y 10 no los muestran para no recargarlos. |
 | `customer-cancels` | El cliente ve el total y escribe "Mejor lo dejo para otro día"; el agente cierra amable, sin insistir y sin avisar al dueño (decisión 17) |
 | `unfinished-order` | El cliente deja de responder; a los 15 minutos llega un solo recordatorio con **Sí, continuar** y **Cancelar**; toca continuar y el pedido sigue (decisión 17) |
@@ -155,7 +155,7 @@ window.SCENARIOS = [
 ```
 
 Campos de cada mensaje:
-- `from`: `customer`, `business` (el negocio, es decir, el agente o una persona) , `owner` (el administrador, en modo administrador) o `courier` (el domiciliario, en modo repartidor). En `order-card`, `order.heading` cambia el título ("Pedido para entregar"); en `closing-card`, `closing.reconcileNote` agrega la nota para cuadrar.
+- `from`: `customer`, `business` (el negocio, es decir, el agente o una persona) , `owner` (el administrador, en modo administrador) o `courier` (el domiciliario, en modo domiciliario). En `order-card`, `order.heading` cambia el título ("Pedido para entregar"); en `closing-card`, `closing.reconcileNote` agrega la nota para cuadrar.
 - `origin` (solo `business`): `scheduled-greeting`, `agent` o `human` (se ve igual que los demás mensajes del negocio).
 - `type`: `text`, `image`, `order-card` (usa `order`), `closing-card` (usa `closing`) , `orders-card` (usa `orders`: `title`, `asOf`, `groups` con `status`, `label` y `orders` de `number`, `customer`, `detail` y `total` opcional, `summary` opcional con `byPayment`, `total`, `delivery`, `pickup`, `deliveryFees` y `courierCash` de `name` y `amount`, `note`) o `menu-card` (usa `menu`: `title`, `daily` con `name`, `price` y `lines`, `aLaCarte` con `name`, `price` y `detail`, `note`, `footer`).
 - `image.kind`: `payment-receipt` o `menu-board`.

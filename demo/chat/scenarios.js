@@ -342,8 +342,8 @@ window.SCENARIO_DEFAULTS = { typingMs: 1500, pauseMs: 900, readMs: 1200, endPaus
     //     when nobody is free, the owner picks who takes it next from a WhatsApp list. Courier status comes from the courier's buttons.
     {
       id: "assign-courier",
-      title: "Asignación de repartidor",
-      summary: "Los pedidos van solos al repartidor libre; si no hay, el dueño elige.",
+      title: "Asignación de domiciliario",
+      summary: "Los pedidos van solos al domiciliario libre; si no hay, el dueño elige.",
       mode: "admin",
       business: BUSINESS,
       messages: [
@@ -370,11 +370,11 @@ window.SCENARIO_DEFAULTS = { typingMs: 1500, pauseMs: 900, readMs: 1200, endPaus
             address: "Calle 30 #9-21",
             total: 31000,
             payment: "Nequi, comprobante recibido",
-            footer: "Ningún repartidor está libre. ¿Quién lo lleva en su próxima salida?"
+            footer: "Ningún domiciliario está libre. ¿Quién lo lleva en su próxima salida?"
           },
           list: {
-            button: "Elegir repartidor",
-            title: "Elija un repartidor",
+            button: "Elegir domiciliario",
+            title: "Elija un domiciliario",
             rows: [
               { id: "jorge", title: "Jorge", description: "En ruta con el pedido #16" },
               { id: "pedro", title: "Pedro", description: "En ruta con el pedido #17" }

@@ -8,14 +8,14 @@ Promesa inicial: "Qinti toma sus pedidos por WhatsApp mientras usted atiende su 
 
 Estado: **validación**. No hay clientes ni producto en producción. Lo primero que se necesita es que un negocio real diga "quiero probarlo".
 
-Primer rubro candidato: **comederos y restaurantes pequeños con domicilio** (almuerzo del día, menú que cambia a diario y que hoy se envía como foto). Se confirma o se cambia con la observación local (ver `PLAN.md`, fase 1).
+Primer rubro candidato: **restaurantes pequeños con domicilio** (almuerzo del día, menú que cambia a diario y que hoy se envía como foto). Se confirma o se cambia con la observación local (ver `PLAN.md`, fase 1).
 
 ## Quién trabaja y con qué límites
 - Fundador: desarrollador .NET, Colombia/Perú, hispanohablante.
 - Tiempo: unas 5 h por semana.
 - Trabajo remoto y por escrito; sin llamadas por ahora.
 - Sin presupuesto. Todo debe poder hacerse gratis o casi gratis.
-- Puede observar negocios de su zona caminando (comederos, panaderías), sin hablar con nadie.
+- Puede observar negocios de su zona caminando (restaurantes, panaderías), sin hablar con nadie.
 - IA: solo Ollama local hasta enero de 2027. Se esperan créditos de la API de Anthropic en enero. Claude Code va por suscripción.
 - Stack preferido (de su proyecto anterior): API .NET, PostgreSQL en Supabase, Supabase Auth, multi-tenant con Tenant y TenantMembership y filtros globales de EF Core. Para la cadena mínima vale lo más simple que funcione.
 
@@ -23,7 +23,7 @@ Primer rubro candidato: **comederos y restaurantes pequeños con domicilio** (al
 1. **Nombre comercial: Qinti.** Pendiente confirmar usuario de Instagram y dominio libres. Se descartaron ChatIn (ya existe un producto de chatbot con ese nombre y "chatín" es jerga en Perú), Chinka, Teño y Comanda. Chinca queda reservado para una futura línea de deportes y Teño para uso personal.
 2. **Alcance: pedidos e informes. Nada de facturación electrónica ni comprobantes.** El negocio sigue facturando con su propio sistema. Qinti le entrega cada pedido estructurado.
 3. **Informes:** "cierre del día de pedidos por WhatsApp" (total por forma de pago, domicilios, anulados, más pedidos, horas pico). Es un informe operativo, no contable. No cubre ventas de mostrador ni de apps como Rappi, salvo que el dueño las registre a mano con un mensaje.
-4. **Roles por WhatsApp, un mismo número** (actualizado 2026-12-23). El agente distingue por el número de quien escribe: números autorizados como **administrador** (ventas, cierre, precios, excepciones), como **caja** (recibe las comandas; ver decisión 18), como **repartidor** (domiciliario) y el resto = **cliente**. Un mismo número puede tener varios roles: en un negocio pequeño, el dueño suele ser administrador y caja a la vez.
+4. **Roles por WhatsApp, un mismo número** (actualizado 2026-12-23). El agente distingue por el número de quien escribe: números autorizados como **administrador** (ventas, cierre, precios, excepciones), como **caja** (recibe las comandas; ver decisión 18), como **domiciliario** y el resto = **cliente**. Un mismo número puede tener varios roles: en un negocio pequeño, el dueño suele ser administrador y caja a la vez.
 5. **Cada pedido tiene una modalidad:** domicilio propio o recoger en el local.
 6. **Los precios, el menú y la disponibilidad salen de la base de datos, nunca del modelo.** El código controla los pasos del pedido y los totales; el modelo entiende el texto del cliente y redacta.
 7. **Capa de modelo intercambiable** (Ollama ahora, Claude Haiku en enero) con una sola configuración.
@@ -47,6 +47,7 @@ Primer rubro candidato: **comederos y restaurantes pequeños con domicilio** (al
 
 ## Marca y demo (resumen; el detalle está en `docs/BRIEF_DEMO.md`)
 - Tono: cercano, ágil, confiable y respetuoso. **Se trata de usted** (el agente con los clientes y los mensajes en frío a dueños); sin tecnicismos.
+- Términos de Colombia: **domiciliario** para quien entrega (no "repartidor"; en el habla también se dice "el domicilio"), **domicilio** para el servicio y **restaurante** para el negocio ("comedero" allá se entiende como un conjunto de locales).
 - Logo: palabra "Qinti" más un colibrí minimalista en SVG propio; tres versiones (cuadrada, horizontal, monocroma). Paleta inicial: esmeralda `#0E9F6E`, magenta `#D6336C`, tinta `#14201B`, fondo `#F7F7F2`.
 - Maqueta del chat: un HTML autocontenido con estilo de chat **genérico**, sin imitar a WhatsApp (nada de su logo, nombre, íconos, ticks ni fondo con dibujos). Datos y negocio ficticios; sin etiqueta "Demostración" en la maqueta (se aclara al publicar el video que es una demostración con un negocio ficticio).
 - Antes de diseñar el logo o la maqueta, lee `docs/BRIEF_DEMO.md`. Si la skill `frontend-design` está disponible, úsala para el estilo.
@@ -102,4 +103,4 @@ qinti/
 - Medir si un modelo local pequeño completa pedidos de forma fiable (comparar luego con Haiku usando el mismo conjunto de 20 conversaciones de prueba).
 - Meta ofrece su propio agente de IA para empresas; vigilarlo como competidor.
 - Datos personales (nombre, dirección): en Colombia aplica la normativa de protección de datos (Ley 1581 de 2012, habeas data). Verificar los requisitos y agregar un aviso corto de autorización en el primer contacto antes del piloto.
-- Funciones que la demo insinúa y no existen aún: aviso al cliente cuando el pedido sale, botones del domiciliario, asignación de repartidor, consulta y exportación de pedidos, cierre del día y manejo de platos agotados (cupo, "Se acabó un plato", cambio ofrecido al cliente), atención del dueño desde su chat ("Lo atiendo yo") y escalamiento de problemas de entrega. Decirlo al mostrar la demo.
+- Funciones que la demo insinúa y no existen aún: aviso al cliente cuando el pedido sale, botones del domiciliario, asignación de domiciliario, consulta y exportación de pedidos, cierre del día y manejo de platos agotados (cupo, "Se acabó un plato", cambio ofrecido al cliente), atención del dueño desde su chat ("Lo atiendo yo") y escalamiento de problemas de entrega. Decirlo al mostrar la demo.

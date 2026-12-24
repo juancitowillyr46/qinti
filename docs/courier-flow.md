@@ -4,15 +4,15 @@ Cómo trabaja el domiciliario con Qinti. La demo lo muestra en el escenario `cou
 
 ## 1. Alta (una vez)
 - El domiciliario usa **su propio celular** con WhatsApp. No necesita el celular del dueño ni instalar nada.
-- El dueño lo registra desde su chat de administrador, por ejemplo: "Agregar repartidor Jorge 300 000 0001" (número ficticio).
-- Desde ese momento el número queda autorizado como repartidor (decisión 4: el agente reconoce el rol por el número).
+- El dueño lo registra desde su chat de administrador, por ejemplo: "Agregar domiciliario Jorge 300 000 0001" (número ficticio).
+- Desde ese momento el número queda autorizado como domiciliario (decisión 4: el agente reconoce el rol por el número).
 - El domiciliario guarda el número del negocio en sus contactos.
 
 ## 2. Cómo sabe qué llevar
 - Cuando un pedido a domicilio entra a preparación, el agente le envía una tarjeta: número de pedido, productos, nombre del cliente, dirección y enlace al mapa.
 - Botón opcional "Llamar al cliente". Por protección de datos (Ley 1581 de 2012) solo se comparte lo necesario para entregar, y el aviso de autorización del primer contacto debe mencionar que los datos se comparten con el domiciliario.
 - **Un domiciliario:** todos los pedidos a domicilio le llegan a él.
-- **Varios domiciliarios:** el agente asigna solo al repartidor disponible y el dueño recibe el aviso ("Lo asigné a Pedro"). Si nadie está libre, el aviso trae una lista de WhatsApp ("Elegir repartidor") con el estado de cada uno (en ruta con el pedido #N) y el dueño elige quién lo lleva en su próxima salida. El estado sale de los botones del domiciliario ("Salí con el pedido" lo pone en ruta; "Entregado y cobrado" lo deja disponible). Lo muestra el escenario `assign-courier`.
+- **Varios domiciliarios:** el agente asigna solo al domiciliario disponible y el dueño recibe el aviso ("Lo asigné a Pedro"). Si nadie está libre, el aviso trae una lista de WhatsApp ("Elegir domiciliario") con el estado de cada uno (en ruta con el pedido #N) y el dueño elige quién lo lleva en su próxima salida. El estado sale de los botones del domiciliario ("Salí con el pedido" lo pone en ruta; "Entregado y cobrado" lo deja disponible). Lo muestra el escenario `assign-courier`.
 - La lista solo se puede enviar si el dueño escribió en las últimas 24 horas (normalmente sí, porque en la mañana envía el menú). Si no, primero va una plantilla con un botón y, al tocarlo, la lista.
 - Alternativa para después: el primero que toque "Tomar pedido" se lo queda, sin que el dueño intervenga.
 
