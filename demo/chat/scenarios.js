@@ -2,10 +2,10 @@
 // Keys are in English; text shown to people is in Spanish (usted).
 // All data is fictional. Format documented in docs/BRIEF_DEMO.md, section 9.
 //
-// Scenario fields: id, title, summary (one line for the scenario menu on phones), mode ("customer" | "admin" | "courier"), business, messages.
+// Scenario fields: id, title, summary (one line for the scenario menu on phones), mode ("customer" | "admin" | "cashier" | "courier"), business, messages.
 //
 // Message fields:
-//   from:    "customer" | "business" | "owner" | "courier"
+//   from:    "customer" | "business" | "owner" | "courier" | "cashier"
 //   origin:  (business only) "scheduled-greeting" | "agent" | "human" (a person writes; shown like any business message, no label)
 //   type:    "text" | "image" | "order-card" | "closing-card" | "menu-card" | "orders-card" | "document" | "button-reply" | "list-reply"
 //   buttons: (business only, optional) [{ id, title }] reply buttons under the message; max 3, title max 20 chars (WhatsApp API limits)
@@ -14,7 +14,7 @@
 //   rowId:   (list-reply only) id of the row chosen; text = that row's title
 //   order.footer: optional closing line of an order message (e.g. who it was assigned to)
 //   image:   (image only) { kind: "payment-receipt" | "menu-board", ... }; a receipt has title, amount and rows [{ label, value }] (generic fields, no bank look)
-//   document: (document only) { fileName, kindLabel, size }; text is the caption
+//   document: (document only) { fileName, kindLabel, size, icon ("pdf" or spreadsheet by default), preview (ticket lines) }; text is the caption
 //   buttonId: (button-reply only) id of the button the customer tapped; text = that button's title
 //   text:    supports "\n" for line breaks and **bold**
 //   time:    "HH:MM" shown on the bubble
@@ -484,6 +484,41 @@ window.SCENARIO_DEFAULTS = { typingMs: 1500, pauseMs: 900, readMs: 1200, endPaus
         { from: "business", origin: "agent", type: "text", text: "Perfecto. ¿A nombre de quién y cuál es la dirección?", time: "12:40", typingMs: 1100 },
         { from: "customer", type: "text", text: "Juliana Mora, Calle 15 #8-33.", time: "12:41", pauseMs: 1200 },
         { from: "business", origin: "agent", type: "text", text: "Gracias, Juliana. Resumen: 1 almuerzo ($14.000) + domicilio ($3.000) = **$17.000**. ¿Cómo desea pagar?", time: "12:41", typingMs: 1500, buttons: paymentButtons("Efectivo al recibir") }
+      ]
+    },
+
+    // 14. The cashier (authorized "caja" number) receives each confirmed order as a ticket PDF to print on a
+    //     thermal printer from the phone, and passes it to the kitchen as today. "Listo" notifies the customer
+    //     (pickup) or hands the order to a free courier (delivery). See CLAUDE.md, decision 18.
+    {
+      id: "cashier-tickets",
+      title: "La caja recibe las comandas",
+      summary: "Cada pedido llega como comanda para imprimir; con Listo se avisa al cliente o al domiciliario.",
+      mode: "cashier",
+      business: BUSINESS,
+      messages: [
+        {
+          from: "business", origin: "agent", type: "document", time: "13:20", typingMs: 1000, readMs: 2200,
+          document: {
+            fileName: "comanda-21.pdf", kindLabel: "PDF para impresora de tickets", size: "1 página", icon: "pdf",
+            preview: ["**COMANDA #21**", "13:20  DOMICILIO", "--------------------", "1 almuerzo pollo guisado", "1 almuerzo carne asada", "  sin ensalada", "--------------------", "Pago: Nequi (comprobante)"]
+          },
+          text: "Pedido #21, domicilio. Imprímalo y páselo a la cocina.",
+          buttons: [{ id: "ready-21", title: "Listo" }]
+        },
+        {
+          from: "business", origin: "agent", type: "document", time: "13:22", typingMs: 1000, readMs: 2200,
+          document: {
+            fileName: "comanda-22.pdf", kindLabel: "PDF para impresora de tickets", size: "1 página", icon: "pdf",
+            preview: ["**COMANDA #22**", "13:22  RECOGER: ANDRÉS", "--------------------", "1 almuerzo carne asada", "--------------------", "Pago: efectivo en el local"]
+          },
+          text: "Pedido #22, para recoger. Imprímalo y páselo a la cocina.",
+          buttons: [{ id: "ready-22", title: "Listo" }]
+        },
+        { from: "cashier", type: "button-reply", buttonId: "ready-22", text: "Listo", time: "13:34", pauseMs: 1800 },
+        { from: "business", origin: "agent", type: "text", text: "Listo. Le avisé a Andrés que su pedido #22 está listo para recoger.", time: "13:34", typingMs: 1200 },
+        { from: "cashier", type: "text", text: "Listo el 21.", time: "13:38", pauseMs: 1500 },
+        { from: "business", origin: "agent", type: "text", text: "Listo. Le pasé el pedido #21 a Pedro, que estaba disponible.", time: "13:38", typingMs: 1200 }
       ]
     }
   ];
