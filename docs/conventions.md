@@ -64,7 +64,7 @@ Estado: 2026-12-24. Tomadas de `academy-platform` (su `docs/conventions.md`, sec
 
 ## 4. Commits y PR
 
-**Conventional Commits en inglés**, como en `academy-platform` y en la POC. Se usan desde el 2026-12-24; los commits anteriores no se reescriben.
+**Conventional Commits en inglés**, como en `academy-platform` y en la POC:
 
 ```
 <tipo>(<ámbito>): <descripción en inglés, en imperativo y en minúsculas>
@@ -79,9 +79,26 @@ Estado: 2026-12-24. Tomadas de `academy-platform` (su `docs/conventions.md`, sec
 | `docs` | Documentación |
 | `ci`, `build`, `chore` | Workflows, paquetes, herramientas y orden del repositorio |
 
-- **Ámbito**, opcional: el área (`api`, `agent`, `db`, `simulator`, `whatsapp`, `demo`, `brand`, `outreach`, `ci`).
-- Ejemplos: `feat(agent): take a lunch order by chat`, `fix(demo): keep the list button inside the bubble`, `docs: add the data model`.
-- **Cuerpo** opcional, en inglés, para explicar el porqué.
+**Ámbito, siempre**, como en la academia: el área que cambia.
+
+| Ámbito | Qué cubre |
+|---|---|
+| `api` | La API .NET (`apps/api/`) y su diseño en `docs/` |
+| `agent` | El ciclo del modelo, sus funciones y las evaluaciones |
+| `db` | `database/`, `supabase/` y las migraciones |
+| `simulator` | El simulador (`apps/simulator/`) |
+| `whatsapp` | El canal de WhatsApp |
+| `demo` | La maqueta del chat (`demo/`) y su guion |
+| `brand` | Logo, paleta y textos del perfil (`brand/`) |
+| `outreach` | Mensajes en frío y hoja de observación (`outreach/`) |
+| `product` | Decisiones, plan e ideas (`CLAUDE.md`, `PLAN.md`) y documentos del producto (`faq.md`, `courier-flow.md`) |
+| `repo` | Orden del repositorio y herramientas (`.gitignore`, `.editorconfig`, `package.json`) |
+| `ci` | Workflows de GitHub Actions |
+
+- Si el cambio toca varias áreas, lleva el ámbito de la principal: un escenario nuevo de la demo que además anota su decisión en `CLAUDE.md` es `feat(demo)`.
+- La descripción empieza en minúscula y no lleva punto final; los nombres propios conservan su mayúscula (`chore(repo): pin the Supabase CLI`).
+- Ejemplos: `feat(agent): take a lunch order by chat`, `fix(demo): keep the list button inside the bubble`, `docs(product): add the cashier decision`.
+- **Cuerpo** opcional, en inglés, para explicar el porqué; si el cambio es grande, con una lista corta de lo que toca.
 - Cuando Claude participa, el commit termina con su línea `Co-Authored-By`.
 - **Título del PR** con el mismo formato: al fusionar con *squash*, GitHub lo usa como mensaje del commit en `main`.
 - Sin código de historia al final: Qinti no tiene un backlog con códigos (la academia usa `HU-NN.MM`).

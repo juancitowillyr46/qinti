@@ -44,7 +44,7 @@ Primer rubro candidato: **restaurantes pequeños con domicilio** (almuerzo del d
 - **Textos en español:** lo que lee una persona (mensajes de la maqueta, copy de Instagram, documentos de contexto como este).
 - Nombres de archivos en minúsculas con guiones (`kebab-case`), sin espacios, tildes ni ñ. Excepciones: `CLAUDE.md`, `PLAN.md`, `BRIEF_DEMO.md`, `PALETTE.md` y `README.md`, que van en mayúsculas; el código .NET, en PascalCase (`Qinti.Api`, `Program.cs`), y cada SQL de `database/`, con el nombre de su objeto (`resolve_channel.sql`), como en los proyectos de referencia.
 - Ejemplos: `scenarios.js`, `cold-messages.md`, `observation-sheet.csv`, `qinti-square.svg`, `qinti-profile-1080.png`.
-- **Commits con Conventional Commits en inglés**, como en los proyectos de referencia: `<tipo>(<ámbito>): <descripción en imperativo y minúsculas>`, por ejemplo `docs: add the data model` o `feat(agent): take a lunch order by chat`. Detalle en `docs/conventions.md`.
+- **Commits con Conventional Commits en inglés**, como en los proyectos de referencia: `<tipo>(<ámbito>): <descripción en imperativo y minúsculas>`, siempre con ámbito, por ejemplo `feat(agent): take a lunch order by chat` o `docs(product): add the cashier decision`. Tipos, ámbitos y detalle en `docs/conventions.md` (sección 4).
 
 ## Marca y demo (resumen; el detalle está en `docs/BRIEF_DEMO.md`)
 - Tono: cercano, ágil, confiable y respetuoso. **Se trata de usted** (el agente con los clientes y los mensajes en frío a dueños); sin tecnicismos.
