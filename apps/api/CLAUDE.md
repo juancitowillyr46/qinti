@@ -6,13 +6,19 @@ La solución todavía no existe: se crea en el primer paso del plan de la v0.1. 
 
 ## Cómo se trabaja
 
-Como en la academia (su `CLAUDE.md`), sin OpenSpec:
-- Cada hito empieza en modo plan con una evaluación de una página: qué cambia, qué puede fallar, qué se verificó y qué no, y las decisiones que hacen falta. No se escriben pruebas ni código sin la aprobación del fundador.
+Como en la academia (su `CLAUDE.md`), sin OpenSpec. Claude avanza los hitos de `PLAN.md` sin pedir aprobación (decisión del fundador, 2026-12-24):
+- Cada hito empieza en una conversación nueva, desde `PLAN.md` y los documentos que el hito cita, y va en su propia rama y su PR (`docs/conventions.md`, sección 4).
+- Primero, una evaluación corta: qué cambia, qué puede fallar, qué se verificó y qué no. Va en la descripción del PR, junto con las decisiones técnicas tomadas dentro del diseño de `docs/`.
 - Primero las pruebas del hito, solo las que pide `docs/testing.md`, y después el código hasta que pasen.
 - Siempre se separa lo verificado de lo supuesto. Nada se da por hecho.
-- Si el código y los documentos no coinciden, se para y se pregunta; no se sigue a ninguno en silencio.
-- Una rama y un PR por hito (`docs/conventions.md`, sección 4).
-- Una conversación nueva por hito, que parte de `PLAN.md` y de los documentos que el hito cita.
+- El PR se fusiona con squash cuando el CI pasa y la revisión de "Antes de abrir el PR" está completa. Las actividades terminadas se marcan en `PLAN.md` dentro del mismo PR.
+- Al cerrar el hito, un informe corto para el fundador: qué quedó, cómo comprobarlo, el enlace del PR y lo que no se verificó.
+
+**Se para y se le pregunta al fundador** solo si:
+- el código y los documentos no coinciden, o hace falta una decisión grande (arquitectura, un servicio de pago, borrar o reescribir mucho);
+- hay que tocar el texto de `demo/chat/scenarios.js` o la demo publicada;
+- algo solo lo puede hacer él (la cuenta de Meta, los secretos);
+- falla una prueba de aislamiento y no se encuentra la causa.
 
 ## Estructura
 

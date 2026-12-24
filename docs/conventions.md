@@ -125,7 +125,8 @@ Estado: 2026-12-24. Tomadas de `academy-platform` (su `docs/conventions.md`, sec
 - Cuando Claude participa, el commit termina con su línea `Co-Authored-By`.
 - Sin código de historia al final: Qinti no tiene un backlog con códigos (la academia usa `HU-NN.MM`).
 
-**Una rama y un PR por hito**, como en la academia:
+**Ramas y PR**, como en la academia:
+- Todo cambio llega a `main` por un PR, también la documentación. Cada hito va en su propia rama.
 - La rama se llama `<tipo>/<descripción>`, en inglés y en `kebab-case`, como en la POC (`feat/api-foundation`, `fix/agent-local-model`).
 - El CI corre en el PR, y no se fusiona con el CI fallando. En un repositorio privado, volver obligatorio el check en GitHub requiere un plan de pago; mientras tanto, la regla es nuestra.
 - Se fusiona con *squash*. El **título del PR** lleva el formato de los commits, porque GitHub lo usa como mensaje del commit en `main`.

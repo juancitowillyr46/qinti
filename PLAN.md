@@ -18,9 +18,9 @@ El detalle de cada entregable de logo, maqueta, guion, Instagram y mensajes en f
 Aprovechar el uso 2x de Claude y el restablecimiento gratis (vence el 25 dic a las 2:59 a.m. hora de Lima).
 
 - [ ] Verificar el nombre: usuario `qinti` en Instagram, búsqueda en Google junto con "WhatsApp" y "chatbot", y que 3 personas lo entiendan. Si el usuario está tomado: `qinti.app`, `qintichat`, etc.
-- [ ] Crear el repositorio privado `qinti` en GitHub y subir este contenido (ya trae `.gitignore` y `.env.example`). Revisar que no haya claves ni números reales antes del primer commit.
-- [ ] **Logo mínimo** (`brand/`): palabra "Qinti" más un colibrí sencillo en SVG, diseño propio, dos colores, versión cuadrada (perfil) y horizontal. No copiar logos existentes.
-- [ ] **Maqueta del chat** (`demo/chat/index.html`): HTML autocontenido con estilo de chat, sin logo ni marca de WhatsApp, negocio ficticio (un restaurante con almuerzo del día). Los mensajes aparecen uno por uno con "escribiendo…", botón de reiniciar y control de velocidad.
+- [x] Crear el repositorio privado `qinti` en GitHub y subir este contenido (ya trae `.gitignore` y `.env.example`). Revisar que no haya claves ni números reales antes del primer commit.
+- [x] **Logo mínimo** (`brand/`): palabra "Qinti" más un colibrí sencillo en SVG, diseño propio, dos colores, versión cuadrada (perfil) y horizontal. No copiar logos existentes.
+- [x] **Maqueta del chat** (`demo/chat/index.html`): HTML autocontenido con estilo de chat, sin logo ni marca de WhatsApp, negocio ficticio (un restaurante con almuerzo del día). Los mensajes aparecen uno por uno con "escribiendo…", botón de reiniciar y control de velocidad.
 - [x] **Guion del video** (`demo/chat/scenarios.js`): escrito, con catorce escenarios en usted (`delivery-order`, `pickup-order`, `out-of-menu`, `human-handoff`, `owner-uploads-menu`, `order-alert-and-close`, `today-menu`, `orders-so-far`, `courier-delivery`, `assign-courier`, `dish-sold-out`, `customer-cancels`, `unfinished-order`, `cashier-tickets`). Pendiente: que el fundador lo pruebe en la maqueta y ajuste el texto.
 - [x] **Mensajes en frío** (`outreach/cold-messages.md`): borrador de 3 versiones en usted. Pendiente: aprobación del fundador.
 - [x] **Hoja de observación** (`outreach/observation-sheet.csv`): plantilla creada. Columnas previstas: nombre, tipo (restaurante, panadería, otro), enlace de Instagram o WhatsApp visible, ¿tiene domicilio?, ¿domiciliario propio?, ¿apps (Rappi, otras)?, ¿cómo recibe pedidos?, ¿menú en imagen o catálogo?, ¿el menú cambia a diario?, ¿qué sistema usa para cobrar o facturar?, ¿quién lleva las cuentas?, hora pico, quién contesta, problemas que se ven, clasificación A/B/C/D, estado del contacto.
@@ -28,14 +28,97 @@ Aprovechar el uso 2x de Claude y el restablecimiento gratis (vence el 25 dic a l
 Clasificación: A = domiciliario propio y también apps; B = domiciliario propio sin apps; C = solo domiciliarios de apps; D = sin domicilio. Prioridad: A y B primero.
 
 ## Fase 1: salir a mostrarlo (26 dic al 3 ene)
-- [ ] Publicar la maqueta en Vercel (decisión 10 de `CLAUDE.md`) y presentarla desde el celular con el recorrido de 3 casos de la pantalla de escenarios. Esto reemplaza al video para presentar a los negocios; falta decidir si Instagram y los mensajes en frío usan el enlace, un video corto o ambos.
+- [ ] Publicar la maqueta en Vercel (decisión 10 de `CLAUDE.md`) y presentarla desde el celular con el recorrido de 3 casos de la pantalla de escenarios. Esto reemplaza al video para presentar a los negocios; falta decidir si Instagram y los mensajes en frío usan el enlace, un video corto o ambos. Ya está publicada; falta presentarla.
 - [ ] Perfil de Instagram: nombre, frase ("Qinti toma sus pedidos por WhatsApp mientras usted atiende su negocio"), enlace `wa.me` a un WhatsApp Business con mensaje ya escrito, 2 o 3 publicaciones sobre el problema.
 - [ ] Recorrer la zona y completar la hoja con 15 negocios.
 - [ ] Enviar los primeros 10 mensajes (3 por día) con el video.
-- [ ] Empezar la **cadena mínima** en `apps/api/` (orden y diseño en `docs/architecture.md`): webhook de WhatsApp → modelo con el menú → guardar el pedido → avisar al dueño. Sin panel, sin PIN. Capa de modelo intercambiable. Probar con Ollama.
-- [ ] Armar un conjunto de 20 conversaciones de prueba y medir cuántas terminan en un pedido correcto.
+- [ ] Empezar la **cadena mínima** en `apps/api/`, en los 9 hitos de la sección siguiente (diseño en `docs/`). Sin panel, sin PIN. Capa de modelo intercambiable. Probar con Ollama.
 
 Herramientas gratuitas sugeridas: número de prueba de la consola de desarrolladores de Meta (verificar límites) y un túnel gratuito para exponer el webhook local (verificar límites).
+
+## Cadena mínima (v0.1)
+
+Nueve hitos, en este orden (decisión del fundador, 2026-12-24). Claude los avanza sin pedir aprobación: cada hito empieza en una conversación nueva ("Sigue con el hito N de PLAN.md"), va en su propia rama y su PR, y cada actividad se marca aquí al terminarla. Cómo se trabaja y cuándo se le pregunta al fundador: `apps/api/CLAUDE.md`. Estimación: la consola (hitos 1 a 6) hacia la tercera semana de enero y WhatsApp a comienzos de febrero.
+
+### Hito 1: esqueleto (`feat/api-skeleton`)
+Listo cuando el CI pasa en el PR y `/health` responde.
+
+- [ ] Solución `Qinti.slnx` con la API, la consola y los dos proyectos de pruebas; el `Directory.Build.props` de la academia y las mismas versiones de paquetes que la POC y la academia.
+- [ ] Prueba del contrato OpenAPI.
+- [ ] `Result` y `Error`, Problem Details, el filtro de validación, `/health` y Scalar solo en `Development`.
+- [ ] CI como el de la academia: compilación, formato, pruebas y gitleaks.
+
+### Hito 2: base de datos (`feat/db-tenancy`)
+Listo cuando Supabase local queda con las tablas y los datos de prueba, y las pruebas pasan.
+
+- [ ] `DbContext` con nombres en snake_case y enums guardados como texto, con su `check`.
+- [ ] Tablas del negocio, sus miembros y roles, los canales y los medios de pago, con llaves foráneas que incluyen el negocio.
+- [ ] En `database/`: RLS, el rol `app_agent` y `resolve_channel`, todo dentro de la migración.
+- [ ] Filtro de negocio de EF y los interceptores que asignan el negocio y lo ponen en cada conexión.
+- [ ] Datos de prueba ficticios: Doña Rosa con su caja, su domiciliario y su canal de prueba, y un segundo negocio para el aislamiento.
+- [ ] Base de pruebas con Testcontainers y la prueba de enums contra su `check`.
+
+### Hito 3: mensaje de ida y vuelta, sin modelo (`feat/api-simulator-messages`)
+Listo cuando, en la consola, Sofía escribe "Buenas tardes" y recibe el saludo fijo de Doña Rosa.
+
+- [ ] Pruebas: teléfono, límites de WhatsApp, mensaje duplicado, simulador cerrado en producción y aislamiento entre negocios.
+- [ ] Tablas de clientes, conversaciones y mensajes.
+- [ ] Entrada: guarda el mensaje como pendiente y responde 202.
+- [ ] Trabajador en segundo plano: un mensaje a la vez por conversación, el contexto con el negocio y el rol, y recupera lo pendiente si la app se reinicia.
+- [ ] Salida con `OutboundMessage`: el canal del simulador, el flujo SSE, el historial y la lista de canales.
+- [ ] Consola: escribir como cualquier número y ver las respuestas.
+
+### Hito 4: el agente arma el pedido (`feat/agent-take-order`)
+Listo cuando Sofía pide un almuerzo a domicilio y recibe el resumen de $17.000 con los 3 botones de pago.
+
+- [ ] Pruebas: total, búsqueda de platos, `ClaimCheck` y que el modelo no pueda inventar.
+- [ ] Tablas del menú y del registro de llamadas al modelo, y un menú del día en los datos de prueba.
+- [ ] Ciclo del agente con Ollama (`qwen2.5:7b`): tope de llamadas y solo las funciones del rol cliente.
+- [ ] Borrador en el servidor, búsqueda de platos (exacto, ambiguo, alias) y totales calculados por el código.
+- [ ] Resumen escrito por el código, con los 3 botones de pago, y `ClaimCheck` sobre lo que dice el modelo.
+
+### Hito 5: el pedido se confirma (`feat/agent-confirm-order`)
+Listo cuando un pedido en efectivo queda "#1 en preparación" y uno con Nequi pasa a preparación al llegar el comprobante.
+
+- [ ] Pruebas: cambios de estado y día de servicio.
+- [ ] Tablas de pedidos, sus platos, su historial, el contador del día y los comprobantes.
+- [ ] Efectivo: el pedido queda en preparación con su número del día, en una transacción serializable.
+- [ ] Nequi o Bancolombia: los datos de pago; el comprobante se guarda en un bucket privado y el pedido pasa a preparación.
+- [ ] "¿Cómo va mi pedido?" lo responde el código, sin modelo.
+
+### Hito 6: las 20 conversaciones (`feat/agent-evals`)
+Listo cuando hay informe de los dos modelos. Con este hito termina la consola.
+
+- [ ] Las 20 conversaciones, ficticias y de usted: domicilio y recoger, los tres medios de pago, plato ambiguo, plato que no está y cambio de idea.
+- [ ] Modo de la consola que las corre y deja el informe: pedidos correctos, inventos, mensajes por pedido y tiempo por mensaje.
+- [ ] Correrlas con `qwen2.5:7b` y con `qwen3.5:4b` (cerca de una hora cada corrida) y ajustar el agente donde falle, en dos rondas como máximo y sin debilitar las pruebas.
+- [ ] Anotar aquí si se llegó al mínimo de 16 de 20 sin inventos.
+
+### Hito 7: caja, domiciliario y dueño (`feat/agent-roles`)
+Listo cuando pasa la prueba de punta a punta y el pedido queda entregado, con $17.000.
+
+- [ ] Pruebas: pedido de punta a punta y botones validados de nuevo.
+- [ ] La comanda a la caja con [Listo]; si es a domicilio, el pedido pasa al domiciliario con [Salí].
+- [ ] [Salí] avisa al cliente; [Entregado] o [Entregado y cobrado] cierran el pedido; si es para recoger, la caja marca la entrega.
+- [ ] El dueño pregunta "¿Cómo va el 17?" sin cambiar nada; cada botón revisa rol, negocio y estado.
+- [ ] La comanda en PDF, de 58 y 80 mm, con QuestPDF, como la academia (licencia comunitaria gratuita por debajo de US$1 millón al año de ingresos).
+
+### Hito 8: simulador web (`feat/simulator-phones`)
+Listo cuando el recorrido completo de los cuatro actores se hace a mano en el navegador.
+
+- [ ] App Expo con las versiones fijadas de la academia y los colores de `brand/tokens.css`.
+- [ ] Un celular con mensajes, caja de texto y respuestas en vivo.
+- [ ] Botones, listas, imagen adjunta y la comanda como documento.
+- [ ] Cuatro celulares lado a lado en el PC y pestañas en un celular.
+- [ ] Trabajo de CI con typecheck y lint.
+
+### Hito 9: WhatsApp (`feat/whatsapp-channel`)
+Listo cuando un pedido de punta a punta funciona desde el WhatsApp del fundador. Solo si el hito 6 llegó a 16 de 20 sin inventos. Necesita al fundador: la app de Meta con el número de prueba y los secretos guardados con `dotnet user-secrets`.
+
+- [ ] Pruebas: firma de Meta y webhook.
+- [ ] Webhook: verificación, firma sobre el cuerpo del mensaje y la misma cola del simulador.
+- [ ] Canal de WhatsApp: traduce `OutboundMessage` a la API de Meta.
+- [ ] Túnel gratuito para el webhook local.
 
 ## Fase 2: piloto (enero)
 - [ ] Ofrecer a quienes respondan una prueba gratis de dos semanas con su menú, presentada como versión piloto.
