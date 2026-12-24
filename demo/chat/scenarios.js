@@ -442,6 +442,49 @@ window.SCENARIO_DEFAULTS = { typingMs: 1500, pauseMs: 900, readMs: 1200, endPaus
         { from: "owner", type: "text", text: "Volvió el pescado, hay 5 más.", time: "14:05", pauseMs: 1600 },
         { from: "business", origin: "agent", type: "text", text: "Listo: **pescado frito** disponible otra vez, 5 porciones por WhatsApp.", time: "14:05", typingMs: 1400 }
       ]
+    },
+
+    // 12. The customer changes their mind before confirming: the agent closes politely, no owner alert.
+    {
+      id: "customer-cancels",
+      title: "El cliente cambia de opinión",
+      summary: "Pide, ve el total y decide no pedir; el agente cierra sin insistir.",
+      mode: "customer",
+      business: BUSINESS,
+      messages: [
+        { from: "customer", type: "text", text: "Buenas tardes.", time: "13:20", pauseMs: 800 },
+        Object.assign({}, GREETING, { time: "13:20" }),
+        { from: "customer", type: "text", text: "¿Cuánto vale el almuerzo a domicilio?", time: "13:20", pauseMs: 1000 },
+        { from: "business", origin: "agent", type: "text", text: "El almuerzo está a $14.000 y el domicilio a $3.000. Hoy hay pollo guisado, carne asada o pescado frito. ¿Qué desea?", time: "13:21", typingMs: 1600 },
+        { from: "customer", type: "text", text: "Un pollo guisado.", time: "13:21", pauseMs: 900 },
+        { from: "business", origin: "agent", type: "text", text: "Listo: 1 almuerzo con pollo guisado ($14.000) + domicilio ($3.000) = **$17.000**. ¿A nombre de quién y cuál es la dirección?", time: "13:21", typingMs: 1600 },
+        { from: "customer", type: "text", text: "Mejor lo dejo para otro día, gracias.", time: "13:22", pauseMs: 1300 },
+        { from: "business", origin: "agent", type: "text", text: "Listo, no hay problema. Si más tarde desea pedir, aquí estamos.", time: "13:22", typingMs: 1300 }
+      ]
+    },
+
+    // 13. The customer stops answering: one reminder after 15 minutes, with buttons; the order resumes.
+    //     Without an answer, the draft would expire silently at the lunch closing time.
+    {
+      id: "unfinished-order",
+      title: "Pedido sin terminar",
+      summary: "Deja de responder; a los 15 minutos el agente le recuerda una vez y el pedido sigue.",
+      mode: "customer",
+      business: BUSINESS,
+      messages: [
+        { from: "customer", type: "text", text: "Buenas tardes.", time: "12:20", pauseMs: 800 },
+        Object.assign({}, GREETING, { time: "12:20" }),
+        { from: "customer", type: "text", text: "Un almuerzo con pollo guisado, para domicilio.", time: "12:20", pauseMs: 1000 },
+        { from: "business", origin: "agent", type: "text", text: "Listo: 1 almuerzo con pollo guisado. ¿A nombre de quién y cuál es la dirección? El domicilio cuesta $3.000.", time: "12:21", typingMs: 1500, readMs: 2600 },
+        {
+          from: "business", origin: "agent", type: "text", text: "¿Seguimos con su pedido? 1 almuerzo con pollo guisado + domicilio = **$17.000**. Solo me falta su nombre y la dirección.", time: "12:36", typingMs: 1200,
+          buttons: [{ id: "continue", title: "Sí, continuar" }, { id: "cancel", title: "Cancelar" }]
+        },
+        { from: "customer", type: "button-reply", buttonId: "continue", text: "Sí, continuar", time: "12:40", pauseMs: 2000 },
+        { from: "business", origin: "agent", type: "text", text: "Perfecto. ¿A nombre de quién y cuál es la dirección?", time: "12:40", typingMs: 1100 },
+        { from: "customer", type: "text", text: "Juliana Mora, Calle 15 #8-33.", time: "12:41", pauseMs: 1200 },
+        { from: "business", origin: "agent", type: "text", text: "Gracias, Juliana. Resumen: 1 almuerzo ($14.000) + domicilio ($3.000) = **$17.000**. ¿Cómo desea pagar?", time: "12:41", typingMs: 1500, buttons: paymentButtons("Efectivo al recibir") }
+      ]
     }
   ];
 
@@ -688,11 +731,43 @@ window.SCENARIO_DEFAULTS = { typingMs: 1500, pauseMs: 900, readMs: 1200, endPaus
     };
   }
 
+  // E. A confirmed order is cancelled: the agent asks the owner, who decides; refunds are the owner's.
+  function cancelConfirmed() {
+    var order = { number: 17, customer: "Sofía Castro", items: ["1 almuerzo con pollo guisado"], modality: "delivery", address: "Cra 12 #25-14, apto 502", total: 17000 };
+    return {
+      lanes: lanes("Sofía", { owner: "13:05", customer: "13:05", courier: "13:05" }),
+      steps: [
+        on("customer", { from: "business", origin: "agent", type: "text", text: "Recibimos su comprobante, gracias. Su pedido #17 ya está en preparación; le avisamos cuando salga.", time: "13:05", typingMs: 0 }),
+        on("owner", {
+          from: "business", origin: "agent", type: "order-card", time: "13:05", typingMs: 0, readMs: 1600,
+          order: Object.assign({}, order, { payment: "Nequi, comprobante recibido", footer: "Lo asigné a Pedro, que estaba disponible. Ya le envié la dirección." })
+        }, true),
+        on("courier", {
+          from: "business", origin: "agent", type: "order-card", time: "13:05", typingMs: 0, readMs: 1600,
+          order: Object.assign({}, order, { heading: "Pedido para entregar", payment: "transferencia por Nequi. **No cobrar.**" }),
+          buttons: [{ id: "picked-up-17", title: "Salí con el pedido" }]
+        }, true),
+        on("customer", { from: "customer", type: "text", text: "Necesito cancelar mi pedido, me surgió un imprevisto.", time: "13:08", pauseMs: 1300 }),
+        on("customer", { from: "business", origin: "agent", type: "text", text: "Le consulto a Doña Rosa si todavía se puede cancelar; ya le respondo.", time: "13:08", typingMs: 1300 }),
+        on("owner", {
+          from: "business", origin: "agent", type: "text", text: "**Sofía Castro pide cancelar el pedido #17.**\nPagó por Nequi: si lo cancela, hay que devolverle $17.000.", time: "13:08", typingMs: 1100,
+          buttons: [{ id: "cancel-order", title: "Cancelar pedido" }, { id: "too-late", title: "Ya no se puede" }]
+        }),
+        on("owner", { from: "owner", type: "button-reply", buttonId: "cancel-order", text: "Cancelar pedido", time: "13:09", pauseMs: 1600 }),
+        on("owner", { from: "business", origin: "agent", type: "text", text: "Listo, pedido #17 cancelado. Les avisé a Sofía y a Pedro. Recuerde devolverle $17.000 por Nequi.", time: "13:09", typingMs: 1300 }),
+        on("courier", { from: "business", origin: "agent", type: "text", text: "Pedido #17 cancelado. No salga con él.", time: "13:09", typingMs: 900 }, true),
+        on("customer", { from: "business", origin: "agent", type: "text", text: "Su pedido #17 quedó cancelado. Doña Rosa le confirmará la devolución de los $17.000 por este chat.", time: "13:09", typingMs: 1300 }),
+        on("customer", { from: "customer", type: "text", text: "Gracias, qué pena.", time: "13:10", pauseMs: 1200 })
+      ]
+    };
+  }
+
   window.STORIES = [
     { id: "full-order", title: "Un pedido de punta a punta", lead: "Así trabajan juntos los chats del cliente, el dueño y el domiciliario.", payments: ["nequi", "bancolombia", "cash"], defaultPayment: "cash", build: fullOrder },
     { id: "menu-to-close", title: "Del menú al cierre", lead: "Un día de trabajo: el dueño publica el menú, un cliente pide con ese menú y en la tarde llega el cierre.", build: menuToClose },
     { id: "live-sold-out", title: "Se acabó el plato en vivo", lead: "El dueño avisa que se acabó un plato y el agente se lo cambia a un cliente que lo estaba pidiendo.", build: liveSoldOut },
     { id: "human-handoff-live", title: "Pasar a una persona", lead: "Un reclamo pasa del asistente al dueño, que responde desde su propio chat y luego se lo devuelve.", build: humanHandoff },
+    { id: "cancel-confirmed", title: "Cancelar un pedido confirmado", lead: "El cliente pide cancelar un pedido ya pagado: el agente le pregunta al dueño, que decide y hace la devolución.", build: cancelConfirmed },
     { id: "delivery-problem", title: "Problema en la entrega", lead: "El cliente no contesta: el domiciliario avisa, el agente insiste y solo entonces le pregunta al dueño.", build: deliveryProblem }
   ];
   window.STORY_PAYMENTS = PAYMENTS;

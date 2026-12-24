@@ -9,7 +9,7 @@ Es la guía de la Fase 0 de `PLAN.md`. Léelo completo antes de diseñar o progr
 - [ ] `brand/logo/qinti-profile-1080.png` (exportado del cuadrado)
 - [ ] `brand/PALETTE.md` y `brand/tokens.css` (colores, tipografía, radios, espaciado)
 - [ ] `demo/chat/index.html` (maqueta animada, un solo archivo, sin dependencias externas)
-- [x] `demo/chat/scenarios.js` (**ya escrito**: once escenarios; se carga con una etiqueta script para que funcione con doble clic)
+- [x] `demo/chat/scenarios.js` (**ya escrito**: trece escenarios; se carga con una etiqueta script para que funcione con doble clic)
 - [x] `outreach/cold-messages.md` (**borrador escrito**, revisar con el fundador)
 - [x] `outreach/instagram.md` (**borrador escrito**)
 - [x] `outreach/observation-sheet.csv` (**plantilla escrita**)
@@ -59,7 +59,7 @@ Una sans-serif amigable de Google Fonts (por ejemplo Nunito o Poppins). Incrusta
   - **Video (computador):** iPhone dibujado de 390 × 844 px, centrado y escalado para caber en la pantalla, con controles y tecla R.
   - **Celular (pantallas de hasta 600 px):** sin marco, el chat ocupa toda la pantalla. Abre en una pantalla de escenarios: arriba, el **recorrido para presentar** (3 casos numerados: `today-menu`, `orders-so-far`, `order-alert-and-close`; el cliente pide y paga, el dueño ve sus pedidos y cierra el día) y debajo los demás casos agrupados (Cliente, Dueño del negocio, Domiciliario), con el título y la línea `summary` de cada uno y el botón **Comenzar**. Al terminar un caso del recorrido, **Siguiente: [caso]**; al terminar cualquiera, **Volver a los escenarios** o **Repetir**; la flecha del encabezado también vuelve. El recorrido se define en `index.html` (no cambia `scenarios.js`). Se puede forzar con `?vista=celular` o `?vista=video`.
 - **Página de los tres chats (`demo/chat/actors.html`, solo computador):** tres teléfonos lado a lado (Cliente, Dueño del negocio, Domiciliario) que reproducen juntos una historia de `window.STORIES` en `scenarios.js` (cada historia se arma con `build(opciones)`; selector de historia cuando hay más de una y de **forma de pago** en las que aplica: Nequi, Bancolombia o efectivo; los carriles que una historia no usa se ocultan). La primera, `full-order`: Sofía pide y paga (con transferencia envía el comprobante genérico; con efectivo paga al recibir), al dueño le llega el aviso con la asignación a Pedro y a Pedro la tarjeta para entregar ("Cobrar en efectivo: $17.000" o "transferencia por Nequi. **No cobrar.**"; botón "Entregado y cobrado" o "Entregado"); "Salí con el pedido" avisa a Sofía; "Entregado y cobrado"; el dueño pregunta "¿Cómo va el 17?". El título del chat que se activa por un mensaje de otro se resalta. Cada teléfono es `index.html?embed=1`, manejado por la página (no se duplica el código del chat). Se abre desde el enlace "Ver los tres chats" de los controles; en pantallas angostas muestra un aviso con enlace a la maqueta.
-- **Historias de varios chats** (selector en `actors.html`): `full-order` Un pedido de punta a punta (por defecto en efectivo; también Nequi y Bancolombia), `menu-to-close` Del menú al cierre (dueño y cliente), `live-sold-out` Se acabó el plato en vivo (dueño y cliente), `human-handoff-live` Pasar a una persona ("Lo atiendo yo" / "Volver al asistente") y `delivery-problem` Problema en la entrega (domiciliario, cliente y dueño). Reutilizan textos de los escenarios sueltos cuando se puede.
+- **Historias de varios chats** (selector en `actors.html`): `full-order` Un pedido de punta a punta (por defecto en efectivo; también Nequi y Bancolombia), `menu-to-close` Del menú al cierre (dueño y cliente), `live-sold-out` Se acabó el plato en vivo (dueño y cliente), `human-handoff-live` Pasar a una persona ("Lo atiendo yo" / "Volver al asistente") `cancel-confirmed` Cancelar un pedido confirmado (el dueño decide y hace la devolución) y `delivery-problem` Problema en la entrega (domiciliario, cliente y dueño). Reutilizan textos de los escenarios sueltos cuando se puede.
 - **Cómo se edita:** no se toca `demo/chat/index.html` a mano. La fuente está en `demo/chat/src/` (`index.template.html` más la fuente Nunito, licencia OFL) y se arma con `node demo/chat/src/build.js`, que incrusta la fuente para que la página funcione sin internet. `demo/chat/.vercelignore` deja `src/` fuera de lo publicado.
 - Los escenarios se leen de `demo/chat/scenarios.js` (formato en la sección 9). Cada mensaje del agente aparece tras "escribiendo…" de 1 a 2 s (campo `typingMs`). El **saludo programado** (`origin: "scheduled-greeting"`, `typingMs: 0`) aparece al instante, sin "escribiendo…".
 - Escenarios con `mode: "admin"` muestran una etiqueta discreta "Modo administrador", y con `mode: "courier"`, "Modo repartidor". Ninguno lleva saludo programado.
@@ -91,6 +91,8 @@ Las conversaciones completas están en `demo/chat/scenarios.js` (fuente de verda
 | `courier-delivery` | El domiciliario recibe el pedido, toca "Salí con el pedido" (aviso al cliente) y "Entregado y cobrado" (efectivo) |
 | `assign-courier` | El agente asigna solo al repartidor disponible y el dueño queda avisado (#17); si nadie está libre, el dueño elige de una lista quién lo lleva en su próxima salida (#18) |
 | `dish-sold-out` | Disponibilidad de platos (decisión 15 de `CLAUDE.md`): el aviso del pedido #21 muestra el cupo que queda y trae **Se acabó un plato** y **Falta en este pedido**; el dueño marca el pescado agotado desde una lista (la confirmación trae **Deshacer**), dice que no alcanza para el #21 y el agente le ofrece un cambio a la clienta; luego "Volvió el pescado, hay 5 más". En el producto real, todos los avisos de pedido traen esos dos botones; los escenarios 6 y 10 no los muestran para no recargarlos. |
+| `customer-cancels` | El cliente ve el total y escribe "Mejor lo dejo para otro día"; el agente cierra amable, sin insistir y sin avisar al dueño (decisión 17) |
+| `unfinished-order` | El cliente deja de responder; a los 15 minutos llega un solo recordatorio con **Sí, continuar** y **Cancelar**; toca continuar y el pedido sigue (decisión 17) |
 
 **Flujo del cliente (reglas del agente):**
 1. **Saludo programado** (mensaje fijo del negocio): "Gracias por comunicarse con [negocio]. Cuéntenos por favor en qué podemos servirle."
@@ -122,7 +124,7 @@ Se escriben de usted. Reglas: personalizar la primera línea, máximo 3 mensajes
 
 ## 8. Criterios de aceptación
 - El logo es legible a 110 px y en una sola tinta.
-- La maqueta corre abriendo el HTML con doble clic, sin internet, y reproduce los once escenarios de `scenarios.js`.
+- La maqueta corre abriendo el HTML con doble clic, sin internet, y reproduce los trece escenarios de `scenarios.js`.
 - El video se graba de corrido, sin controles visibles ni errores.
 - Nada en la maqueta o el video se confunde con la marca de WhatsApp, de Nequi o de un banco, ni con datos reales.
 - El fundador aprueba el logo, el guion y el texto de los mensajes antes de publicar.
