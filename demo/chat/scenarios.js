@@ -147,7 +147,7 @@ window.SCENARIO_DEFAULTS = { typingMs: 1500, pauseMs: 900, readMs: 1200, endPaus
         },
         { from: "business", origin: "agent", type: "text", text: "Recibí la foto. Esto es lo que entendí:\n• Almuerzo: $14.000\n• Sopa: ajiaco\n• Secos: pollo guisado, carne asada, pescado frito\n• Incluye arroz, ensalada y jugo\n\n¿Está bien? Responda **sí** para publicarlo o dígame qué corregir.", time: "10:45", typingMs: 2200 },
         { from: "owner", type: "text", text: "Sí, pero de pescado solo hay 10 porciones.", time: "10:46", pauseMs: 1400 },
-        { from: "business", origin: "agent", type: "text", text: "Anotado: pescado frito, 10 porciones. Menú del día publicado. Desde ahora atiendo los pedidos con este menú y le aviso cuando el pescado se agote.", time: "10:46", typingMs: 2000 }
+        { from: "business", origin: "agent", type: "text", text: "Anotado: pescado frito, 10 porciones. Menú del día publicado; lo ofrezco hasta las 2:30, como siempre. Le aviso cuando el pescado se agote.", time: "10:46", typingMs: 2000 }
       ]
     },
 
@@ -382,6 +382,63 @@ window.SCENARIO_DEFAULTS = { typingMs: 1500, pauseMs: 900, readMs: 1200, endPaus
         },
         { from: "owner", type: "list-reply", rowId: "jorge", text: "Jorge", time: "13:13", pauseMs: 3600 },
         { from: "business", origin: "agent", type: "text", text: "Listo. El pedido #18 queda para Jorge; se lo envío apenas marque entregado el #16.", time: "13:13", typingMs: 1500 }
+      ]
+    },
+
+    // 11. A dish sells out (admin mode). Availability lives in the database (CLAUDE.md, decision 15):
+    //     per-dish quota for WhatsApp, "Se acabó un plato" button on the order alert, "Falta en este pedido"
+    //     safety net (the agent offers the customer a swap) and free text "volvió X".
+    {
+      id: "dish-sold-out",
+      title: "Se acabó un plato",
+      summary: "Marca un plato agotado desde el aviso y el agente le ofrece un cambio al cliente.",
+      mode: "admin",
+      business: BUSINESS,
+      messages: [
+        {
+          from: "business", origin: "agent", type: "order-card", time: "13:20", typingMs: 1200, readMs: 2500,
+          order: {
+            number: 21,
+            customer: "Laura Gómez",
+            items: ["1 almuerzo con pescado frito"],
+            modality: "delivery",
+            address: "Calle 18 #7-40",
+            total: 17000,
+            payment: "Nequi, comprobante recibido",
+            footer: "Quedan 2 porciones de pescado frito para WhatsApp."
+          },
+          buttons: [
+            { id: "sold-out", title: "Se acabó un plato" },
+            { id: "missing", title: "Falta en este pedido" }
+          ]
+        },
+        { from: "owner", type: "button-reply", buttonId: "sold-out", text: "Se acabó un plato", time: "13:21", pauseMs: 1400 },
+        {
+          from: "business", origin: "agent", type: "text", text: "¿Qué plato se acabó?", time: "13:21", typingMs: 1000,
+          list: {
+            button: "Ver platos",
+            title: "Platos de hoy",
+            rows: [
+              { id: "ajiaco", title: "Ajiaco", description: "Sopa del almuerzo" },
+              { id: "pollo-guisado", title: "Pollo guisado", description: "Sin cupo" },
+              { id: "carne-asada", title: "Carne asada", description: "Sin cupo" },
+              { id: "pescado-frito", title: "Pescado frito", description: "Quedan 2 por WhatsApp" }
+            ]
+          }
+        },
+        { from: "owner", type: "list-reply", rowId: "pescado-frito", text: "Pescado frito", time: "13:21", pauseMs: 3200 },
+        {
+          from: "business", origin: "agent", type: "text", text: "Listo, marqué **pescado frito** como agotado y ya no lo ofrezco. El pedido #21 de Laura lleva pescado frito: ¿alcanza para ese pedido?", time: "13:21", typingMs: 1600,
+          buttons: [
+            { id: "enough", title: "Sí, alcanza" },
+            { id: "not-enough", title: "No alcanza" }
+          ]
+        },
+        { from: "owner", type: "button-reply", buttonId: "not-enough", text: "No alcanza", time: "13:22", pauseMs: 1400 },
+        { from: "business", origin: "agent", type: "text", text: "Le escribo a Laura para ofrecerle pollo guisado o carne asada. Le aviso cuando elija.", time: "13:22", typingMs: 1400 },
+        { from: "business", origin: "agent", type: "text", text: "Laura cambió a **carne asada**. Pedido #21 actualizado: 1 almuerzo con carne asada, **$17.000**; el total no cambia.", time: "13:24", typingMs: 1800 },
+        { from: "owner", type: "text", text: "Volvió el pescado, hay 5 más.", time: "14:05", pauseMs: 1600 },
+        { from: "business", origin: "agent", type: "text", text: "Listo: **pescado frito** disponible otra vez, 5 porciones por WhatsApp.", time: "14:05", typingMs: 1400 }
       ]
     }
   ];

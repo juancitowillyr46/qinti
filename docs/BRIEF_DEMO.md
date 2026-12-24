@@ -9,7 +9,7 @@ Es la guía de la Fase 0 de `PLAN.md`. Léelo completo antes de diseñar o progr
 - [ ] `brand/logo/qinti-profile-1080.png` (exportado del cuadrado)
 - [ ] `brand/PALETTE.md` y `brand/tokens.css` (colores, tipografía, radios, espaciado)
 - [ ] `demo/chat/index.html` (maqueta animada, un solo archivo, sin dependencias externas)
-- [x] `demo/chat/scenarios.js` (**ya escrito**: diez escenarios; se carga con una etiqueta script para que funcione con doble clic)
+- [x] `demo/chat/scenarios.js` (**ya escrito**: once escenarios; se carga con una etiqueta script para que funcione con doble clic)
 - [x] `outreach/cold-messages.md` (**borrador escrito**, revisar con el fundador)
 - [x] `outreach/instagram.md` (**borrador escrito**)
 - [x] `outreach/observation-sheet.csv` (**plantilla escrita**)
@@ -88,6 +88,7 @@ Las conversaciones completas están en `demo/chat/scenarios.js` (fuente de verda
 | `orders-so-far` | El dueño escribe "Pedidos" y ve los pedidos del día (sin PIN por ahora): estados, consolidado por medio de pago, total hasta ahora, domicilios y efectivo por entregar de cada domiciliario; luego "Exportar" (botones Hoy, Esta semana, Este mes) y llega una hoja de Excel |
 | `courier-delivery` | El domiciliario recibe el pedido, toca "Salí con el pedido" (aviso al cliente) y "Entregado y cobrado" (efectivo) |
 | `assign-courier` | El agente asigna solo al repartidor disponible y el dueño queda avisado (#17); si nadie está libre, el dueño elige de una lista quién lo lleva en su próxima salida (#18) |
+| `dish-sold-out` | Disponibilidad de platos (decisión 15 de `CLAUDE.md`): el aviso del pedido #21 muestra el cupo que queda y trae **Se acabó un plato** y **Falta en este pedido**; el dueño marca el pescado agotado desde una lista, dice que no alcanza para el #21 y el agente le ofrece un cambio a la clienta; luego "Volvió el pescado, hay 5 más". En el producto real, todos los avisos de pedido traen esos dos botones; los escenarios 6 y 10 no los muestran para no recargarlos. |
 
 **Flujo del cliente (reglas del agente):**
 1. **Saludo programado** (mensaje fijo del negocio): "Gracias por comunicarse con [negocio]. Cuéntenos por favor en qué podemos servirle."
@@ -119,7 +120,7 @@ Se escriben de usted. Reglas: personalizar la primera línea, máximo 3 mensajes
 
 ## 8. Criterios de aceptación
 - El logo es legible a 110 px y en una sola tinta.
-- La maqueta corre abriendo el HTML con doble clic, sin internet, y reproduce los diez escenarios de `scenarios.js`.
+- La maqueta corre abriendo el HTML con doble clic, sin internet, y reproduce los once escenarios de `scenarios.js`.
 - El video se graba de corrido, sin controles visibles ni errores.
 - Nada en la maqueta o el video se confunde con la marca de WhatsApp, de Nequi o de un banco, ni con datos reales.
 - El fundador aprueba el logo, el guion y el texto de los mensajes antes de publicar.
