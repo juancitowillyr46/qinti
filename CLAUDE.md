@@ -17,7 +17,7 @@ Primer rubro candidato: **restaurantes pequeños con domicilio** (almuerzo del d
 - Sin presupuesto. Todo debe poder hacerse gratis o casi gratis.
 - Puede observar negocios de su zona caminando (restaurantes, panaderías), sin hablar con nadie.
 - IA: solo Ollama local hasta enero de 2027. Se esperan créditos de la API de Anthropic en enero. Claude Code va por suscripción.
-- Stack preferido (de su proyecto anterior): API .NET, PostgreSQL en Supabase, Supabase Auth, multi-tenant con Tenant y TenantMembership y filtros globales de EF Core. Para la cadena mínima vale lo más simple que funcione. El diseño técnico del agente (2026-12-24) está en `docs/` y las reglas para trabajar en la API, en `apps/api/CLAUDE.md`.
+- Stack preferido (de su proyecto anterior): API .NET, PostgreSQL en Supabase, Supabase Auth, multi-tenant con Tenant y TenantMembership y filtros globales de EF Core. Interfaz en React con Expo, pensada para la web responsive (decisión del fundador, 2026-12-24). Para la cadena mínima vale lo más simple que funcione. El diseño técnico del agente (2026-12-24) está en `docs/`, y las reglas para trabajar en la API y en el simulador, en `apps/api/CLAUDE.md` y `apps/simulator/CLAUDE.md`.
 
 ## Decisiones cerradas
 1. **Nombre comercial: Qinti.** Pendiente confirmar usuario de Instagram y dominio libres. Se descartaron ChatIn (ya existe un producto de chatbot con ese nombre y "chatín" es jerga en Perú), Chinka, Teño y Comanda. Chinca queda reservado para una futura línea de deportes y Teño para uso personal.
@@ -85,7 +85,7 @@ qinti/
   demo/              maqueta del chat en HTML; Vercel publica demo/chat
   outreach/          mensajes en frío, hoja de observación (plantilla)
   apps/api/          API .NET con el agente, la consola y las pruebas (reglas en apps/api/CLAUDE.md)
-  apps/simulator/    simulador web para desarrollo (llega con su paso del plan)
+  apps/simulator/    simulador para desarrollo: app Expo (React Native) en el navegador (reglas en apps/simulator/CLAUDE.md)
   database/          SQL de funciones, políticas, roles y datos de prueba (llega con la base)
   supabase/          Supabase local (config.jsonc; la CLI va fijada en package.json)
   apps/landing/      opcional, solo si alguien la pide

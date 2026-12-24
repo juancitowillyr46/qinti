@@ -23,7 +23,7 @@ La solución todavía no existe: se crea en el primer paso del plan de la v0.1. 
 - **El código decide** precios, menú, disponibilidad, totales, estados y destinatarios; el modelo entiende el texto y redacta (decisión 6).
 - **Ninguna función del modelo recibe identificadores** (negocio, cliente, teléfono ni destinatario), y cada rol ve solo sus funciones.
 - **El negocio sale solo del canal del mensaje** (o de la ruta, en el portal). El contexto se abre por mensaje, no por petición. Ver `docs/security.md`.
-- Los endpoints del simulador se registran solo en `Development` y solo operan sobre canales `SIMULATOR`.
+- Los endpoints del simulador se registran solo en `Development` y solo operan sobre canales `SIMULATOR`. CORS, también solo en `Development` y para los orígenes del servidor de Expo del simulador.
 - Enums en PascalCase en C#, guardados como `text` en UPPER_SNAKE. Errores de negocio con `Result`; Problem Details con `code` y `traceId`. Ver `docs/conventions.md`.
 - Migraciones solo con EF Core; el SQL de `database/` viaja dentro de ellas.
 - Secretos en User Secrets durante el desarrollo; nunca en `appsettings.json` ni en el repositorio.

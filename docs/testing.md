@@ -10,7 +10,7 @@ Estado: estrategia para la v0.1 (2026-12-24). La meta es probar poco, pero de fo
 - PostgreSQL real y modelo con guion: nada de EF InMemory, SQLite ni simulaciones de la base;
 - los nombres se leen como criterios (`Takes_a_whole_order_and_creates_it_only_once`).
 
-**Las pruebas miden el código; la evaluación (sección 6) mide el modelo.**
+**Las pruebas miden el código; la evaluación (sección 7) mide el modelo.**
 
 ## 2. Unitarias
 
@@ -47,7 +47,7 @@ Testcontainers con la imagen `supabase/postgres` (trae el esquema `auth` y los r
 - Cada regla de validación por separado: la cubren la prueba del contrato y la de punta a punta.
 - El mapeo de EF: lo recorre la prueba de punta a punta.
 - El transporte SSE: las pruebas leen el historial con `GET /api/v1/simulator/messages`, y el SSE se revisa a ojo en el simulador.
-- La interfaz web y la arquitectura: es un solo proyecto.
+- La arquitectura: la API es un solo proyecto. La interfaz tiene su propia sección (6).
 - El inventario manual de pruebas de la academia: su costo hoy no se justifica.
 
 ## 5. Para que corran rápido
@@ -57,7 +57,11 @@ Testcontainers con la imagen `supabase/postgres` (trae el esquema `auth` y los r
 - Un ayudante espera a que el mensaje quede `PROCESSED`, con un máximo de 5 segundos. Con el modelo con guion es casi inmediato.
 - CI en GitHub Actions, como el `api.yml` de los dos proyectos: compilar, formato, pruebas y búsqueda de secretos con gitleaks. Solo corre cuando cambian `apps/api/` o `database/`.
 
-## 6. Evaluación del modelo
+## 6. La interfaz
+
+El simulador se revisa a ojo. En el CI bastan el typecheck y el lint, en un trabajo aparte que corre cuando cambia `apps/simulator/`, sin pruebas automatizadas al inicio. Lo que puede romperse en silencio (límites de WhatsApp, roles y destinatarios) se prueba en la API. Cuando llegue el portal, se agregan pruebas mínimas como las del móvil de la academia (jest-expo y Testing Library).
+
+## 7. Evaluación del modelo
 
 Las **20 conversaciones** con Ollama, y con Haiku en enero, **no son pruebas de CI**: son lentas y no siempre dan el mismo resultado. Viven en `apps/api/evals/`, se corren a mano con la consola y dejan un informe con:
 - pedidos correctos;
@@ -65,7 +69,7 @@ Las **20 conversaciones** con Ollama, y con Haiku en enero, **no son pruebas de 
 - mensajes por pedido;
 - tiempo por mensaje.
 
-## 7. En números
+## 8. En números
 
 | | POC | Academia | **Qinti v0.1** |
 |---|---|---|---|

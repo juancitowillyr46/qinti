@@ -6,7 +6,7 @@ Estado: validación. Todavía no hay producto en producción.
 
 ## Empezar
 1. Lee `CLAUDE.md` (contexto) y `PLAN.md` (fases y tareas).
-2. El diseño técnico está en `docs/` (índice en `docs/README.md`), y las reglas de la API, en `apps/api/CLAUDE.md`.
+2. El diseño técnico está en `docs/` (índice en `docs/README.md`); las reglas de la API y del simulador, en `apps/api/CLAUDE.md` y `apps/simulator/CLAUDE.md`.
 3. La demo: `docs/BRIEF_DEMO.md` y el guion en `demo/chat/scenarios.js`.
 4. Copia `.env.example` a `.env` solo cuando llegue el momento de `apps/api/`. Nunca subas `.env`.
 

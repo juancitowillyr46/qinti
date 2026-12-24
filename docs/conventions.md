@@ -1,6 +1,6 @@
 # Convenciones
 
-Estado: 2026-12-24. Tomadas de `academy-platform` (su `docs/conventions.md`, secciones 6.1 y 6.2) y de la POC de pizza. Donde los dos proyectos difieren, gana la academia, porque el portal del dueño vendrá después, salvo en el dinero (pesos enteros, como la POC). Las convenciones de la base de datos están en [data-model.md](data-model.md) (sección 1).
+Estado: 2026-12-24. Tomadas de `academy-platform` (su `docs/conventions.md`, secciones 6.1 y 6.2) y de la POC de pizza; las del simulador, del móvil de la academia. Donde los dos proyectos difieren, gana la academia, porque el portal del dueño vendrá después, salvo en el dinero (pesos enteros, como la POC). Las convenciones de la base de datos están en [data-model.md](data-model.md) (sección 1).
 
 ## 1. Idioma y nombres
 
@@ -9,7 +9,8 @@ Estado: 2026-12-24. Tomadas de `academy-platform` (su `docs/conventions.md`, sec
 - **Archivos en `kebab-case`**, sin espacios, tildes ni ñ. Excepciones:
   - `CLAUDE.md`, `PLAN.md`, `BRIEF_DEMO.md`, `PALETTE.md` y `README.md`, en mayúsculas;
   - el código .NET, en PascalCase (`Qinti.Api`, `Program.cs`), como en los dos proyectos;
-  - cada SQL de `database/`, con el nombre de su objeto (`resolve_channel.sql`, `app_agent.sql`).
+  - cada SQL de `database/`, con el nombre de su objeto (`resolve_channel.sql`, `app_agent.sql`);
+  - las rutas de Expo Router, con los nombres que pide la librería (`_layout.tsx`, `[phone].tsx` y carpetas de grupo como `(phones)`).
 
 ## 2. Código .NET
 
@@ -84,3 +85,23 @@ Estado: 2026-12-24. Tomadas de `academy-platform` (su `docs/conventions.md`, sec
 - Cuando Claude participa, el commit termina con su línea `Co-Authored-By`.
 - **Título del PR** con el mismo formato: al fusionar con *squash*, GitHub lo usa como mensaje del commit en `main`.
 - Sin código de historia al final: Qinti no tiene un backlog con códigos (la academia usa `HU-NN.MM`).
+
+## 5. TypeScript y React
+
+Para el simulador, como el móvil de la academia (su `docs/conventions.md`, sección 6.5), pero recortado: sin Supabase, sin gluestack y sin formularios. Las reglas para trabajar en la app están en `apps/simulator/CLAUDE.md`.
+
+| Pieza | Elección | Nota |
+|---|---|---|
+| Base | Expo SDK 58 (React Native 0.88, React 19.3) con `react-native-web` | La web es el objetivo; la app nativa, una opción |
+| Navegación | Expo Router | Rutas por archivo |
+| Estilos | NativeWind v5 (Tailwind CSS v4) | Versiones fijadas como en la academia: `nativewind` 5.0.0-rc.2, `react-native-css` 4.0.0-rc.1 y `lightningcss` 1.30.1 |
+| Lenguaje | TypeScript ~6.0, en modo estricto | |
+| Calidad | `tsc --noEmit` y ESLint 9 con `eslint-config-expo` | En el CI; sin pruebas al inicio ([testing.md](testing.md), sección 6) |
+
+**Reglas:**
+- **Archivos en `kebab-case`**, también los de componentes (`chat-bubble.tsx`, `phone-screen.tsx`); el componente se exporta en PascalCase (`ChatBubble`). Las rutas llevan los nombres que pide Expo Router (sección 1).
+- **Rutas delgadas:** cada archivo de `app/` solo monta la pantalla de su feature. La lógica vive en `src/features/<feature>/` (`screens/`, `components/`, `api.ts`, `hooks/`) y lo compartido, en `src/shared/` (`ui/`, `theme/`). Una feature no importa otra, y `shared/` no importa features. Alias `@/` = `src/`.
+- **Estilos solo con los tokens** de `global.css`, que salen de `brand/tokens.css`: colores, radios, tipografía y espacios. Sin colores ni medidas escritas a mano (`bg-[#fff]`, `h-[52px]`).
+- **Textos de la interfaz en español y de usted**, como en todo Qinti (la academia usa tú).
+- **Variables `EXPO_PUBLIC_*` solo con valores públicos** (la URL de la API). Nunca secretos: quedan en el navegador.
+- Dependencias de Expo con `npx expo install`, para que sus versiones coincidan con el SDK.

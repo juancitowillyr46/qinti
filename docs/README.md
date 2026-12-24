@@ -11,7 +11,7 @@ El contexto del negocio y las decisiones cerradas están en [`CLAUDE.md`](../CLA
 | [architecture.md](architecture.md) | Stack, estructura de la API, orden de trabajo (consola, simulador, WhatsApp), flujo de un mensaje, el agente, los canales, el contrato de la v0.1 y lo que queda fuera |
 | [data-model.md](data-model.md) | Convenciones, relaciones, diccionario de las 19 tablas con ejemplos y estados del pedido |
 | [security.md](security.md) | Las dos puertas (portal y webhook), las 5 barreras, un mensaje por dentro, Supabase, reglas del agente y el simulador |
-| [conventions.md](conventions.md) | Idioma y nombres, código .NET, API REST y commits |
+| [conventions.md](conventions.md) | Idioma y nombres, código .NET, API REST, commits, y TypeScript y React |
 | [testing.md](testing.md) | Estrategia mínima de pruebas y evaluación del modelo |
 
 Documentos del producto:
@@ -30,6 +30,7 @@ Documentos del producto:
 | Fases, tareas y lista de ideas | `PLAN.md` |
 | Diseño técnico | `docs/` (este índice y un archivo por tema) |
 | Reglas para trabajar en la API | `apps/api/CLAUDE.md` |
+| Reglas para trabajar en el simulador | `apps/simulator/CLAUDE.md` |
 | Contrato de la API | `apps/api/openapi/v1.json` (generado) |
 | SQL de funciones, políticas, roles y datos de prueba | `database/` |
 | Supabase local (CLI fijada en `package.json`) | `supabase/config.jsonc` |

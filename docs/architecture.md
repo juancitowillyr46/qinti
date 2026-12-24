@@ -19,6 +19,7 @@ Es multi-tenant desde el inicio: un mismo servidor atiende a varios negocios y c
 | Documentación de la API | OpenAPI generado desde el código y Scalar | Scalar solo en `Development` |
 | Pruebas | xUnit, `WebApplicationFactory` y Testcontainers | Ver [testing.md](testing.md) |
 | Tiempo real del simulador | SSE (`TypedResults.ServerSentEvents`) | Ver la sección 7 |
+| Interfaz | Expo (React Native) con `react-native-web`, Expo Router y NativeWind, como el móvil de la academia | La web responsive es el objetivo y la app nativa, una opción. Primero el simulador; después, el portal |
 
 Modelos de Ollama instalados hoy:
 
@@ -51,7 +52,7 @@ apps/api/
 └── tests/
     ├── Qinti.UnitTests/
     └── Qinti.IntegrationTests/
-apps/simulator/                   interfaz del simulador; la API la sirve solo en Development
+apps/simulator/                   app Expo del simulador, en el navegador; solo en desarrollo
 database/                         SQL que viaja dentro de las migraciones
 supabase/config.jsonc             Supabase local
 ```
@@ -175,7 +176,7 @@ La salida es una interfaz con dos implementaciones reales, que son la razón con
 | `SimulatorChannel` | Publica el mensaje en el flujo SSE del número destino |
 | `WhatsAppChannel` (paso 3) | Lo traduce a la API de WhatsApp Cloud y lo envía con el token del canal |
 
-**SSE y no SignalR para el simulador.** El navegador escribe con un `POST` normal y el servidor responde por SSE, que es nativo en el navegador y en .NET. No hace falta el canal de ida y vuelta de SignalR, y el simulador no necesita librerías externas. SignalR puede tener sentido más adelante en el portal del dueño, para ver pedidos en vivo con grupos por negocio y varios servidores.
+**SSE y no SignalR para el simulador.** El navegador escribe con un `POST` normal y el servidor responde por SSE, que es nativo en el navegador y en .NET. No hace falta el canal de ida y vuelta de SignalR, y en el navegador no se necesita ninguna librería (`EventSource`). SignalR puede tener sentido más adelante en el portal del dueño, para ver pedidos en vivo con grupos por negocio y varios servidores.
 
 ### `OutboundMessage`, el contrato central
 
@@ -251,7 +252,9 @@ La consola usa los mismos endpoints del simulador. En la v0.1, el menú, los mie
 
 ## 9. El simulador
 
-La interfaz de la demo ya dibuja lo mismo que manda WhatsApp: texto, botones (hasta 3), listas (hasta 10), el comprobante como imagen y la comanda como documento. Además, `actors.html` muestra cuatro celulares lado a lado. El simulador parte de ahí:
+Es una app Expo (React Native) que se abre en el navegador, con la misma base que el móvil de la academia: Expo Router, NativeWind y TypeScript. El objetivo es la web responsive: en el PC, cuatro celulares lado a lado; en un celular, uno a la vez, con pestañas para cambiar de número. La app nativa queda como opción, sin trabajo extra por ahora. Las reglas para trabajar en ella están en `apps/simulator/CLAUDE.md`.
+
+La demo es la referencia visual: ya dibuja lo mismo que manda WhatsApp (texto, botones hasta 3, listas hasta 10, el comprobante como imagen y la comanda como documento), y `actors.html` muestra los cuatro celulares. El simulador la toma como modelo y cambia esto:
 
 | La demo hoy | El simulador |
 |---|---|
@@ -261,10 +264,11 @@ La interfaz de la demo ya dibuja lo mismo que manda WhatsApp: texto, botones (ha
 | Comprobante ficticio fijo | Botón para adjuntar una imagen |
 | Un guion por celular | Cada celular es **un número de teléfono** con su rol |
 
-Tres cuidados:
-1. **La demo queda congelada.** Está publicada en Vercel y sirve para vender. El simulador **copia** las piezas de dibujo (estilos, burbujas, botones, listas y tarjetas) a `apps/simulator/` y desde ahí sigue su propio camino. Si compartieran código, un cambio del simulador podría romper la demo de venta.
-2. **El simulador nunca se publica.** Lo sirve la propia API, **solo en `Development`**. Sus endpoints permiten escribir "como" cualquier número y cualquier rol: en producción, eso sería un hueco.
-3. **No se pule.** La interfaz debe ser funcional y reutilizar lo que ya existe.
+Cuatro cuidados:
+1. **La demo queda congelada.** Está publicada en Vercel y sirve para vender. El simulador no comparte código con ella: reescribe en React las piezas de dibujo (burbujas, botones, listas y tarjetas) con los colores y las medidas de `brand/tokens.css`. Si compartieran código, un cambio del simulador podría romper la demo de venta.
+2. **El simulador nunca se publica.** Corre con el servidor de desarrollo de Expo (`localhost:8081`, o desde un celular en la misma red Wi-Fi) y llama a la API, que permite CORS **solo en `Development`**. Sus endpoints permiten escribir "como" cualquier número y cualquier rol: en producción, eso sería un hueco.
+3. **SSE con lo que trae el navegador** (`EventSource`). En la app nativa haría falta una librería; se decide solo si se usa.
+4. **No se pule.** La interfaz debe ser funcional: se parece a la demo, pero sin animaciones ni guion.
 
 Las respuestas van al navegador, nunca a un WhatsApp real. Los pedidos de prueba se reconocen por su canal y no cuentan en el cierre ni en los planes. Las credenciales, cuando hagan falta, están en [security.md](security.md) (sección 7).
 
@@ -280,5 +284,5 @@ Quedan fuera a propósito porque no los necesita el primer pedido:
 
 ## 11. Ideas que salieron del diseño
 
-- **"Pruebe su asistente" en el portal.** El simulador puede convertirse en una pantalla donde el dueño conversa con su asistente, con su propio menú, antes de conectar WhatsApp. Usaría el JWT del portal y un canal `SIMULATOR` de su negocio, y serviría para incorporar a cada restaurante.
+- **"Pruebe su asistente" en el portal.** El simulador puede convertirse en una pantalla donde el dueño conversa con su asistente, con su propio menú, antes de conectar WhatsApp. Usaría el JWT del portal y un canal `SIMULATOR` de su negocio, y serviría para incorporar a cada restaurante. Como el simulador ya está en React, sus componentes del chat servirían para esa pantalla.
 - **[Empiezo turno].** La ventana de 24 horas de WhatsApp también vale para la caja y el domiciliario: si no han escrito en 24 horas, la comanda necesita una plantilla paga. Un botón para empezar el turno abre la ventana gratis (ya está en la lista de ideas de `PLAN.md`).

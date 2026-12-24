@@ -115,7 +115,8 @@ El simulador **suplanta números a propósito**: quien lo usa elige "ser" Sofía
 - solo opera sobre canales `SIMULATOR`, nunca sobre el WhatsApp real de un negocio;
 - las respuestas van al navegador, nunca a un WhatsApp real;
 - los pedidos de prueba se reconocen por su canal y no cuentan en el cierre ni en los planes;
-- sus endpoints existen solo en `Development`, con una prueba que verifica que en producción responden 404.
+- sus endpoints existen solo en `Development`, con una prueba que verifica que en producción responden 404;
+- la app del simulador corre con el servidor de desarrollo de Expo y no se publica; la API permite CORS solo en `Development` y solo para los orígenes de ese servidor (`localhost:8081` y la IP del PC en la red local).
 
 **Credenciales por etapa:**
 
