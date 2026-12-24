@@ -1,0 +1,101 @@
+# Qinti: contexto para Claude Code
+
+Última actualización: 2026-12-23. Este archivo es el contexto estable del proyecto. El plan con fechas y tareas está en `PLAN.md`.
+
+## Qué es Qinti
+Qinti (qinti = colibrí en quechua) es un asistente de WhatsApp con IA para negocios pequeños de Colombia.
+Promesa inicial: "Recibe tus pedidos por WhatsApp sin contestar uno por uno".
+
+Estado: **validación**. No hay clientes ni producto en producción. Lo primero que se necesita es que un negocio real diga "quiero probarlo".
+
+Primer rubro candidato: **comederos y restaurantes pequeños con domicilio** (almuerzo del día, menú que cambia a diario y que hoy se envía como foto). Se confirma o se cambia con la observación local (ver `PLAN.md`, fase 1).
+
+## Quién trabaja y con qué límites
+- Fundador: desarrollador .NET, Colombia/Perú, hispanohablante.
+- Tiempo: unas 5 h por semana.
+- Trabajo remoto y por escrito; sin llamadas por ahora.
+- Sin presupuesto. Todo debe poder hacerse gratis o casi gratis.
+- Puede observar negocios de su zona caminando (comederos, panaderías), sin hablar con nadie.
+- IA: solo Ollama local hasta enero de 2027. Se esperan créditos de la API de Anthropic en enero. Claude Code va por suscripción.
+- Stack preferido (de su proyecto anterior): API .NET, PostgreSQL en Supabase, Supabase Auth, multi-tenant con Tenant y TenantMembership y filtros globales de EF Core. Para la cadena mínima vale lo más simple que funcione.
+
+## Decisiones cerradas
+1. **Nombre comercial: Qinti.** Pendiente confirmar usuario de Instagram y dominio libres. Se descartaron ChatIn (ya existe un producto de chatbot con ese nombre y "chatín" es jerga en Perú), Chinka, Teño y Comanda. Chinca queda reservado para una futura línea de deportes y Teño para uso personal.
+2. **Alcance: pedidos e informes. Nada de facturación electrónica ni comprobantes.** El negocio sigue facturando con su propio sistema. Qinti le entrega cada pedido estructurado.
+3. **Informes:** "cierre del día de pedidos por WhatsApp" (total por forma de pago, domicilios, anulados, más pedidos, horas pico). Es un informe operativo, no contable. No cubre ventas de mostrador ni de apps como Rappi, salvo que el dueño las registre a mano con un mensaje.
+4. **Tres usuarios por WhatsApp, un mismo número.** El agente distingue por el número de quien escribe: números autorizados como administrador, números autorizados como repartidor (domiciliario) y el resto = cliente.
+5. **Cada pedido tiene una modalidad:** domicilio propio o recoger en el local.
+6. **Los precios, el menú y la disponibilidad salen de la base de datos, nunca del modelo.** El código controla los pasos del pedido y los totales; el modelo entiende el texto del cliente y redacta.
+7. **Capa de modelo intercambiable** (Ollama ahora, Claude Haiku en enero) con una sola configuración.
+8. **PIN del administrador: pospuesto** (2026-12-23). Es difícil de entender para el dueño en esta etapa; la demo no lo muestra y, si alguien pregunta por la seguridad, se explica de palabra. Idea para después: PIN corto para cambiar precios y ver ventas (con hash, 3 intentos y bloqueo de 15 minutos). La consulta de pedidos ("Pedidos") y su exportación (archivo de Excel por WhatsApp) contienen montos y datos personales: el dueño queda responsable de ellos. El flujo del domiciliario está en `docs/courier-flow.md`.
+9. **Canal de adquisición: Instagram + mensajes directos por escrito.** Sin anuncios pagos. No hay landing al principio.
+10. **Hosting.** La maqueta del chat (`demo/chat/`) se publica en el plan gratuito (Hobby) de **Vercel** y se presenta a los negocios desde el celular, en lugar de un video (decisión del fundador, 2026-12-23, tomada sabiendo el riesgo). Riesgo aceptado: el plan Hobby es solo para uso personal no comercial y mostrarla para vender puede contar como uso comercial; si Vercel avisa o suspende el proyecto, pasar a Cloudflare Pages (gratis, permite uso comercial, `npx wrangler pages deploy demo/chat`). Todavía no se ha publicado: se publica cuando el fundador lo indique. La página pública que promociona el servicio (landing) no va en Vercel Hobby: Cloudflare Pages o GitHub Pages, revisando sus términos.
+11. **Número de WhatsApp:** demo con número de prueba propio; piloto con una línea aparte; producción con el número del negocio vía coexistencia (requiere proveedor; costo por averiguar).
+12. **Cuando alguien pregunte "¿ya funciona?":** ofrecer una prueba gratis de dos semanas con su propio menú, presentada como versión piloto. Si hay una persona supervisando detrás, decirlo.
+13. **Flujo del cliente:** saludo programado fijo del negocio ("Gracias por comunicarse con [negocio]. Cuéntenos por favor en qué podemos servirle."), luego pedido, modalidad, nombre y dirección (no se pide el celular: WhatsApp ya lo entrega), resumen con total y forma de pago con botones (Nequi, Bancolombia o efectivo). El agente trata de usted por omisión (configurable por negocio más adelante) y nunca dice que verificó un pago. **Pagos:** con transferencia (Nequi o Bancolombia), el agente acepta el comprobante y pasa el pedido a preparación sin esperar al dueño; el dueño solo recibe excepciones y cruza las transferencias con su app del banco una vez al día (el negocio asume el riesgo de comprobantes falsos). Con efectivo a domicilio, el domiciliario confirma con un botón ("Entregado y cobrado"); el mismo domiciliario dispara el aviso al cliente cuando sale ("Salí con el pedido"). Con efectivo al recoger, se cobra en el local y entra al cierre. El dueño no aprueba pagos: ve el informe de pedidos y el cierre.
+14. **Comprobantes de pago en la demo:** imagen genérica y ficticia, sin replicar la pantalla, logo ni colores de Nequi ni de ningún banco.
+
+## Convenciones del repositorio
+- **Todo en inglés:** nombres de archivos y carpetas, claves de JSON, variables, funciones, ramas y mensajes de commit.
+- **Textos en español:** lo que lee una persona (mensajes de la maqueta, copy de Instagram, documentos de contexto como este).
+- Nombres de archivos en minúsculas con guiones (`kebab-case`), sin espacios, tildes ni ñ. Excepciones: `CLAUDE.md`, `PLAN.md`, `BRIEF_DEMO.md`, `PALETTE.md` y `README.md`, que van en mayúsculas.
+- Ejemplos: `scenarios.js`, `cold-messages.md`, `observation-sheet.csv`, `qinti-square.svg`, `qinti-profile-1080.png`.
+
+## Marca y demo (resumen; el detalle está en `docs/BRIEF_DEMO.md`)
+- Tono: cercano, ágil, confiable y respetuoso. **Se trata de usted** (el agente con los clientes y los mensajes en frío a dueños); sin tecnicismos.
+- Logo: palabra "Qinti" más un colibrí minimalista en SVG propio; tres versiones (cuadrada, horizontal, monocroma). Paleta inicial: esmeralda `#0E9F6E`, magenta `#D6336C`, tinta `#14201B`, fondo `#F7F7F2`.
+- Maqueta del chat: un HTML autocontenido con estilo de chat **genérico**, sin imitar a WhatsApp (nada de su logo, nombre, íconos, ticks ni fondo con dibujos). Datos y negocio ficticios; sin etiqueta "Demostración" en la maqueta (se aclara al publicar el video que es una demostración con un negocio ficticio).
+- Antes de diseñar el logo o la maqueta, lee `docs/BRIEF_DEMO.md`. Si la skill `frontend-design` está disponible, úsala para el estilo.
+- **Ya está escrito** `demo/chat/scenarios.js` con diez escenarios (fuente de verdad del guion). La maqueta (`demo/chat/index.html`) debe leerlo, no duplicar los textos.
+- Los materiales de la marca no usan los nombres "Chinca" ni "Teño".
+
+## Fuera de alcance por ahora
+- Inmobiliarias y reparaciones (en pausa).
+- Facturación electrónica y cualquier integración con la DIAN.
+- Panel web completo, PIN, coexistencia, concurrencia avanzada, varios rubros a la vez.
+- Verificación real de pagos y conciliación bancaria automática (el agente acepta el comprobante sin verificarlo; el dueño cruza con su banco al final del día). Pagos con enlace de una pasarela, en la lista de ideas.
+- Mensajes de marketing por WhatsApp (son los más caros).
+
+## Reglas de trabajo para Claude Code
+- Primera tarea sugerida: leer `docs/BRIEF_DEMO.md`, proponer 3 opciones de logo y luego construir `demo/chat/index.html` leyendo `demo/chat/scenarios.js`.
+- Habla en español. Explica brevemente lo que haces y por qué.
+- Pasos pequeños, que funcionen de punta a punta antes de añadir cosas.
+- Antes de decisiones grandes (arquitectura, servicios de pago, borrar o reescribir mucho), pregunta.
+- No sobreingenierices. Si algo no está en `PLAN.md` para la fase actual, no lo construyas; anótalo en la lista de ideas.
+- Nunca subas claves, tokens ni archivos `.env` al repositorio. Usa variables de entorno y deja un `.env.example`.
+- No copies logos, marcas ni textos de otros productos (incluida la identidad visual de WhatsApp).
+- Todo texto que vea el cliente de un negocio debe decir que es un asistente automático cuando se le pregunte, y ofrecer hablar con una persona.
+- Mantén los costos en mente: cada respuesta del agente en WhatsApp cuesta. Prefiere respuestas cortas y pocas preguntas por pedido.
+- Regla de validación del fundador: no hay más arquitectura hasta que 3 negocios hayan respondido, y por cada día de código se envían 3 mensajes a posibles clientes.
+
+## Estructura del repositorio (repo privado `qinti`)
+```
+qinti/
+  CLAUDE.md          contexto estable
+  PLAN.md            fases, tareas y fechas
+  docs/              decisiones, diseño (actores, WhatsApp, PIN), costos
+  docs/BRIEF_DEMO.md brief de marca, logo, maqueta y guion (Fase 0)
+  brand/             logo, paleta, textos del perfil de Instagram
+  demo/              maqueta del chat en HTML y guion del video
+  outreach/          mensajes en frío, hoja de observación (plantilla)
+  agent/             cadena mínima: webhook, modelo, pedidos (fase 1b)
+  landing/           opcional, solo si alguien la pide
+```
+
+## Referencias de costos (estimaciones; verificar antes de fijar precios)
+- WhatsApp, Colombia, tarifas de lista desde 1-oct-2026: utilidad y autenticación ≈ US$0,0008 por mensaje; marketing ≈ US$0,0125. Los mensajes del cliente no se cobran. Las respuestas de servicio son gratis hasta 1.000 al mes por número y luego se cobran por mensaje. Las tarifas cambian por trimestre.
+- Claude Haiku 5.5: US$0,10 por millón de tokens de entrada y US$0,50 de salida (prompts de hasta 100.000 tokens). Sonnet 5.5: US$2 y US$10.
+- Supuesto de trabajo: un pedido ≈ 10 mensajes. Con Haiku ≈ US$0,012 por pedido en total; con Sonnet ≈ US$0,083. Son supuestos, hay que medirlos en el piloto.
+- Dominio: ≈ US$11 al año cuando haga falta. Supabase gratis para empezar (pausa tras 1 semana sin actividad); el plan Pro parte en US$25 al mes.
+
+## Riesgos y preguntas abiertas
+- Con coexistencia, Qinti contesta en el número del negocio y el dueño no puede escribirse a sí mismo: necesitará otro número personal para hablar con Qinti como administrador. Verificar cómo lo resuelven los proveedores.
+- Lo que la demo muestra como mensajes estructurados (pedido, menú, informe, cierre) llega por WhatsApp como texto con formato; listas y botones sí existen, pero solo dentro de la ventana de 24 horas (fuera de ella, plantillas con botones y sin listas).
+- "Qinti" suena parecido a Tutti (soytutti.com), un competidor de asistentes de WhatsApp para oficios. Comprobar si genera confusión.
+- Verificar disponibilidad de usuario de Instagram, dominio y marca (SIC).
+- Verificar términos de hosting gratuito para uso comercial.
+- Averiguar proveedores y costos de coexistencia de WhatsApp.
+- Medir si un modelo local pequeño completa pedidos de forma fiable (comparar luego con Haiku usando el mismo conjunto de 20 conversaciones de prueba).
+- Meta ofrece su propio agente de IA para empresas; vigilarlo como competidor.
+- Datos personales (nombre, dirección): en Colombia aplica la normativa de protección de datos (Ley 1581 de 2012, habeas data). Verificar los requisitos y agregar un aviso corto de autorización en el primer contacto antes del piloto.
+- Funciones que la demo insinúa y no existen aún: aviso al cliente cuando el pedido sale, botones del domiciliario, asignación de repartidor, consulta y exportación de pedidos, y cierre del día. Decirlo al mostrar la demo.

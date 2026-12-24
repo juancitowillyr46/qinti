@@ -1,0 +1,42 @@
+/* Qinti design tokens. See brand/PALETTE.md for usage and contrast rules. */
+:root {
+  /* Base palette */
+  --qinti-emerald: #0E9F6E;       /* fills, icons, large text only */
+  --qinti-magenta: #D6336C;       /* small accents, button fill with white text */
+  --qinti-ink: #14201B;           /* text */
+  --qinti-bg: #F7F7F2;            /* page background */
+
+  /* Derived tones (AA for small text) */
+  --qinti-emerald-deep: #0B7A55;
+  --qinti-magenta-deep: #B4245A;
+  --qinti-ink-soft: #5B6B64;
+  --qinti-magenta-soft: #FBE6EE;
+  --qinti-emerald-soft: #E3F4EC;
+  --qinti-white: #FFFFFF;
+  --qinti-line: #DEDFD6;
+
+  /* Typography */
+  --qinti-font: "Nunito", system-ui, "Segoe UI", Roboto, sans-serif;
+  --qinti-weight-regular: 400;
+  --qinti-weight-bold: 800;
+  --qinti-text-sm: 14px;          /* never for chat text */
+  --qinti-text-md: 17px;          /* chat text (minimum 16px) */
+  --qinti-text-lg: 20px;
+  --qinti-text-xl: 28px;
+  --qinti-text-display: 40px;
+  --qinti-leading: 1.4;
+
+  /* Radii */
+  --qinti-radius-sm: 6px;
+  --qinti-radius-md: 14px;        /* bubbles */
+  --qinti-radius-lg: 22px;        /* cards */
+  --qinti-radius-phone: 44px;
+
+  /* Spacing (4px scale) */
+  --qinti-space-1: 4px;
+  --qinti-space-2: 8px;
+  --qinti-space-3: 12px;
+  --qinti-space-4: 16px;
+  --qinti-space-5: 24px;
+  --qinti-space-6: 32px;
+}
