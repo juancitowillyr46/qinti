@@ -523,7 +523,8 @@ window.SCENARIO_DEFAULTS = { typingMs: 1500, pauseMs: 900, readMs: 1200, endPaus
     }
   ];
 
-  // Multi-actor stories for actors.html: up to three chats side by side (customer, owner, courier).
+  // Multi-actor stories for actors.html: chats side by side (customer, owner, cashier, courier); only the
+  // lanes a story uses are shown, so keep each story to three.
   // Each story has build(options) -> { lanes, steps }. Options: payment ("nequi" | "bancolombia" | "cash")
   // for stories that list "payments". Each step goes to one lane; "together: true" starts it at the same
   // time as the previous step. Message fields are the same as in SCENARIOS.
@@ -544,6 +545,7 @@ window.SCENARIO_DEFAULTS = { typingMs: 1500, pauseMs: 900, readMs: 1200, endPaus
   var LANES_ALL = {
     customer: { label: "Cliente: Sofía", mode: "customer", business: BUSINESS, startTime: "13:02" },
     owner: { label: "Dueño del negocio", mode: "admin", business: BUSINESS, startTime: "13:02" },
+    cashier: { label: "Caja", mode: "cashier", business: BUSINESS, startTime: "13:02" },
     courier: { label: "Domiciliario: Pedro", mode: "courier", business: BUSINESS, startTime: "13:02" }
   };
 
@@ -646,6 +648,7 @@ window.SCENARIO_DEFAULTS = { typingMs: 1500, pauseMs: 900, readMs: 1200, endPaus
     return {
       customer: Object.assign({}, LANES_ALL.customer, { label: "Cliente: " + customerName, startTime: startTimes.customer }),
       owner: Object.assign({}, LANES_ALL.owner, { startTime: startTimes.owner }),
+      cashier: Object.assign({}, LANES_ALL.cashier, { startTime: startTimes.cashier || startTimes.owner }),
       courier: Object.assign({}, LANES_ALL.courier, { startTime: startTimes.courier || startTimes.owner })
     };
   }
@@ -797,13 +800,49 @@ window.SCENARIO_DEFAULTS = { typingMs: 1500, pauseMs: 900, readMs: 1200, endPaus
     };
   }
 
+  // F. The cashier prints each order and taps Listo; the agent tells the pickup customer or the courier.
+  function cashierTickets() {
+    return {
+      lanes: lanes("Andrés", { customer: "13:21", cashier: "13:20", courier: "13:20" }),
+      steps: [
+        on("cashier", scenarioMessage("cashier-tickets", 0)),
+        on("customer", { from: "customer", type: "text", text: "Buenas tardes. Un almuerzo con carne asada, para recoger.", time: "13:21", pauseMs: 1000 }),
+        on("customer", Object.assign({}, GREETING, { time: "13:21" })),
+        on("customer", { from: "business", origin: "agent", type: "text", text: "Listo: 1 almuerzo con carne asada, $14.000, para recoger. ¿A nombre de quién lo dejamos?", time: "13:21", typingMs: 1500 }),
+        on("customer", { from: "customer", type: "text", text: "Andrés Gil.", time: "13:22", pauseMs: 900 }),
+        on("customer", { from: "business", origin: "agent", type: "text", text: "Gracias, Andrés. ¿Cómo desea pagar?", time: "13:22", typingMs: 1200, buttons: paymentButtons("Efectivo al recoger") }),
+        on("customer", { from: "customer", type: "button-reply", buttonId: "cash", text: "Efectivo al recoger", time: "13:22", pauseMs: 1400 }),
+        on("customer", { from: "business", origin: "agent", type: "text", text: "Listo, Andrés. Su pedido #22 ya está en preparación; lo paga al recogerlo. Le avisamos cuando esté listo.", time: "13:22", typingMs: 1400 }),
+        on("cashier", scenarioMessage("cashier-tickets", 1), true),
+        on("cashier", scenarioMessage("cashier-tickets", 2)),
+        on("cashier", scenarioMessage("cashier-tickets", 3)),
+        on("customer", { from: "business", origin: "agent", type: "text", text: "Su pedido #22 está listo. Puede pasar a recogerlo; lo paga en el local.", time: "13:34", typingMs: 1200 }, true),
+        on("cashier", scenarioMessage("cashier-tickets", 4)),
+        on("cashier", scenarioMessage("cashier-tickets", 5)),
+        on("courier", {
+          from: "business", origin: "agent", type: "order-card", time: "13:38", typingMs: 1000, readMs: 2000,
+          order: {
+            heading: "Pedido para entregar", number: 21, customer: "Diana Rojas",
+            items: ["1 almuerzo con pollo guisado", "1 almuerzo con carne asada, sin ensalada"],
+            modality: "delivery", address: "Calle 22 #9-15", total: 31000,
+            payment: "transferencia por Nequi. **No cobrar.**"
+          },
+          buttons: [{ id: "picked-up-21", title: "Salí con el pedido" }]
+        }, true),
+        on("courier", { from: "courier", type: "button-reply", buttonId: "picked-up-21", text: "Salí con el pedido", time: "13:40", pauseMs: 1600 }),
+        on("courier", { from: "business", origin: "agent", type: "text", text: "Listo. Le avisé a Diana que su pedido va en camino. Cuando lo entregue, toque un botón.", time: "13:40", typingMs: 1300, buttons: [{ id: "delivered-21", title: "Entregado" }, { id: "problem-21", title: "Hubo un problema" }] })
+      ]
+    };
+  }
+
   window.STORIES = [
     { id: "full-order", title: "Un pedido de punta a punta", lead: "Así trabajan juntos los chats del cliente, el dueño y el domiciliario.", payments: ["nequi", "bancolombia", "cash"], defaultPayment: "cash", build: fullOrder },
     { id: "menu-to-close", title: "Del menú al cierre", lead: "Un día de trabajo: el dueño publica el menú, un cliente pide con ese menú y en la tarde llega el cierre.", build: menuToClose },
     { id: "live-sold-out", title: "Se acabó el plato en vivo", lead: "El dueño avisa que se acabó un plato y el agente se lo cambia a un cliente que lo estaba pidiendo.", build: liveSoldOut },
     { id: "human-handoff-live", title: "Pasar a una persona", lead: "Un reclamo pasa del asistente al dueño, que responde desde su propio chat y luego se lo devuelve.", build: humanHandoff },
     { id: "cancel-confirmed", title: "Cancelar un pedido confirmado", lead: "El cliente pide cancelar un pedido ya pagado: el agente le pregunta al dueño, que decide y hace la devolución.", build: cancelConfirmed },
-    { id: "delivery-problem", title: "Problema en la entrega", lead: "El cliente no contesta: el domiciliario avisa, el agente insiste y solo entonces le pregunta al dueño.", build: deliveryProblem }
+    { id: "delivery-problem", title: "Problema en la entrega", lead: "El cliente no contesta: el domiciliario avisa, el agente insiste y solo entonces le pregunta al dueño.", build: deliveryProblem },
+    { id: "cashier-tickets-live", title: "Las comandas en la caja", lead: "Cada pedido le llega a la caja para imprimir; con Listo, el agente avisa al cliente que recoge o le pasa el pedido al domiciliario.", build: cashierTickets }
   ];
   window.STORY_PAYMENTS = PAYMENTS;
 })();
