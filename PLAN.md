@@ -1,6 +1,6 @@
 # Qinti: plan de trabajo
 
-Última actualización: 2026-12-23. Marca cada tarea al terminarla. Si algo no está aquí para la fase actual, no se construye todavía.
+Última actualización: 2026-12-24. Marca cada tarea al terminarla. Si algo no está aquí para la fase actual, no se construye todavía.
 
 ## Orden de trabajo (respuesta corta)
 1. Logo mínimo (1 hora)
@@ -32,7 +32,7 @@ Clasificación: A = domiciliario propio y también apps; B = domiciliario propio
 - [ ] Perfil de Instagram: nombre, frase ("Qinti toma sus pedidos por WhatsApp mientras usted atiende su negocio"), enlace `wa.me` a un WhatsApp Business con mensaje ya escrito, 2 o 3 publicaciones sobre el problema.
 - [ ] Recorrer la zona y completar la hoja con 15 negocios.
 - [ ] Enviar los primeros 10 mensajes (3 por día) con el video.
-- [ ] Empezar la **cadena mínima** en `agent/`: webhook de WhatsApp → modelo con el menú → guardar el pedido → avisar al dueño. Sin panel, sin PIN. Capa de modelo intercambiable. Probar con Ollama.
+- [ ] Empezar la **cadena mínima** en `apps/api/` (orden y diseño en `docs/architecture.md`): webhook de WhatsApp → modelo con el menú → guardar el pedido → avisar al dueño. Sin panel, sin PIN. Capa de modelo intercambiable. Probar con Ollama.
 - [ ] Armar un conjunto de 20 conversaciones de prueba y medir cuántas terminan en un pedido correcto.
 
 Herramientas gratuitas sugeridas: número de prueba de la consola de desarrolladores de Meta (verificar límites) y un túnel gratuito para exponer el webhook local (verificar límites).

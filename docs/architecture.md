@@ -53,7 +53,7 @@ apps/api/
     └── Qinti.IntegrationTests/
 apps/simulator/                   interfaz del simulador; la API la sirve solo en Development
 database/                         SQL que viaja dentro de las migraciones
-supabase/config.toml              Supabase local
+supabase/config.jsonc             Supabase local
 ```
 
 El repositorio sigue la forma de `academy-platform` (`apps/`, `database/`, `supabase/`, `docs/`) y la API por dentro sigue la POC de pizza. No se usa la división en módulos de la academia: si Qinti crece, un área de `Features/` puede pasar a ser un módulo.

@@ -15,6 +15,12 @@ build/
 .venv/
 __pycache__/
 
+# .NET: Visual Studio, test results and local settings
+.vs/
+*.user
+TestResults/
+appsettings.*.local.json
+
 # Editors and OS
 .vscode/
 .idea/

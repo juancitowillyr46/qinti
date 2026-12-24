@@ -1,0 +1,14 @@
+{
+  "name": "qinti",
+  "private": true,
+  "description": "Repository development tools: the Supabase CLI lives here; it is not installed globally.",
+  "packageManager": "pnpm@12.25.1",
+  "scripts": {
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:status": "supabase status"
+  },
+  "devDependencies": {
+    "supabase": "3.5.0"
+  }
+}

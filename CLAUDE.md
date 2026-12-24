@@ -1,6 +1,6 @@
 # Qinti: contexto para Claude Code
 
-Última actualización: 2026-12-23. Este archivo es el contexto estable del proyecto. El plan con fechas y tareas está en `PLAN.md`.
+Última actualización: 2026-12-24. Este archivo es el contexto estable del proyecto. El plan con fechas y tareas está en `PLAN.md`.
 
 ## Qué es Qinti
 Qinti (qinti = colibrí en quechua) es un asistente de WhatsApp con IA para negocios pequeños de Colombia.
@@ -17,7 +17,7 @@ Primer rubro candidato: **restaurantes pequeños con domicilio** (almuerzo del d
 - Sin presupuesto. Todo debe poder hacerse gratis o casi gratis.
 - Puede observar negocios de su zona caminando (restaurantes, panaderías), sin hablar con nadie.
 - IA: solo Ollama local hasta enero de 2027. Se esperan créditos de la API de Anthropic en enero. Claude Code va por suscripción.
-- Stack preferido (de su proyecto anterior): API .NET, PostgreSQL en Supabase, Supabase Auth, multi-tenant con Tenant y TenantMembership y filtros globales de EF Core. Para la cadena mínima vale lo más simple que funcione.
+- Stack preferido (de su proyecto anterior): API .NET, PostgreSQL en Supabase, Supabase Auth, multi-tenant con Tenant y TenantMembership y filtros globales de EF Core. Para la cadena mínima vale lo más simple que funcione. El diseño técnico del agente (2026-12-24) está en `docs/` y las reglas para trabajar en la API, en `apps/api/CLAUDE.md`.
 
 ## Decisiones cerradas
 1. **Nombre comercial: Qinti.** Pendiente confirmar usuario de Instagram y dominio libres. Se descartaron ChatIn (ya existe un producto de chatbot con ese nombre y "chatín" es jerga en Perú), Chinka, Teño y Comanda. Chinca queda reservado para una futura línea de deportes y Teño para uso personal.
@@ -42,8 +42,9 @@ Primer rubro candidato: **restaurantes pequeños con domicilio** (almuerzo del d
 ## Convenciones del repositorio
 - **Todo en inglés:** nombres de archivos y carpetas, claves de JSON, variables, funciones, ramas y mensajes de commit.
 - **Textos en español:** lo que lee una persona (mensajes de la maqueta, copy de Instagram, documentos de contexto como este).
-- Nombres de archivos en minúsculas con guiones (`kebab-case`), sin espacios, tildes ni ñ. Excepciones: `CLAUDE.md`, `PLAN.md`, `BRIEF_DEMO.md`, `PALETTE.md` y `README.md`, que van en mayúsculas.
+- Nombres de archivos en minúsculas con guiones (`kebab-case`), sin espacios, tildes ni ñ. Excepciones: `CLAUDE.md`, `PLAN.md`, `BRIEF_DEMO.md`, `PALETTE.md` y `README.md`, que van en mayúsculas; el código .NET, en PascalCase (`Qinti.Api`, `Program.cs`), y cada SQL de `database/`, con el nombre de su objeto (`resolve_channel.sql`), como en los proyectos de referencia.
 - Ejemplos: `scenarios.js`, `cold-messages.md`, `observation-sheet.csv`, `qinti-square.svg`, `qinti-profile-1080.png`.
+- **Commits con Conventional Commits en inglés**, como en los proyectos de referencia: `<tipo>(<ámbito>): <descripción en imperativo y minúsculas>`, por ejemplo `docs: add the data model` o `feat(agent): take a lunch order by chat`. Detalle en `docs/conventions.md`.
 
 ## Marca y demo (resumen; el detalle está en `docs/BRIEF_DEMO.md`)
 - Tono: cercano, ágil, confiable y respetuoso. **Se trata de usted** (el agente con los clientes y los mensajes en frío a dueños); sin tecnicismos.
@@ -78,14 +79,19 @@ Primer rubro candidato: **restaurantes pequeños con domicilio** (almuerzo del d
 qinti/
   CLAUDE.md          contexto estable
   PLAN.md            fases, tareas y fechas
-  docs/              decisiones, diseño (actores, WhatsApp, PIN), costos
+  docs/              diseño técnico (índice en docs/README.md) y documentos del producto
   docs/BRIEF_DEMO.md brief de marca, logo, maqueta y guion (Fase 0)
   brand/             logo, paleta, textos del perfil de Instagram
-  demo/              maqueta del chat en HTML y guion del video
+  demo/              maqueta del chat en HTML; Vercel publica demo/chat
   outreach/          mensajes en frío, hoja de observación (plantilla)
-  agent/             cadena mínima: webhook, modelo, pedidos (fase 1b)
-  landing/           opcional, solo si alguien la pide
+  apps/api/          API .NET con el agente, la consola y las pruebas (reglas en apps/api/CLAUDE.md)
+  apps/simulator/    simulador web para desarrollo (llega con su paso del plan)
+  database/          SQL de funciones, políticas, roles y datos de prueba (llega con la base)
+  supabase/          Supabase local (config.jsonc; la CLI va fijada en package.json)
+  apps/landing/      opcional, solo si alguien la pide
 ```
+
+Sigue la forma de `academy-platform` (`apps/`, `database/`, `supabase/`, `docs/`) y, dentro de `apps/api/`, la de la POC de pizza. Cada carpeta aparece con su primer archivo.
 
 ## Referencias de costos (estimaciones; verificar antes de fijar precios)
 - WhatsApp, Colombia, tarifas de lista desde 1-oct-2026: utilidad y autenticación ≈ US$0,0008 por mensaje; marketing ≈ US$0,0125. Los mensajes del cliente no se cobran. Las respuestas de servicio son gratis hasta 1.000 al mes por número y luego se cobran por mensaje. Las tarifas cambian por trimestre.

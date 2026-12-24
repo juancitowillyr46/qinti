@@ -32,7 +32,7 @@ Documentos del producto:
 | Reglas para trabajar en la API | `apps/api/CLAUDE.md` |
 | Contrato de la API | `apps/api/openapi/v1.json` (generado) |
 | SQL de funciones, políticas, roles y datos de prueba | `database/` |
-| Supabase local | `supabase/config.toml` |
+| Supabase local (CLI fijada en `package.json`) | `supabase/config.jsonc` |
 | Maqueta del chat, publicada en Vercel | `demo/chat/` |
 | Marca y materiales de venta | `brand/`, `outreach/` |
 
