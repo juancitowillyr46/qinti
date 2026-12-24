@@ -13,6 +13,7 @@
 //   list:    (business only, optional) { button, title, rows: [{ id, title, description }] }; WhatsApp list message: max 10 rows, button max 20 chars, row title max 24, description max 72
 //   rowId:   (list-reply only) id of the row chosen; text = that row's title
 //   order.footer: optional closing line of an order message (e.g. who it was assigned to)
+//   image:   (image only) { kind: "payment-receipt" | "menu-board", ... }; a receipt has title, amount and rows [{ label, value }] (generic fields, no bank look)
 //   document: (document only) { fileName, kindLabel, size }; text is the caption
 //   buttonId: (button-reply only) id of the button the customer tapped; text = that button's title
 //   text:    supports "\n" for line breaks and **bold**
@@ -70,7 +71,7 @@ window.SCENARIO_DEFAULTS = { typingMs: 1500, pauseMs: 900, readMs: 1200, endPaus
         {
           from: "customer", type: "image", time: "12:08", pauseMs: 1500,
           alt: "Comprobante de pago de ejemplo",
-          image: { kind: "payment-receipt", title: "Comprobante de pago (ejemplo)", amount: 31000, date: "Fecha de ejemplo", note: "Imagen ficticia y genérica, sin logos de ninguna entidad." }
+          image: { kind: "payment-receipt", title: "Comprobante de transferencia (ejemplo)", amount: 31000, rows: [{ label: "Pagado a", value: "Comedor Doña Rosa" }, { label: "Fecha", value: "Hoy, 12:08 p. m." }, { label: "Referencia", value: "M000000" }], note: "Imagen ficticia y genérica, sin logos, colores ni diseño de ninguna entidad." }
         },
         { from: "business", origin: "agent", type: "text", text: "Recibimos su comprobante, gracias. Su pedido #14 ya está en preparación; le avisamos cuando salga.", time: "12:08", typingMs: 1800 }
       ]
@@ -236,7 +237,7 @@ window.SCENARIO_DEFAULTS = { typingMs: 1500, pauseMs: 900, readMs: 1200, endPaus
         {
           from: "customer", type: "image", time: "12:45", pauseMs: 1500,
           alt: "Comprobante de pago de ejemplo",
-          image: { kind: "payment-receipt", title: "Comprobante de pago (ejemplo)", amount: 45000, date: "Fecha de ejemplo", note: "Imagen ficticia y genérica, sin logos de ninguna entidad." }
+          image: { kind: "payment-receipt", title: "Comprobante de transferencia (ejemplo)", amount: 45000, rows: [{ label: "Pagado a", value: "Comedor Doña Rosa" }, { label: "Fecha", value: "Hoy, 12:45 p. m." }, { label: "Referencia", value: "M000000" }], note: "Imagen ficticia y genérica, sin logos, colores ni diseño de ninguna entidad." }
         },
         { from: "business", origin: "agent", type: "text", text: "Recibimos su comprobante, gracias. Su pedido #16 ya está en preparación; le avisamos cuando salga.", time: "12:45", typingMs: 1800 }
       ]

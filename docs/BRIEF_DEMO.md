@@ -48,7 +48,7 @@ Una sans-serif amigable de Google Fonts (por ejemplo Nunito o Poppins). Incrusta
 - Sin etiqueta "Demostración" dentro de la maqueta (decisión del fundador, 2026-12-23). Al publicar el video, aclarar en el texto o en la pantalla de cierre que es una demostración con un negocio ficticio, para que no se lea como un cliente real.
 - **Interacción de chat de mensajería, con estilo propio:** encabezado con flecha para volver, avatar, nombre, estado ("Asistente automático", que cambia a "escribiendo…" mientras el agente escribe) y menú de tres puntos; abajo, un campo de texto donde se ve escribir letra por letra lo que envían el cliente, el dueño o el domiciliario, con botón de adjuntar (+) y botón de enviar (flecha en tinta). Los botones y listas se tocan, sin escribir. Nada de la barra verde, los íconos ni los ticks de WhatsApp.
 - Negocio y datos **ficticios**: "Comedor Doña Rosa". Teléfonos y direcciones inventados (por ejemplo, `300 000 0000`). Nada real.
-- **Los comprobantes de pago son genéricos.** La imagen del tipo `payment-receipt` es un recuadro simple con el título "Comprobante de pago (ejemplo)", un monto y una fecha de ejemplo. **No replicar** la pantalla, el logo ni los colores de Nequi ni de ningún banco. Nombrar "Nequi" o "Bancolombia" en el texto del chat es correcto.
+- **Los comprobantes de pago son genéricos.** La imagen del tipo `payment-receipt` es un recuadro simple con borde punteado y los colores de Qinti: título "Comprobante de transferencia (ejemplo)", monto y tres datos genéricos que trae cualquier comprobante (Pagado a, Fecha, Referencia ficticia M000000). Los campos se tomaron como referencia de comprobantes reales, sin copiar su diseño. **No replicar** la pantalla, el logo ni los colores de Nequi ni de ningún banco. Nombrar "Nequi" o "Bancolombia" en el texto del chat es correcto.
 - **Medios de pago de la demo:** Nequi, transferencia a Bancolombia y efectivo (al recibir o al recoger). Cuentas y números ficticios (`300 000 0000`, `000-000000-00`).
 - **Botones de respuesta:** la forma de pago se elige con 3 botones (el máximo que permite WhatsApp). Se dibujan con el estilo de Qinti, sin imitar los de WhatsApp; al tocar uno se resalta y aparece la respuesta del cliente como "Opción elegida".
 - La imagen `menu-board` es un tablero dibujado en HTML/CSS con las líneas del menú, sin fotos reales.
@@ -143,7 +143,8 @@ window.SCENARIOS = [
       { from: "business", origin: "scheduled-greeting", type: "text", text: "Gracias por comunicarse con...", time: "12:03", typingMs: 0 },
       { from: "business", origin: "agent", type: "text", text: "Hoy el almuerzo está a $14.000...", time: "12:04", typingMs: 1800 },
       { from: "customer", type: "image", alt: "Comprobante de pago de ejemplo", time: "12:08", pauseMs: 1500,
-        image: { kind: "payment-receipt", title: "Comprobante de pago (ejemplo)", amount: 31000, date: "Fecha de ejemplo" } }
+        image: { kind: "payment-receipt", title: "Comprobante de transferencia (ejemplo)", amount: 31000,
+          rows: [{ label: "Pagado a", value: "Comedor Doña Rosa" }, { label: "Fecha", value: "Hoy, 12:08 p. m." }, { label: "Referencia", value: "M000000" }] } }
     ]
   }
 ];

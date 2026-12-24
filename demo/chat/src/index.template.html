@@ -431,6 +431,11 @@ html.embed .device { box-shadow: 0 0 0 2px #8E8E93, 0 0 0 4px #3A3A3C; }
 .receipt-title { font-size: 15px; font-weight: 800; color: var(--qinti-ink-soft); }
 .receipt-amount { font-size: 30px; font-weight: 800; margin: 6px 0 2px; letter-spacing: -0.5px; }
 .receipt-date { font-size: 14px; color: var(--qinti-ink-soft); }
+/* Generic receipt details: the fields any transfer receipt has, in Qinti colors, no bank look. */
+.receipt-rows { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--qinti-line); text-align: left; font-size: 13px; }
+.receipt-row { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; }
+.receipt-row dt { color: var(--qinti-ink-soft); }
+.receipt-row dd { margin: 0; font-weight: 700; text-align: right; }
 
 .board {
   width: 236px;
@@ -1213,7 +1218,18 @@ html.mobile body .end-panel.show { display: block; }
       box = el("div", "receipt");
       box.appendChild(el("div", "receipt-title", img.title || "Comprobante de pago (ejemplo)"));
       box.appendChild(el("div", "receipt-amount", money(img.amount)));
-      box.appendChild(el("div", "receipt-date", img.date || "Fecha de ejemplo"));
+      if (img.rows && img.rows.length) {
+        var dl = el("dl", "receipt-rows");
+        img.rows.forEach(function (r) {
+          var line = el("div", "receipt-row");
+          line.appendChild(el("dt", null, r.label));
+          line.appendChild(el("dd", null, r.value));
+          dl.appendChild(line);
+        });
+        box.appendChild(dl);
+      } else {
+        box.appendChild(el("div", "receipt-date", img.date || "Fecha de ejemplo"));
+      }
     } else if (img.kind === "menu-board") {
       box = el("div", "board");
       (img.lines || []).forEach(function (line) { box.appendChild(el("div", "board-line", line)); });
