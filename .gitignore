@@ -26,3 +26,6 @@ Thumbs.db
 *.mov
 local/
 *.log
+
+# Vercel local project link
+.vercel/
