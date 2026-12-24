@@ -1,7 +1,7 @@
 // Builds the demo pages from their templates, embedding the Nunito font as base64
 // so each page stays self-contained (works offline and from file://).
 //   index.template.html  -> demo/chat/index.html   (scenarios, video and phone views)
-//   actors.template.html -> demo/chat/actors.html  (three chats side by side)
+//   actors.template.html -> demo/chat/actors.html  (chats side by side)
 // Usage, from the repo root: node demo/chat/src/build.js
 const fs = require("fs");
 const path = require("path");

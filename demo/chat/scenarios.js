@@ -524,7 +524,7 @@ window.SCENARIO_DEFAULTS = { typingMs: 1500, pauseMs: 900, readMs: 1200, endPaus
   ];
 
   // Multi-actor stories for actors.html: chats side by side (customer, owner, cashier, courier); only the
-  // lanes a story uses are shown, so keep each story to three.
+  // lanes a story uses are shown (up to four fit a laptop screen).
   // Each story has build(options) -> { lanes, steps }. Options: payment ("nequi" | "bancolombia" | "cash")
   // for stories that list "payments". Each step goes to one lane; "together: true" starts it at the same
   // time as the previous step. Message fields are the same as in SCENARIOS.
@@ -575,7 +575,6 @@ window.SCENARIO_DEFAULTS = { typingMs: 1500, pauseMs: 900, readMs: 1200, endPaus
         c({ from: "business", origin: "agent", type: "text", text: "Listo. Su pedido #17 ya está en preparación; lo paga en efectivo al recibirlo. Le avisamos cuando salga.", time: "13:05", typingMs: 1500 })
       );
     }
-    var ownerPayment = pay.transfer ? pay.label + ", comprobante recibido" : "Efectivo al recibir";
     var order = {
       number: 17,
       customer: "Sofía Castro",
@@ -585,22 +584,27 @@ window.SCENARIO_DEFAULTS = { typingMs: 1500, pauseMs: 900, readMs: 1200, endPaus
       total: 17000
     };
     steps.push(
+      // The confirmed order reaches the cashier as a ticket to print (decision 18).
       {
-        lane: "owner",
+        lane: "cashier",
         message: {
-          from: "business", origin: "agent", type: "order-card", time: "13:05", typingMs: 1000, readMs: 2000,
-          order: Object.assign({}, order, {
-            payment: ownerPayment,
-            footer: pay.transfer
-              ? "Lo asigné a Pedro, que estaba disponible. Ya le envié la dirección."
-              : "Lo asigné a Pedro, que estaba disponible. Ya le envié la dirección y el valor a cobrar."
-          })
+          from: "business", origin: "agent", type: "document", time: "13:05", typingMs: 1000, readMs: 2200,
+          document: {
+            fileName: "comanda-17.pdf", kindLabel: "PDF para impresora de tickets", size: "1 página", icon: "pdf",
+            preview: ["**COMANDA #17**", "13:05  DOMICILIO", "--------------------", "1 almuerzo pollo guisado", "--------------------"].concat(
+              pay.transfer ? ["Pago: " + pay.label, "  con comprobante"] : ["Cobrar: $17.000", "  en efectivo"]
+            )
+          },
+          text: "Pedido #17, domicilio. Imprímalo y páselo a la cocina.",
+          buttons: [{ id: "ready-17", title: "Listo" }]
         }
       },
+      { lane: "cashier", message: { from: "cashier", type: "button-reply", buttonId: "ready-17", text: "Listo", time: "13:14", pauseMs: 1800 } },
+      { lane: "cashier", message: { from: "business", origin: "agent", type: "text", text: "Listo. Le pasé el pedido #17 a Pedro, que estaba disponible.", time: "13:14", typingMs: 1200 } },
       {
         lane: "courier", together: true,
         message: {
-          from: "business", origin: "agent", type: "order-card", time: "13:05", typingMs: 1000, readMs: 2000,
+          from: "business", origin: "agent", type: "order-card", time: "13:14", typingMs: 1000, readMs: 2000,
           order: Object.assign({}, order, {
             heading: "Pedido para entregar",
             payment: pay.transfer ? "transferencia por " + pay.label + ". **No cobrar.**" : "Cobrar en efectivo: $17.000"
@@ -836,7 +840,7 @@ window.SCENARIO_DEFAULTS = { typingMs: 1500, pauseMs: 900, readMs: 1200, endPaus
   }
 
   window.STORIES = [
-    { id: "full-order", title: "Un pedido de punta a punta", lead: "Así trabajan juntos los chats del cliente, el dueño y el domiciliario.", payments: ["nequi", "bancolombia", "cash"], defaultPayment: "cash", build: fullOrder },
+    { id: "full-order", title: "Un pedido de punta a punta", lead: "Así trabajan juntos los chats del cliente, la caja y el domiciliario; el dueño solo pregunta cómo va.", payments: ["nequi", "bancolombia", "cash"], defaultPayment: "cash", build: fullOrder },
     { id: "menu-to-close", title: "Del menú al cierre", lead: "Un día de trabajo: el dueño publica el menú, un cliente pide con ese menú y en la tarde llega el cierre.", build: menuToClose },
     { id: "live-sold-out", title: "Se acabó el plato en vivo", lead: "El dueño avisa que se acabó un plato y el agente se lo cambia a un cliente que lo estaba pidiendo.", build: liveSoldOut },
     { id: "human-handoff-live", title: "Pasar a una persona", lead: "Un reclamo pasa del asistente al dueño, que responde desde su propio chat y luego se lo devuelve.", build: humanHandoff },

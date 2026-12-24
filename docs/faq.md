@@ -11,7 +11,7 @@ No. Funciona con WhatsApp en el celular de quien recibe los pedidos, normalmente
 La persona de la caja. A ella le llega cada pedido ya ordenado, como una comanda en PDF que puede imprimir en su impresora de tickets y pasar a la cocina como hoy. *(Demo: escenario 14. Por verificar con cada negocio: cómo imprime desde el celular y el ancho del rollo.)*
 
 **¿Tengo que estar pendiente del celular?**
-Menos que hoy. Qinti contesta, toma el pedido, el pago y la dirección. A usted le llega el pedido listo y solo las excepciones: cancelaciones, reclamos, problemas en la entrega. *(Demo: página de los tres chats.)*
+Menos que hoy. Qinti contesta, toma el pedido, el pago y la dirección. A usted le llega el pedido listo y solo las excepciones: cancelaciones, reclamos, problemas en la entrega. *(Demo: página de los chats de cada actor.)*
 
 **¿Mis clientes saben que es un asistente automático?**
 Sí, si preguntan se les dice, y siempre pueden pedir hablar con una persona. Usted responde desde su propio chat con "Lo atiendo yo". *(Demo: historia "Pasar a una persona".)*

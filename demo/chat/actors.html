@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Qinti: los tres chats</title>
+<title>Qinti: los chats de cada actor</title>
 <style>
 /* Nunito, Copyright 2014 The Nunito Project Authors. SIL Open Font License 1.1 (https://openfontlicense.org). Latin subset, variable weight. */
 @font-face {
@@ -185,7 +185,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--qinti-magenta);
 
 <main class="lanes" id="lanes"></main>
 
-<p class="narrow">Esta vista muestra tres chats a la vez y necesita una pantalla de computador. En el celular, <a href="index.html">abra la maqueta con los escenarios</a>.</p>
+<p class="narrow">Esta vista muestra varios chats a la vez y necesita una pantalla de computador. En el celular, <a href="index.html">abra la maqueta con los escenarios</a>.</p>
 
 <script src="scenarios.js"></script>
 <script>
@@ -194,7 +194,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--qinti-magenta);
 
   var STORIES = window.STORIES || [];
   var PAYMENTS = window.STORY_PAYMENTS || {};
-  var LANE_ORDER = ["customer", "owner", "cashier", "courier"];
+  var LANE_ORDER = ["customer", "cashier", "courier", "owner"];
   var story = STORIES[0], payment = null, built = null;
   // Phone frame drawn by index.html: 390 x 844 screen + bezel + its fit margin.
   var FRAME_W = 390 + 24 + 8 + 16, FRAME_H = 844 + 24 + 8 + 16;
@@ -214,7 +214,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--qinti-magenta);
     return;
   }
 
-  // ---------- Build the three lanes (a story may use only some of them) ----------
+  // ---------- Build the lanes (a story may use only some of them) ----------
   LANE_ORDER.forEach(function (key) {
     var lane = document.createElement("section");
     lane.className = "lane";
@@ -272,10 +272,10 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--qinti-magenta);
     buildStory();
     resetAll();
     playBtn.textContent = "Iniciar";
-    document.title = "Qinti: los tres chats";
+    document.title = "Qinti: los chats de cada actor";
   }
 
-  // ---------- Size the phones so all three fit the window ----------
+  // ---------- Size the phones so all of them fit the window ----------
   function fit() {
     var keys = visibleKeys();
     if (!keys.length) return;
@@ -386,7 +386,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--qinti-magenta);
         lastLanes = keys;
       }
       setActive([]);
-      document.title = "Qinti: los tres chats (fin)";
+      document.title = "Qinti: los chats de cada actor (fin)";
     } catch (e) {
       if (e !== CANCELLED) throw e;
     }
