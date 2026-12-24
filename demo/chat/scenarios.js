@@ -431,7 +431,8 @@ window.SCENARIO_DEFAULTS = { typingMs: 1500, pauseMs: 900, readMs: 1200, endPaus
           from: "business", origin: "agent", type: "text", text: "Listo, marqué **pescado frito** como agotado y ya no lo ofrezco. El pedido #21 de Laura lleva pescado frito: ¿alcanza para ese pedido?", time: "13:21", typingMs: 1600,
           buttons: [
             { id: "enough", title: "Sí, alcanza" },
-            { id: "not-enough", title: "No alcanza" }
+            { id: "not-enough", title: "No alcanza" },
+            { id: "undo", title: "Deshacer" }
           ]
         },
         { from: "owner", type: "button-reply", buttonId: "not-enough", text: "No alcanza", time: "13:22", pauseMs: 1400 },
