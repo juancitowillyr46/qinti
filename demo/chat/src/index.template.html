@@ -7,9 +7,11 @@
 <script>
 // Decide the view before the first paint, so the desktop layout never flashes on phones.
 // Automatic on narrow screens; force with ?vista=celular or ?vista=video.
+// ?embed=1: one phone inside actors.html, driven by that page (no controls, no menu).
 (function () {
-  var v = new URLSearchParams(location.search).get("vista");
-  if (v ? v === "celular" : window.matchMedia("(max-width: 600px)").matches) document.documentElement.classList.add("mobile");
+  var q = new URLSearchParams(location.search), v = q.get("vista");
+  if (q.get("embed") === "1") document.documentElement.classList.add("embed");
+  else if (v ? v === "celular" : window.matchMedia("(max-width: 600px)").matches) document.documentElement.classList.add("mobile");
 })();
 </script>
 <title>Qinti: maqueta del chat (demostración)</title>
@@ -56,6 +58,9 @@ body {
 }
 body.recording { cursor: none; }
 body.recording .controls { display: none; }
+html.embed body { padding: 0; gap: 0; background: transparent; overflow: hidden; }
+html.embed .controls { display: none; }
+html.embed .device { box-shadow: 0 0 0 2px #8E8E93, 0 0 0 4px #3A3A3C; }
 
 /* ---------- Phone (generic iPhone-style frame, no brand marks) ---------- */
 .device {
@@ -508,6 +513,7 @@ body.recording .controls { display: none; }
 }
 
 /* ---------- Controls ---------- */
+.actors-link { color: var(--qinti-emerald-deep); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
 .controls {
   width: 280px;
   flex: 0 0 auto;
@@ -816,6 +822,7 @@ html.mobile body .end-panel.show { display: block; }
   </div>
   <button type="button" class="play" id="play">Iniciar</button>
   <p class="hint">Pulse <kbd>R</kbd> para ocultar o mostrar estos controles al grabar.</p>
+  <a class="actors-link" href="actors.html">Ver los tres chats</a>
 </aside>
 
 
@@ -843,6 +850,8 @@ html.mobile body .end-panel.show { display: block; }
   var speed = 1;
   // Phone view: decided in <head> before the first paint.
   var isMobile = document.documentElement.classList.contains("mobile");
+  var isEmbed = document.documentElement.classList.contains("embed");
+  var embedScenario = null;
   var openingShown = false;
   var lastButtons = null;
   var lastList = null;
@@ -897,6 +906,7 @@ html.mobile body .end-panel.show { display: block; }
   }
 
   function current() {
+    if (embedScenario) return embedScenario;
     return SCENARIOS.find(function (s) { return s.id === select.value; }) || SCENARIOS[0];
   }
 
@@ -1274,6 +1284,49 @@ html.mobile body .end-panel.show { display: block; }
     }
   }
 
+  // Plays one message: typing or tap first, then the bubble, then the reading pause.
+  async function playMessage(m, id) {
+    if (m.from === "business") {
+      var t = m.typingMs != null ? m.typingMs : DEFAULTS.typingMs;
+      if (t > 0) {
+        // Only the header shows "escribiendo…"; no bubble in the chat.
+        setHeaderTyping(true);
+        await sleep(t, id);
+        setHeaderTyping(false);
+      }
+    } else if (m.type === "list-reply" && lastList) {
+      await playListChoice(m, id);
+    } else if (m.type === "button-reply" && lastButtons) {
+      // Show the tap first, then the reply bubble.
+      var pause = m.pauseMs != null ? m.pauseMs : DEFAULTS.pauseMs;
+      await sleep(pause * 0.6, id);
+      lastButtons.classList.add("answered");
+      lastButtons.querySelectorAll(".reply-button").forEach(function (b) {
+        b.classList.toggle("chosen", b.dataset.buttonId === m.buttonId);
+      });
+      await sleep(pause * 0.4, id);
+    } else {
+      var p = m.pauseMs != null ? m.pauseMs : DEFAULTS.pauseMs;
+      if (m.type === "text") await typeInComposer(m, p, id);
+      else if (m.type === "image") await attachInComposer(m, p, id);
+      else await sleep(p, id);
+    }
+    var node = render(m);
+    chat.appendChild(node);
+    if (m.time) statusTime.textContent = m.time;
+    var read = m.readMs != null ? m.readMs : DEFAULTS.readMs;
+    if (node.offsetHeight > chat.clientHeight * 0.85) {
+      // Tall card: show its top first, then move to the end halfway through the reading time.
+      scrollToY(node.offsetTop - chat.offsetTop - 12);
+      await sleep(read / 2, id);
+      scrollToEnd();
+      await sleep(read / 2, id);
+    } else {
+      scrollToEnd();
+      await sleep(read, id);
+    }
+  }
+
   async function play() {
     reset();
     var id = runId;
@@ -1289,46 +1342,7 @@ html.mobile body .end-panel.show { display: block; }
         await sleep(400, id);
       }
       for (var i = 0; i < s.messages.length; i++) {
-        var m = s.messages[i];
-        if (m.from === "business") {
-          var t = m.typingMs != null ? m.typingMs : DEFAULTS.typingMs;
-          if (t > 0) {
-            // Only the header shows "escribiendo…"; no bubble in the chat.
-            setHeaderTyping(true);
-            await sleep(t, id);
-            setHeaderTyping(false);
-          }
-        } else if (m.type === "list-reply" && lastList) {
-          await playListChoice(m, id);
-        } else if (m.type === "button-reply" && lastButtons) {
-          // Show the tap first, then the reply bubble.
-          var pause = m.pauseMs != null ? m.pauseMs : DEFAULTS.pauseMs;
-          await sleep(pause * 0.6, id);
-          lastButtons.classList.add("answered");
-          lastButtons.querySelectorAll(".reply-button").forEach(function (b) {
-            b.classList.toggle("chosen", b.dataset.buttonId === m.buttonId);
-          });
-          await sleep(pause * 0.4, id);
-        } else {
-          var p = m.pauseMs != null ? m.pauseMs : DEFAULTS.pauseMs;
-          if (m.type === "text") await typeInComposer(m, p, id);
-          else if (m.type === "image") await attachInComposer(m, p, id);
-          else await sleep(p, id);
-        }
-        var node = render(m);
-        chat.appendChild(node);
-        if (m.time) statusTime.textContent = m.time;
-        var read = m.readMs != null ? m.readMs : DEFAULTS.readMs;
-        if (node.offsetHeight > chat.clientHeight * 0.85) {
-          // Tall card: show its top first, then move to the end halfway through the reading time.
-          scrollToY(node.offsetTop - chat.offsetTop - 12);
-          await sleep(read / 2, id);
-          scrollToEnd();
-          await sleep(read / 2, id);
-        } else {
-          scrollToEnd();
-          await sleep(read, id);
-        }
+        await playMessage(s.messages[i], id);
       }
       await sleep(DEFAULTS.endPauseMs, id);
       if (useClosing.checked) closing.classList.add("show");
@@ -1343,7 +1357,7 @@ html.mobile body .end-panel.show { display: block; }
   var device = $("device");
   function fitDevice() {
     if (isMobile) { device.style.zoom = "1"; return; }
-    var h = 844 + 24 + 8, w = 390 + 24 + 8, margin = 32;
+    var h = 844 + 24 + 8, w = 390 + 24 + 8, margin = isEmbed ? 16 : 32;
     var scale = Math.min(1, (window.innerHeight - margin) / h, (window.innerWidth - margin) / w);
     device.style.zoom = String(Math.max(0.4, scale));
   }
@@ -1463,6 +1477,26 @@ html.mobile body .end-panel.show { display: block; }
   $("end-replay").addEventListener("click", function () { play(); });
   $("header-back").addEventListener("click", function () { if (isMobile) showMenu(); });
   if (isMobile) useClosing.checked = false;
+
+  // ---------- Embedded lane (actors.html) ----------
+  // The parent page sends: setup (header of this lane), step (one message, answered with done), speed.
+  if (isEmbed) {
+    window.addEventListener("message", function (e) {
+      var d = e.data || {};
+      if (d.qinti === "setup") {
+        embedScenario = { mode: d.lane.mode, business: d.lane.business, messages: [{ time: d.lane.startTime }] };
+        reset();
+      } else if (d.qinti === "speed") {
+        setSpeed(d.value);
+      } else if (d.qinti === "step") {
+        var id = runId;
+        playMessage(d.message, id).then(function () {
+          e.source.postMessage({ qinti: "done", seq: d.seq }, "*");
+        }, function (err) { if (err !== CANCELLED) throw err; });
+      }
+    });
+    window.parent.postMessage({ qinti: "ready" }, "*");
+  }
 
   reset();
   if (params.get("autoplay") === "1") { $("menu-screen").classList.remove("show"); play(); }
