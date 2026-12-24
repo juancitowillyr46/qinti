@@ -91,7 +91,10 @@ qinti/
 - WhatsApp, Colombia, tarifas de lista desde 1-oct-2026: utilidad y autenticación ≈ US$0,0008 por mensaje; marketing ≈ US$0,0125. Los mensajes del cliente no se cobran. Las respuestas de servicio son gratis hasta 1.000 al mes por número y luego se cobran por mensaje. Las tarifas cambian por trimestre.
 - Claude Haiku 5.5: US$0,10 por millón de tokens de entrada y US$0,50 de salida (prompts de hasta 100.000 tokens). Sonnet 5.5: US$2 y US$10.
 - Supuesto de trabajo: un pedido ≈ 10 mensajes. Con Haiku ≈ US$0,012 por pedido en total; con Sonnet ≈ US$0,083. Son supuestos, hay que medirlos en el piloto.
-- Dominio: ≈ US$11 al año cuando haga falta. Supabase gratis para empezar (pausa tras 1 semana sin actividad); el plan Pro parte en US$25 al mes.
+- Dominio: ≈ US$11 al año cuando haga falta. Supabase gratis para empezar (500 MB de base de datos; pausa tras 1 semana sin actividad); el plan Pro parte en US$25 al mes. Alternativa sin costo extra: PostgreSQL en el mismo VPS, con copias de seguridad propias.
+- VPS: Hetzner CX23 (2 vCPU, 4 GB) ≈ €5,49 al mes más €0,50 por IPv4 tras el alza de junio de 2026; a veces no se puede pedir. Otras opciones de ≈ US$5–7 al mes (verificar al contratar).
+- Por verificar: una fuente dice que Colombia sube de US$0,0008 a US$0,002 por mensaje (utilidad, autenticación y servicio) desde el 1 de enero de 2027. Revisar la tabla oficial de Meta.
+- Estimación por restaurante con 30 pedidos al día (≈ 780 al mes, ≈ 7.800 mensajes): WhatsApp ≈ US$5,5 al mes (≈ US$14 si sube la tarifa) y Haiku ≈ US$3–9 al mes; el VPS y la base de datos se reparten entre todos los negocios. (Estimación del 2026-12-23.)
 
 ## Riesgos y preguntas abiertas
 - Con coexistencia, Qinti contesta en el número del negocio y el dueño no puede escribirse a sí mismo: necesitará otro número personal para hablar con Qinti como administrador. Verificar cómo lo resuelven los proveedores.
