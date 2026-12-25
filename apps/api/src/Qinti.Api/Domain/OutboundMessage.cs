@@ -9,23 +9,27 @@ namespace Qinti.Api.Domain;
 /// <param name="Buttons">Reply buttons, up to 3.</param>
 /// <param name="List">A list to choose from; never with buttons.</param>
 /// <param name="CreatedAt">When Qinti sent it, in UTC.</param>
+/// <param name="OrderId">The order it is about, if only one: the comanda, the courier's order or a notice.</param>
 public sealed record OutboundMessage(
     Guid Id,
     string To,
     string Text,
     IReadOnlyList<OutboundButton>? Buttons,
     [property: JsonPropertyOrder(OutboundMessage.AfterTheText)] OutboundList? List,
-    [property: JsonPropertyOrder(OutboundMessage.AfterTheText)] DateTimeOffset CreatedAt)
+    [property: JsonPropertyOrder(OutboundMessage.Last)] DateTimeOffset CreatedAt,
+    [property: JsonPropertyOrder(OutboundMessage.AfterTheText)] Guid? OrderId = null)
 {
-    // Text and Buttons are declared again below, so without an order they would be written after these two.
+    // Text and Buttons are declared again below, so without an order they would be written after the others.
     private const int AfterTheText = 1;
+    private const int Last = 2;
 
     // WhatsApp Cloud API limits: a message beyond them is rejected only when it is sent.
     public const int MaxTextLength = 4096;
     public const int MaxInteractiveTextLength = 1024;
     public const int MaxButtons = 3;
 
-    public static OutboundMessage TextOnly(string to, string text, DateTimeOffset createdAt) => new(Guid.CreateVersion7(), to, text, Buttons: null, List: null, createdAt);
+    public static OutboundMessage TextOnly(string to, string text, DateTimeOffset createdAt, Guid? orderId = null) =>
+        new(Guid.CreateVersion7(), to, text, Buttons: null, List: null, createdAt, orderId);
 
     /// <summary>What the person reads, with WhatsApp's format (*bold*).</summary>
     public string Text { get; } = WhatsAppLimit.Check(Text, Buttons is null && List is null ? MaxTextLength : MaxInteractiveTextLength);

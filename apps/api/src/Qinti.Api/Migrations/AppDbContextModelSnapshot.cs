@@ -123,7 +123,7 @@ namespace Qinti.Api.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("last_activity_at");
 
-                    b.Property<DateTimeOffset>("LastInboundAt")
+                    b.Property<DateTimeOffset?>("LastInboundAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("last_inbound_at");
 
@@ -513,6 +513,10 @@ namespace Qinti.Api.Migrations
                         .HasColumnType("bytea")
                         .HasColumnName("media");
 
+                    b.Property<Guid?>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
                     b.Property<string>("Payload")
                         .HasColumnType("jsonb")
                         .HasColumnName("payload");
@@ -545,6 +549,9 @@ namespace Qinti.Api.Migrations
                     b.HasIndex("TenantId", "ExternalId")
                         .IsUnique()
                         .HasDatabaseName("ix_messages_tenant_id_external_id");
+
+                    b.HasIndex("TenantId", "OrderId")
+                        .HasDatabaseName("ix_messages_tenant_id_order_id");
 
                     b.ToTable("messages", null, t =>
                         {
@@ -1394,6 +1401,13 @@ namespace Qinti.Api.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_messages_conversations_tenant_id_conversation_id");
+
+                    b.HasOne("Qinti.Api.Infrastructure.Database.Order", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "OrderId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_messages_orders_tenant_id_order_id");
                 });
 
             modelBuilder.Entity("Qinti.Api.Infrastructure.Database.ModelCall", b =>

@@ -17,7 +17,7 @@ internal sealed class ListMessagesHandler(AppDbContext db, TenantContext tenant)
 
         List<MessageResponse> messages = await db.MessagesOf(chat.Value)
             .OrderBy(m => m.CreatedAt).ThenBy(m => m.Id)
-            .Select(m => MessageResponse.From(m.Id, m.Direction, m.Kind, m.Body, m.Payload, m.Status, m.CreatedAt))
+            .Select(m => MessageResponse.From(m.Id, m.Direction, m.Kind, m.Body, m.Payload, m.OrderId, m.Status, m.CreatedAt))
             .ToListAsync(ct);
         return new ListMessagesResponse(messages);
     }

@@ -7,13 +7,16 @@ namespace Qinti.Api.Agent;
 internal sealed record MenuChoice(Offer Offer, OfferOption Option)
 {
     // The seco is part of what the customer and the cashier read: "Almuerzo del día con pollo guisado".
-    public string Name => Offer.ChoiceLabel is null ? Offer.Name : $"{Offer.Name} con {Lowercased(Option.DishName)}";
+    public string Name => Offer.ChoiceLabel is null ? Offer.Name : NameOf(Offer.Name, Option.DishName);
 
     public int Price => Offer.Price;
 
     public int ExtraPrice => Option.ExtraPrice;
 
     public static string Lowercased(string dish) => string.Concat(dish[..1].ToLowerInvariant(), dish[1..]);
+
+    // An order keeps only the names of the moment (docs/data-model.md 3): an offer named like its only dish says it once.
+    public static string NameOf(string offer, string dish) => offer == dish ? offer : $"{offer} con {Lowercased(dish)}";
 }
 
 // Today's menu as the model reads it, and the way back from what the model wrote to an option of the menu.

@@ -185,9 +185,10 @@ El mismo objeto lo dibuja el simulador y lo traduce el canal de WhatsApp. Lleva 
 - `text`: hasta 4.096 caracteres; con botones o lista, hasta 1.024, el límite del cuerpo de un mensaje interactivo.
 - `buttons`: hasta 3, con títulos de hasta 20 caracteres.
 - `list`: botón de hasta 20 caracteres y hasta 10 filas, con título de hasta 24 y descripción de hasta 72.
-- `attachment`: imagen o documento (la comanda en PDF).
+- `attachment`: imagen o documento (la comanda en PDF, en la fase 2; hasta entonces la comanda va como texto).
 - `buttons` y `list` no van juntos: un mensaje interactivo de WhatsApp lleva uno u otro.
 - `list` y `attachment` no van juntos.
+- `orderId`: el pedido del que habla el mensaje, si es uno solo (la comanda, la tarjeta del domiciliario o un aviso al cliente). Se guarda en `messages.order_id` desde el hito 7.
 
 ## 8. Contrato de la v0.1
 
@@ -229,12 +230,12 @@ Los endpoints del simulador **solo existen en `Development`** y **solo aceptan c
 { "messageId": "0194a3c1-2d4e-7000-8000-00000000a017", "status": "PENDING" }
 ```
 
-**Lo que llega por SSE**, en este caso la comanda a la caja:
+**Lo que llega por SSE**, en este caso la comanda a la caja, como texto desde el hito 7:
 
 ```
 event: message
 id: 0194a3c9-0b1f-7000-8000-00000000b001
-data: {"id":"0194a3c9-…","to":"+573000000011","text":"Pedido #17, domicilio. Imprímalo y páselo a la cocina.","buttons":[{"id":"ready:0194a3c5-…","title":"Listo"}],"list":null,"attachment":null,"orderId":"0194a3c5-…","createdAt":"2027-01-15T18:05:00Z"}
+data: {"id":"0194a3c9-…","to":"+573000000011","text":"*Pedido #17, domicilio.* Páselo a la cocina.\n1 x Almuerzo del día con pollo guisado\nCobrar en efectivo al entregar: $17.000","buttons":[{"id":"ready:0194a3c5-…","title":"Listo"}],"list":null,"orderId":"0194a3c5-…","createdAt":"2027-01-15T18:05:00Z"}
 ```
 
 El `id:` de cada evento permite que, si el navegador se reconecta, el servidor reenvíe desde la base lo que faltó.

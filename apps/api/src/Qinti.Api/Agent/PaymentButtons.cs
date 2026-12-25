@@ -13,13 +13,19 @@ internal static class PaymentButtons
     public static PaymentKind? Tapped(string? buttonId) =>
         Enum.GetValues<PaymentKind>().Where(kind => IdOf(kind) == buttonId).Select(kind => (PaymentKind?)kind).SingleOrDefault();
 
+    public static string NameOf(PaymentKind kind) => kind switch
+    {
+        PaymentKind.Nequi => "Nequi",
+        PaymentKind.Bancolombia => "Bancolombia",
+        PaymentKind.Cash => "Efectivo",
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
+    };
+
     private static string IdOf(PaymentKind kind) => $"pay:{kind.ToString().ToLowerInvariant()}";
 
     private static string TitleOf(PaymentKind kind, OrderModality modality) => kind switch
     {
-        PaymentKind.Nequi => "Nequi",
-        PaymentKind.Bancolombia => "Bancolombia",
         PaymentKind.Cash => modality == OrderModality.Pickup ? "Efectivo al recoger" : "Efectivo al recibir",
-        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
+        _ => NameOf(kind),
     };
 }

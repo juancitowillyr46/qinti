@@ -1,6 +1,6 @@
 # Modelo de datos
 
-Estado: diseño para la v0.1 (2026-12-24). Son 19 tablas. Las cinco de "Negocio y acceso" existen desde el hito 2 (migración `InitialTenancy`). Las tres de "Clientes y conversaciones" (`customers`, `conversations` y `messages`) existen desde el hito 3 (migración `Conversations`), salvo `messages.order_id`, que llega con la comanda a la caja (hito 7). Las cuatro del menú del día, `tool_calls`, `model_calls` y la columna `conversations.draft` existen desde el hito 4 (migración `TakeOrder`). Las cinco de "Pedidos" y la columna `messages.media` existen desde el hito 5 (migración `ConfirmOrder`). Las demás tablas llegan con sus hitos.
+Estado: diseño para la v0.1 (2026-12-24). Son 19 tablas. Las cinco de "Negocio y acceso" existen desde el hito 2 (migración `InitialTenancy`). Las tres de "Clientes y conversaciones" (`customers`, `conversations` y `messages`) existen desde el hito 3 (migración `Conversations`); `messages.order_id` llegó con la comanda a la caja, en el hito 7 (migración `AgentRoles`), que además dejó opcional `conversations.last_inbound_at`. Las cuatro del menú del día, `tool_calls`, `model_calls` y la columna `conversations.draft` existen desde el hito 4 (migración `TakeOrder`). Las cinco de "Pedidos" y la columna `messages.media` existen desde el hito 5 (migración `ConfirmOrder`). Las demás tablas llegan con sus hitos.
 
 Todo el documento usa un mismo ejemplo ficticio, el de la demo: **Comedor Doña Rosa, viernes 15 de enero de 2027, pedido #17 de Sofía Castro, a domicilio y en efectivo.** Todos los números de teléfono y de cuenta son ficticios.
 
@@ -152,7 +152,7 @@ Los clientes no son miembros: van aparte y por negocio, porque cada restaurante 
 | `customer_id` | uuid opcional | Solo si es cliente | Sofía |
 | `status` | ACTIVE, EXPIRED, CLOSED | | ACTIVE |
 | `draft` | jsonb opcional | Pedido en curso antes de confirmar (lección de la POC): platos, modalidad, nombre, dirección y el último resumen mostrado | {"items":[{"optionId":"…","quantity":1}],"modality":"DELIVERY","name":"Sofía Castro"} |
-| `last_inbound_at` | timestamptz | Último mensaje de esa persona; abre la ventana de 24 h | 2027-01-15 13:04 |
+| `last_inbound_at` | timestamptz opcional | Último mensaje de esa persona; abre la ventana de 24 h. Vacío en un chat que abre Qinti, como el de la caja con su primera comanda | 2027-01-15 13:04 |
 | `last_activity_at` | timestamptz | Para el recordatorio y el vencimiento (decisión 17) | 2027-01-15 13:05 |
 
 La ventana de 24 horas **también vale para la caja y el domiciliario**: si no han escrito en 24 horas, la comanda necesita una plantilla paga.
@@ -168,7 +168,7 @@ La ventana de 24 horas **también vale para la caja y el domiciliario**: si no h
 | `payload` | jsonb opcional | Id del botón, botones enviados, id de la imagen | {"buttonId":"pay:cash"} |
 | `media` | bytea opcional | La imagen que mandó la persona, solo hasta responder el mensaje: un comprobante pasa a `payment_receipts` y lo demás se borra | (vacía después de responder) |
 | `external_id` | text, único por negocio | `wamid` de Meta o id del simulador; descarta duplicados. Es único por negocio y no en todo el sistema: con RLS, un choque con el id de otro negocio no se podría resolver y además lo delataría | wamid.HBgM… |
-| `order_id` | uuid opcional | Pedido al que se refiere: la comanda o el botón Listo | #17 |
+| `order_id` | uuid opcional | Pedido al que se refiere un mensaje de salida: la comanda, la tarjeta del domiciliario o un aviso al cliente | #17 |
 | `status` | Entrada: PENDING, PROCESSED, FAILED, IGNORED. Salida: SENT, DELIVERED, READ, FAILED | Bandeja de entrada y estado del envío | PROCESSED |
 | `attempts` | integer | Reintentos del procesamiento | 1 |
 

@@ -39,7 +39,7 @@ internal static partial class Spanish
     private static readonly HashSet<string> StatusNeutralWords = new(StringComparer.Ordinal)
     {
         "mi", "mis", "el", "la", "lo", "pedido", "domicilio", "orden", "ya", "donde", "cuanto", "por", "favor", "gracia", "porfa", "se", "le", "me",
-        "en", "para", "de", "del", "con", "mas", "menos", "todavia", "aun", "no", "sabe", "hay", "un", "una", "hora", "sera",
+        "en", "para", "de", "del", "con", "mas", "menos", "todavia", "aun", "no", "sabe", "hay", "un", "una", "hora", "sera", "numero",
     };
 
     private static readonly HashSet<string> YesWords = new(StringComparer.Ordinal)
@@ -98,12 +98,26 @@ internal static partial class Spanish
     private static partial Regex NothingWanted();
 
     // "¿Cómo va mi pedido?", "¿Ya salió?", "Buenas, ¿cuánto falta?". A message that also asks for something else is not.
-    public static bool AsksOrderStatus(string message)
+    public static bool AsksOrderStatus(string message) => IsStatusQuestion(Words(message));
+
+    // The owner's "¿Cómo va el 17?" or "¿Ya salió el #17?": the number of one order of the day, and nothing else asked.
+    public static int? AsksStatusOfOrder(string message)
     {
         string[] words = Words(message);
-        return words.Any(StatusWords.Contains)
-            && words.All(word => StatusWords.Contains(word) || StatusNeutralWords.Contains(word) || GreetingWords.Contains(word) || GreetingNeutralWords.Contains(word));
+        string[] numbers = [.. words.Where(word => word.All(char.IsAsciiDigit))];
+        return numbers is [string number]
+            && IsStatusQuestion([.. words.Where(word => word != number)])
+            && int.TryParse(number, NumberStyles.None, CultureInfo.InvariantCulture, out int asked) && asked > 0
+            ? asked
+            : null;
     }
+
+    private static bool IsStatusQuestion(string[] words) =>
+        words.Any(StatusWords.Contains)
+        && words.All(word => StatusWords.Contains(word) || StatusNeutralWords.Contains(word) || GreetingWords.Contains(word) || GreetingNeutralWords.Contains(word));
+
+    // "Sofía" of "Sofía Castro".
+    public static string FirstName(string name) => name.Split(' ', StringSplitOptions.RemoveEmptyEntries)[0];
 
     // "Sí, así está bien" to the summary. A question or anything more goes to the model.
     public static bool IsPlainYes(string message)

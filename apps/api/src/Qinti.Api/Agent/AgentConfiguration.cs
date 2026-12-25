@@ -11,6 +11,7 @@ internal static class AgentConfiguration
             .AddSingleton<Inbox>()
             .AddScoped<CustomerAgent>()
             .AddScoped<OrderDesk>()
+            .AddScoped<MemberDesk>()
             .AddScoped<MessageProcessor>();
     }
 }

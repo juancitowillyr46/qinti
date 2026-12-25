@@ -7,9 +7,16 @@ namespace Qinti.Api.Agent;
 
 // Steps 3 to 7 of docs/architecture.md 5 for the oldest pending message of a conversation, in the scope of its business.
 // The answer is worked out first, outside any transaction, because the model can take a minute on a CPU; then a short
-// serializable transaction saves the answer, the draft and the calls at once.
+// serializable transaction saves the answer, the draft and the calls at once. A member of the team never reaches the
+// model: MemberDesk answers them inside that transaction.
 internal sealed partial class MessageProcessor(
-    AppDbContext db, CustomerAgent agent, OrderDesk desk, IEnumerable<IMessageChannel> channels, TimeProvider clock, ILogger<MessageProcessor> logger)
+    AppDbContext db,
+    CustomerAgent agent,
+    OrderDesk desk,
+    MemberDesk members,
+    IEnumerable<IMessageChannel> channels,
+    TimeProvider clock,
+    ILogger<MessageProcessor> logger)
 {
     private const int MaxAttempts = 3;
     private const string Apology = "Perdone, ¿me lo repite?";
@@ -29,7 +36,7 @@ internal sealed partial class MessageProcessor(
         Answer answer;
         if (givesUp)
         {
-            answer = new Answer(MessageStatus.Failed, FromACustomer: false, CustomerTurn.Say(await ApologyToAsync(next, ct)));
+            answer = new Answer(MessageStatus.Failed, Writer.Unknown, CustomerTurn.Say(await ApologyToAsync(next, ct)));
         }
         else
         {
@@ -59,7 +66,7 @@ internal sealed partial class MessageProcessor(
         Conversation conversation = await db.Conversations.AsNoTracking().SingleAsync(c => c.Id == message.ConversationId, ct);
         if (await IsMemberAsync(conversation.Phone, ct))
         {
-            return new Answer(MessageStatus.Processed, FromACustomer: false, CustomerTurn.Silent); // TODO PLAN.md hito 7: the functions of the cashier, the courier and the owner
+            return new Answer(MessageStatus.Processed, Writer.Member, CustomerTurn.Silent);
         }
 
         if (!await IsTheFirstOneAnsweredAsync(message, ct))
@@ -89,27 +96,48 @@ internal sealed partial class MessageProcessor(
         Message message = (await db.Messages.FindAsync([messageId], ct))!;
         Conversation conversation = await db.Conversations.Include(c => c.Channel).SingleAsync(c => c.Id == message.ConversationId, ct);
         message.Status = answer.Status;
-        if (answer.FromACustomer)
+        IReadOnlyList<OutboundMessage> replies = answer.Writer == Writer.Member
+            ? await members.AnswerAsync(conversation, message, ct)
+            : await SaveTurnAsync(answer, conversation, message, ct);
+        message.Media = null;
+        await AddToTheirChatsAsync(conversation, replies, ct);
+        await db.SaveChangesAsync(ct);
+        return new Delivery(conversation.Channel, replies);
+    }
+
+    private async Task<IReadOnlyList<OutboundMessage>> SaveTurnAsync(Answer answer, Conversation conversation, Message message, CancellationToken ct)
+    {
+        if (answer.Writer == Writer.Customer)
         {
             conversation.CustomerId ??= await FindOrAddCustomerAsync(conversation.Phone, ct);
         }
 
         CustomerTurn turn = answer.Turn.Step is { } step ? answer.Turn.Then(await desk.RunAsync(step, conversation, message, ct)) : answer.Turn;
-        message.Media = null;
         conversation.Draft = turn.Draft ?? conversation.Draft;
         db.ToolCalls.AddRange(turn.ToolCalls.Select(call => call.ToEntity(conversation.Id, message.Id)));
         db.ModelCalls.AddRange(turn.ModelCalls.Select(call => call.ToEntity(conversation.Id, message.Id)));
-        db.Messages.AddRange(turn.Replies.Select(reply => Message.Outbound(conversation.Id, reply)));
-        if (turn.Replies.Count > 0)
-        {
-            conversation.LastActivityAt = clock.GetUtcNow();
-        }
-
-        await db.SaveChangesAsync(ct);
-        return new Delivery(conversation.Channel, turn.Replies);
+        return turn.Replies;
     }
 
-    private static Answer Customer(CustomerTurn turn) => new(MessageStatus.Processed, FromACustomer: true, turn);
+    // Each reply goes to the chat of the number that receives it, on the channel of the message answered: the comanda
+    // to the cashier's, the notice to the customer's. The code chose that number, never the model (docs/security.md 5).
+    private async Task AddToTheirChatsAsync(Conversation answered, IReadOnlyList<OutboundMessage> replies, CancellationToken ct)
+    {
+        string[] others = [.. replies.Select(reply => reply.To).Where(to => to != answered.Phone).Distinct()];
+        Dictionary<string, Conversation> chats = others.Length > 0
+            ? await db.Conversations.FindOrStartAsync(answered.ChannelId, others, ct)
+            : new(StringComparer.Ordinal);
+        chats[answered.Phone] = answered;
+        DateTimeOffset now = clock.GetUtcNow();
+        foreach (OutboundMessage reply in replies)
+        {
+            Conversation chat = chats[reply.To];
+            chat.LastActivityAt = now;
+            db.Messages.Add(Message.Outbound(chat.Id, reply));
+        }
+    }
+
+    private static Answer Customer(CustomerTurn turn) => new(MessageStatus.Processed, Writer.Customer, turn);
 
     private Task<bool> IsMemberAsync(string phone, CancellationToken ct) =>
         db.TenantMembers.ActiveWithARole().AnyAsync(m => m.Phone == phone, ct);
@@ -140,8 +168,11 @@ internal sealed partial class MessageProcessor(
     [LoggerMessage(Level = LogLevel.Warning, Message = "Message {MessageId} of conversation {ConversationId} failed {Attempts} times: it stays FAILED and the person is asked to repeat it")]
     private static partial void LogGaveUp(ILogger logger, Guid messageId, Guid conversationId, int attempts);
 
+    // Who wrote: a customer, a member of the team, or someone the agent gave up on before knowing.
+    private enum Writer { Unknown, Customer, Member }
+
     // What answering one message decided, before anything is saved.
-    private sealed record Answer(MessageStatus Status, bool FromACustomer, CustomerTurn Turn);
+    private sealed record Answer(MessageStatus Status, Writer Writer, CustomerTurn Turn);
 
     private sealed record Delivery(Channel Channel, IReadOnlyList<OutboundMessage> Replies);
 }
