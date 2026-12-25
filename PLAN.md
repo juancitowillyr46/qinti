@@ -4,13 +4,13 @@
 
 ## Orden de trabajo (respuesta corta)
 1. Logo mínimo (1 hora)
-2. Maqueta del chat y guion del video
-3. Grabar el video e Instagram
+2. Maqueta del chat y su guion
+3. Publicar la demo e Instagram, sin video
 4. Mensajes a negocios
 5. Cadena mínima del agente
 6. Landing: opcional, al final
 
-La landing no va primero: sin visitas no sirve, y Instagram con el video cumple su función mientras no haya clientes.
+La landing no va primero: sin visitas no sirve, y Instagram con el enlace de la demo cumple su función mientras no haya clientes.
 
 ## Fase 0: preparar (23 al 25 de dic)
 El detalle de cada entregable de logo, maqueta, guion, Instagram y mensajes en frío está en `docs/BRIEF_DEMO.md`. Léelo antes de empezar.
@@ -21,15 +21,15 @@ Aprovechar el uso 2x de Claude y el restablecimiento gratis (vence el 25 dic a l
 - [x] Crear el repositorio privado `qinti` en GitHub y subir este contenido (ya trae `.gitignore` y `.env.example`). Revisar que no haya claves ni números reales antes del primer commit. Desde el 2026-12-24 es público (decisión del fundador).
 - [x] **Logo mínimo** (`brand/`): palabra "Qinti" más un colibrí sencillo en SVG, diseño propio, dos colores, versión cuadrada (perfil) y horizontal. No copiar logos existentes.
 - [x] **Maqueta del chat** (`demo/chat/index.html`): HTML autocontenido con estilo de chat, sin logo ni marca de WhatsApp, negocio ficticio (un restaurante con almuerzo del día). Los mensajes aparecen uno por uno con "escribiendo…", botón de reiniciar y control de velocidad.
-- [x] **Guion del video** (`demo/chat/scenarios.js`): escrito, con catorce escenarios en usted (`delivery-order`, `pickup-order`, `out-of-menu`, `human-handoff`, `owner-uploads-menu`, `order-alert-and-close`, `today-menu`, `orders-so-far`, `courier-delivery`, `assign-courier`, `dish-sold-out`, `customer-cancels`, `unfinished-order`, `cashier-tickets`). Pendiente: que el fundador lo pruebe en la maqueta y ajuste el texto.
+- [x] **Guion de la demo** (`demo/chat/scenarios.js`): escrito, con catorce escenarios en usted (`delivery-order`, `pickup-order`, `out-of-menu`, `human-handoff`, `owner-uploads-menu`, `order-alert-and-close`, `today-menu`, `orders-so-far`, `courier-delivery`, `assign-courier`, `dish-sold-out`, `customer-cancels`, `unfinished-order`, `cashier-tickets`). Pendiente: que el fundador lo pruebe en la maqueta y ajuste el texto.
 - [x] **Mensajes en frío** (`outreach/cold-messages.md`): borrador de 3 versiones en usted. Pendiente: aprobación del fundador.
 - [x] **Hoja de observación** (`outreach/observation-sheet.csv`): plantilla creada. Columnas previstas: nombre, tipo (restaurante, panadería, otro), enlace de Instagram o WhatsApp visible, ¿tiene domicilio?, ¿domiciliario propio?, ¿apps (Rappi, otras)?, ¿cómo recibe pedidos?, ¿menú en imagen o catálogo?, ¿el menú cambia a diario?, ¿qué sistema usa para cobrar o facturar?, ¿quién lleva las cuentas?, hora pico, quién contesta, problemas que se ven, clasificación A/B/C/D, estado del contacto.
 
 Clasificación: A = domiciliario propio y también apps; B = domiciliario propio sin apps; C = solo domiciliarios de apps; D = sin domicilio. Prioridad: A y B primero.
 
 ## Fase 1: salir a mostrarlo (26 dic al 3 ene)
-- [ ] Publicar la maqueta en Vercel (decisión 10 de `CLAUDE.md`) y presentarla desde el celular con el recorrido de 3 casos de la pantalla de escenarios. Esto reemplaza al video para presentar a los negocios. Ya está publicada en `https://qinti-blond.vercel.app`; falta presentarla. Los mensajes en frío llevan ese enlace (decisión del fundador, 2026-12-24); falta decidir si Instagram usa el enlace, un video corto o ambos.
-- [ ] Perfil de Instagram: nombre, frase ("Qinti toma sus pedidos por WhatsApp mientras usted atiende su negocio"), enlace `wa.me` a un WhatsApp Business con mensaje ya escrito, 2 o 3 publicaciones sobre el problema.
+- [ ] Publicar la maqueta en Vercel (decisión 10 de `CLAUDE.md`) y presentarla desde el celular con el recorrido de 3 casos de la pantalla de escenarios. Ya está publicada en `https://qinti-blond.vercel.app`; falta presentarla. No se hace video (decisión del fundador, 2026-12-24): todo se muestra con ese enlace, también en los mensajes en frío y en Instagram, y si hace falta, el flujo de punta a punta se muestra en una laptop.
+- [ ] Perfil de Instagram: nombre, frase ("Qinti toma sus pedidos por WhatsApp mientras usted atiende su negocio"), enlaces a la demo y a `wa.me` (un WhatsApp Business con mensaje ya escrito), 2 o 3 publicaciones sobre el problema.
 - [ ] Recorrer la zona y completar la hoja con 15 negocios. La hoja llena se guarda en `local/`, que git ignora: el repositorio es público y la hoja lleva datos de negocios reales.
 - [ ] Enviar los primeros 10 mensajes (3 por día) con el enlace de la demo.
 - [ ] Empezar la **cadena mínima** en `apps/api/`, en los 9 hitos de la sección siguiente (diseño en `docs/`). Sin panel, sin PIN. Capa de modelo intercambiable. Probar con Ollama.
@@ -132,7 +132,7 @@ Listo cuando un pedido de punta a punta funciona desde el WhatsApp del fundador.
 - Si nadie responde después de 30 a 50 contactos, o el piloto no se usa: cambiar el rubro o la promesa antes de escribir más código.
 
 ## Landing (opcional)
-Solo cuando alguien la pida o haya 10 contactos interesados. Una sola página, con el video, tres beneficios y un botón `wa.me`. Se aloja en Cloudflare Pages o GitHub Pages, no en el plan Hobby de Vercel. Dominio propio solo cuando haya un cliente.
+Solo cuando alguien la pida o haya 10 contactos interesados. Una sola página, con el enlace de la demo, tres beneficios y un botón `wa.me`. Se aloja en Cloudflare Pages o GitHub Pages, no en el plan Hobby de Vercel. Dominio propio solo cuando haya un cliente.
 
 ## Reglas
 - No hay más arquitectura hasta que 3 negocios hayan respondido.
