@@ -73,5 +73,8 @@ dotnet run --project apps/api/src/Qinti.Api       # http://localhost:5070: /heal
 dotnet run --project apps/api/src/Qinti.Console   # por ahora, comprueba que la API responde
 UPDATE_OPENAPI=1 dotnet test apps/api/Qinti.slnx --filter OpenApiContract   # regenera openapi/v1.json
 corepack pnpm db:start   # Supabase local; antes, apague el de la academia
+corepack pnpm db:reset   # base local como nueva: migraciones, contraseña de app_agent y datos de prueba
 corepack pnpm db:stop
+# Una vez: la API se conecta como app_agent (la contraseña local la pone db:reset)
+dotnet user-secrets set ConnectionStrings:Default "Host=127.0.0.1;Port=54322;Database=postgres;Username=app_agent;Password=app_agent_local_password" --project apps/api/src/Qinti.Api
 ```

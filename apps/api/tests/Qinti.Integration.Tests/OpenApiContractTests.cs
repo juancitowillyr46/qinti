@@ -1,18 +1,18 @@
-using Microsoft.AspNetCore.Mvc.Testing;
-
 namespace Qinti.Integration.Tests;
 
 public sealed class OpenApiContractTests
 {
     private const string UpdateVariable = "UPDATE_OPENAPI";
 
+    private const string UnusedDatabase = "Host=127.0.0.1;Database=unused";
+
     [Fact]
     public async Task The_saved_contract_matches_the_document_generated_from_the_code()
     {
-        await using var factory = new WebApplicationFactory<Program>();
+        await using var factory = new ApiFactory(UnusedDatabase);
         using HttpClient client = factory.CreateClient();
         string generated = Normalize(await client.GetStringAsync(new Uri("/openapi/v1.json", UriKind.Relative)));
-        string path = ContractPath();
+        string path = RepoPaths.Api("openapi", "v1.json");
 
         if (Environment.GetEnvironmentVariable(UpdateVariable) == "1")
         {
@@ -27,15 +27,4 @@ public sealed class OpenApiContractTests
     }
 
     private static string Normalize(string json) => json.ReplaceLineEndings("\n").TrimEnd() + "\n";
-
-    private static string ContractPath()
-    {
-        DirectoryInfo? directory = new(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Qinti.slnx")))
-        {
-            directory = directory.Parent;
-        }
-
-        return Path.Combine(directory?.FullName ?? throw new InvalidOperationException("Qinti.slnx not found."), "openapi", "v1.json");
-    }
 }

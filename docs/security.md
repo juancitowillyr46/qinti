@@ -1,6 +1,6 @@
 # Seguridad
 
-Estado: diseño para la v0.1, sin código todavía (2026-12-24). El detalle multi-tenant del portal web (invitaciones, validación del JWT con JWKS, auditoría) se define cuando llegue el portal. Aquí está lo que el agente necesita desde el primer día.
+Estado: diseño para la v0.1 (2026-12-24). Desde el hito 2 existen en el código `resolve_channel`, el filtro `Tenant` con sus interceptores (B4) y RLS con el rol `app_agent` (B5); los endpoints que los usan llegan desde el hito 3. El detalle multi-tenant del portal web (invitaciones, validación del JWT con JWKS, auditoría) se define cuando llegue el portal. Aquí está lo que el agente necesita desde el primer día.
 
 ## 1. Dos puertas de entrada
 
