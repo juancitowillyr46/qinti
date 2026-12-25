@@ -63,7 +63,7 @@ Solo lo que puede romperse en silencio (`docs/testing.md`): PostgreSQL real con 
   8. Nada usa `service_role` ni `bypassrls`: el agente se conecta como `app_agent` y el portal, cuando llegue, como `app_api`.
   9. Los destinatarios los decide el código, nunca el modelo.
   10. Los botones se validan de nuevo: rol, negocio y estado.
-- Si el cambio toca seguridad, aislamiento, dinero o datos personales, se dice en el PR y se pide la revisión del fundador.
+- Si el cambio toca seguridad, aislamiento, dinero o datos personales, se dice en la sección "Para el fundador" del PR y en el informe. El PR se fusiona igual cuando el CI pasa, y el fundador lo revisa después; si algo no le convence, se corrige en un PR nuevo (decisión del fundador, 2026-12-24). El hito 9 sí espera su visto bueno, porque usa números reales.
 
 ## Comandos
 
