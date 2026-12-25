@@ -70,6 +70,7 @@ dotnet build apps/api/Qinti.slnx
 dotnet test  apps/api/Qinti.slnx
 dotnet format apps/api/Qinti.slnx --verify-no-changes
 dotnet run --project apps/api/src/Qinti.Api       # http://localhost:5070: /health y, en Development, /scalar
+ollama pull qwen2.5:7b   # el modelo del agente (sección Model de appsettings.json); Ollama escucha en http://localhost:11434
 dotnet run --project apps/api/src/Qinti.Console   # escribe como cualquier número a un negocio de prueba: /numero, /negocio, /salir
 UPDATE_OPENAPI=1 dotnet test apps/api/Qinti.slnx --filter OpenApiContract   # regenera openapi/v1.json
 corepack pnpm db:start   # Supabase local; antes, apague el de la academia

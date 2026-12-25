@@ -15,6 +15,7 @@ public sealed class Conversation : ITenantEntity
     public required string Phone { get; set; }
     public Guid? CustomerId { get; set; }
     public ConversationStatus Status { get; set; } = ConversationStatus.Active;
+    public string? Draft { get; set; }
     public DateTimeOffset LastInboundAt { get; set; }
     public DateTimeOffset LastActivityAt { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
@@ -53,6 +54,7 @@ public sealed class ConversationConfiguration : IEntityTypeConfiguration<Convers
             .IsUnique()
             .HasFilter(Check.Is("status", ConversationStatus.Active))
             .HasDatabaseName("ux_conversations_one_active_per_phone");
+        builder.Property(x => x.Draft).HasColumnType("jsonb");
         builder.Property(x => x.CreatedAt).HasDefaultValueSql("now()");
         builder.Property(x => x.UpdatedAt).HasDefaultValueSql("now()");
     }

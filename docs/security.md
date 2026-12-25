@@ -1,6 +1,6 @@
 # Seguridad
 
-Estado: diseño para la v0.1 (2026-12-24). Desde el hito 2 existen en el código `resolve_channel`, el filtro `Tenant` con sus interceptores (B4) y RLS con el rol `app_agent` (B5). Desde el hito 3, la entrada del simulador, el trabajador que responde en segundo plano y dos funciones más que leen antes de saber el negocio (sección 2). El detalle multi-tenant del portal web (invitaciones, validación del JWT con JWKS, auditoría) se define cuando llegue el portal. Aquí está lo que el agente necesita desde el primer día.
+Estado: diseño para la v0.1 (2026-12-24). Desde el hito 2 existen en el código `resolve_channel`, el filtro `Tenant` con sus interceptores (B4) y RLS con el rol `app_agent` (B5). Desde el hito 3, la entrada del simulador, el trabajador que responde en segundo plano y dos funciones más que leen antes de saber el negocio (sección 2). Desde el hito 4, los pasos 10 a 15 con el cliente: sus tres funciones (`set_item`, `set_modality` y `set_customer`), el tope de llamadas al modelo y `ClaimCheck`. El detalle multi-tenant del portal web (invitaciones, validación del JWT con JWKS, auditoría) se define cuando llegue el portal. Aquí está lo que el agente necesita desde el primer día.
 
 ## 1. Dos puertas de entrada
 

@@ -25,6 +25,8 @@ public sealed record OutboundMessage(
     public const int MaxInteractiveTextLength = 1024;
     public const int MaxButtons = 3;
 
+    public static OutboundMessage TextOnly(string to, string text, DateTimeOffset createdAt) => new(Guid.CreateVersion7(), to, text, Buttons: null, List: null, createdAt);
+
     /// <summary>What the person reads, with WhatsApp's format (*bold*).</summary>
     public string Text { get; } = WhatsAppLimit.Check(Text, Buttons is null && List is null ? MaxTextLength : MaxInteractiveTextLength);
 

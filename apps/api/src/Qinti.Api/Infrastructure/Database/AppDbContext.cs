@@ -25,6 +25,18 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, TenantC
 
     public DbSet<Message> Messages => Set<Message>();
 
+    public DbSet<Dish> Dishes => Set<Dish>();
+
+    public DbSet<DailyMenu> DailyMenus => Set<DailyMenu>();
+
+    public DbSet<MenuOffer> MenuOffers => Set<MenuOffer>();
+
+    public DbSet<MenuOfferOption> MenuOfferOptions => Set<MenuOfferOption>();
+
+    public DbSet<ToolCall> ToolCalls => Set<ToolCall>();
+
+    public DbSet<ModelCall> ModelCalls => Set<ModelCall>();
+
     internal Guid? CurrentTenantId => tenantContext.TenantId;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

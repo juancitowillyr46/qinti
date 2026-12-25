@@ -29,7 +29,10 @@ internal static class SimulatorApi
     }
 
     // Waits until every message of the number is answered (docs/testing.md 5) and returns its chat as "IN text" and "OUT text".
-    public static async Task<string[]> ChatWhenAnsweredAsync(this HttpClient api, Guid channelId, string phone)
+    public static async Task<string[]> ChatWhenAnsweredAsync(this HttpClient api, Guid channelId, string phone) =>
+        [.. (await api.MessagesWhenAnsweredAsync(channelId, phone)).Select(m => $"{m.GetProperty("direction").GetString()} {m.GetProperty("text").GetString()}")];
+
+    public static async Task<JsonElement[]> MessagesWhenAnsweredAsync(this HttpClient api, Guid channelId, string phone)
     {
         var history = new Uri($"/api/v1/simulator/messages?channelId={channelId}&phone={Uri.EscapeDataString(phone)}", UriKind.Relative);
         DateTime deadline = DateTime.UtcNow + MaxWait;
@@ -40,7 +43,7 @@ internal static class SimulatorApi
             if (answered || DateTime.UtcNow > deadline)
             {
                 Assert.True(answered, $"The messages were not answered within {MaxWait.TotalSeconds} seconds.");
-                return [.. items.Select(m => $"{m.GetProperty("direction").GetString()} {m.GetProperty("text").GetString()}")];
+                return items;
             }
 
             await Task.Delay(TimeSpan.FromMilliseconds(50));
