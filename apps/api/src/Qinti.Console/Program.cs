@@ -41,7 +41,7 @@ if (args is ["evals", ..])
 {
     if (args is not ["evals", string model])
     {
-        Console.WriteLine("Escriba el modelo que usa la API, por ejemplo: dotnet run --project apps/api/src/Qinti.Console -- evals qwen2.5:7b");
+        Console.WriteLine("Escriba el modelo que usa la API, por ejemplo: dotnet run --project apps/api/src/Qinti.Console -- evals qwen3.5:4b");
         return 1;
     }
 

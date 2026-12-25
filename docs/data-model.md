@@ -187,7 +187,7 @@ La ventana de 24 horas **también vale para la caja y el domiciliario**: si no h
 | Campo | Tipo y regla | Descripción | Ejemplo |
 |---|---|---|---|
 | `message_id` | uuid | | |
-| `model` | text | | qwen2.5:7b (hoy); claude-haiku-5-5 (enero) |
+| `model` | text | | qwen3.5:4b (hoy); claude-haiku-5-5 (enero) |
 | `input_tokens`, `output_tokens` | integer | Costo por negocio, base para los planes | 1840, 96 |
 | `duration_ms` | integer | | 34000 (Ollama en CPU) |
 

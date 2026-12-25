@@ -92,7 +92,7 @@ Listo cuando hay informe de los dos modelos. Con este hito termina la consola.
 - [x] Las 20 conversaciones, ficticias y de usted: domicilio y recoger, los tres medios de pago, plato ambiguo, plato que no está y cambio de idea.
 - [x] Modo de la consola que las corre y deja el informe: pedidos correctos, inventos, mensajes por pedido y tiempo por mensaje.
 - [x] Correrlas con `qwen2.5:7b` y con `qwen3.5:4b` (cerca de una hora cada corrida) y ajustar el agente donde falle, en dos rondas como máximo y sin debilitar las pruebas.
-- [x] Anotar aquí si se llegó al mínimo de 16 de 20 sin inventos. **Se llegó con `qwen3.5:4b`**, justo en el mínimo: 16 de 20 en la tercera corrida, el 2026-12-25. `qwen2.5:7b` quedó en 13. El detalle está en `apps/api/evals/README.md`.
+- [x] Anotar aquí si se llegó al mínimo de 16 de 20 sin inventos. **Se llegó con `qwen3.5:4b`**, justo en el mínimo: 16 de 20 en la tercera corrida, el 2026-12-25. `qwen2.5:7b` quedó en 13. El detalle está en `apps/api/evals/README.md`. Desde ese día, `qwen3.5:4b` es el modelo por defecto de la API (decisión del fundador).
 
 ### Hito 7: caja, domiciliario y dueño (`feat/agent-roles`)
 Listo cuando pasa la prueba de punta a punta y el pedido queda entregado, con $17.000.
