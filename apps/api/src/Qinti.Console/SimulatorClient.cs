@@ -22,11 +22,18 @@ internal sealed class SimulatorClient(Uri baseAddress) : IDisposable
         return channels?.Items ?? [];
     }
 
-    // Returns null when the message was accepted, or what the API objected.
-    public async Task<string?> SendAsync(Guid channelId, string from, string text)
+    // Each one returns null when the message was accepted, or what the API objected.
+    public Task<string?> SendTextAsync(Guid channelId, string from, string text) => SendAsync(channelId, from, "TEXT", null, text, null);
+
+    public Task<string?> TapAsync(Guid channelId, string from, OutboundButton button) =>
+        SendAsync(channelId, from, "BUTTON_REPLY", button.Id, button.Title, null);
+
+    public Task<string?> SendImageAsync(Guid channelId, string from, byte[] image) => SendAsync(channelId, from, "IMAGE", null, null, image);
+
+    private async Task<string?> SendAsync(Guid channelId, string from, string type, string? buttonId, string? text, byte[]? image)
     {
         using var timeout = new CancellationTokenSource(RequestTimeout);
-        var message = new { channelId, from, externalId = $"console-{Guid.NewGuid():N}", type = "TEXT", buttonId = (string?)null, text };
+        var message = new { channelId, from, externalId = $"console-{Guid.NewGuid():N}", type, buttonId, text, image };
         using HttpResponseMessage response = await _http.PostAsJsonAsync(new Uri("api/v1/simulator/messages", UriKind.Relative), message, Json, timeout.Token);
         if (response.IsSuccessStatusCode)
         {

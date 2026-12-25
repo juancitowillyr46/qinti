@@ -220,7 +220,7 @@ Los endpoints del simulador **solo existen en `Development`** y **solo aceptan c
 }
 ```
 
-- `type` puede ser `TEXT`, `BUTTON_REPLY`, `LIST_REPLY` o `IMAGE`. La imagen va en base64, con un máximo de 5 MB.
+- `type` puede ser `TEXT`, `BUTTON_REPLY`, `LIST_REPLY` o `IMAGE`. La imagen va en el campo `image`, en base64: un JPEG o un PNG de hasta 5 MB.
 - `externalId` lo genera el simulador y cumple el papel del `wamid` de WhatsApp. Si se hace doble clic, el mensaje no se procesa dos veces, y se reutiliza la misma protección contra duplicados del webhook.
 
 **202 Accepted:**

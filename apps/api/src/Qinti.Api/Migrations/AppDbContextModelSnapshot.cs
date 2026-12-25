@@ -509,6 +509,10 @@ namespace Qinti.Api.Migrations
                         .HasColumnType("text")
                         .HasColumnName("kind");
 
+                    b.Property<byte[]>("Media")
+                        .HasColumnType("bytea")
+                        .HasColumnName("media");
+
                     b.Property<string>("Payload")
                         .HasColumnType("jsonb")
                         .HasColumnName("payload");
@@ -614,6 +618,311 @@ namespace Qinti.Api.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Qinti.Api.Infrastructure.Database.Order", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Address")
+                        .HasColumnType("text")
+                        .HasColumnName("address");
+
+                    b.Property<DateTimeOffset?>("ConfirmedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("confirmed_at");
+
+                    b.Property<Guid>("ConversationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("conversation_id");
+
+                    b.Property<Guid?>("CourierMemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("courier_member_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_id");
+
+                    b.Property<string>("CustomerName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("customer_name");
+
+                    b.Property<DateTimeOffset?>("DeliveredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("delivered_at");
+
+                    b.Property<int>("DeliveryFee")
+                        .HasColumnType("integer")
+                        .HasColumnName("delivery_fee");
+
+                    b.Property<string>("Modality")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("modality");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer")
+                        .HasColumnName("number");
+
+                    b.Property<DateTimeOffset?>("PaidAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("paid_at");
+
+                    b.Property<string>("PaymentMethod")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("payment_method");
+
+                    b.Property<DateOnly>("ServiceDate")
+                        .HasColumnType("date")
+                        .HasColumnName("service_date");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<int>("Subtotal")
+                        .HasColumnType("integer")
+                        .HasColumnName("subtotal");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<int>("Total")
+                        .HasColumnType("integer")
+                        .HasColumnName("total");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.HasKey("Id")
+                        .HasName("pk_orders");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_orders_tenant_id_id");
+
+                    b.HasIndex("TenantId", "ConversationId")
+                        .HasDatabaseName("ix_orders_tenant_id_conversation_id");
+
+                    b.HasIndex("TenantId", "CourierMemberId")
+                        .HasDatabaseName("ix_orders_tenant_id_courier_member_id");
+
+                    b.HasIndex("TenantId", "CustomerId")
+                        .HasDatabaseName("ix_orders_tenant_id_customer_id");
+
+                    b.HasIndex("TenantId", "ServiceDate", "Number")
+                        .IsUnique()
+                        .HasDatabaseName("ix_orders_tenant_id_service_date_number");
+
+                    b.ToTable("orders", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_orders_address", "address is not null or not (modality = 'DELIVERY')");
+
+                            t.HasCheckConstraint("ck_orders_amounts", "subtotal >= 0 and delivery_fee >= 0 and total = subtotal + delivery_fee");
+
+                            t.HasCheckConstraint("ck_orders_modality", "modality in ('DELIVERY', 'PICKUP')");
+
+                            t.HasCheckConstraint("ck_orders_number", "number > 0");
+
+                            t.HasCheckConstraint("ck_orders_payment_method", "payment_method in ('NEQUI', 'BANCOLOMBIA', 'CASH')");
+
+                            t.HasCheckConstraint("ck_orders_status", "status in ('PENDING_PAYMENT', 'IN_PREPARATION', 'READY', 'OUT_FOR_DELIVERY', 'DELIVERED', 'CANCELLED', 'EXPIRED')");
+                        });
+                });
+
+            modelBuilder.Entity("Qinti.Api.Infrastructure.Database.OrderCounter", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateOnly>("ServiceDate")
+                        .HasColumnType("date")
+                        .HasColumnName("service_date");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<int>("LastNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("last_number");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.HasKey("TenantId", "ServiceDate")
+                        .HasName("pk_order_counters");
+
+                    b.ToTable("order_counters", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_order_counters_last_number", "last_number > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Qinti.Api.Infrastructure.Database.OrderItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<int>("ExtraPrice")
+                        .HasColumnType("integer")
+                        .HasColumnName("extra_price");
+
+                    b.Property<int>("LineTotal")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("integer")
+                        .HasColumnName("line_total")
+                        .HasComputedColumnSql("(unit_price + extra_price) * quantity", true);
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text")
+                        .HasColumnName("notes");
+
+                    b.Property<string>("OfferName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("offer_name");
+
+                    b.Property<Guid>("OptionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("option_id");
+
+                    b.Property<string>("OptionName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("option_name");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer")
+                        .HasColumnName("quantity");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<int>("UnitPrice")
+                        .HasColumnType("integer")
+                        .HasColumnName("unit_price");
+
+                    b.HasKey("Id")
+                        .HasName("pk_order_items");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_order_items_tenant_id_id");
+
+                    b.HasIndex("TenantId", "OptionId")
+                        .HasDatabaseName("ix_order_items_tenant_id_option_id");
+
+                    b.HasIndex("TenantId", "OrderId")
+                        .HasDatabaseName("ix_order_items_tenant_id_order_id");
+
+                    b.ToTable("order_items", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_order_items_prices", "unit_price >= 0 and extra_price >= 0");
+
+                            t.HasCheckConstraint("ck_order_items_quantity", "quantity > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Qinti.Api.Infrastructure.Database.OrderStatusChange", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("ChangedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("changed_at");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid?>("MemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("member_id");
+
+                    b.Property<Guid?>("MessageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("message_id");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("source");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_order_status_history");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_order_status_history_tenant_id_id");
+
+                    b.HasIndex("TenantId", "MemberId")
+                        .HasDatabaseName("ix_order_status_history_tenant_id_member_id");
+
+                    b.HasIndex("TenantId", "MessageId")
+                        .HasDatabaseName("ix_order_status_history_tenant_id_message_id");
+
+                    b.HasIndex("TenantId", "OrderId")
+                        .HasDatabaseName("ix_order_status_history_tenant_id_order_id");
+
+                    b.ToTable("order_status_history", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_order_status_history_source", "source in ('AGENT', 'MEMBER', 'SYSTEM')");
+
+                            t.HasCheckConstraint("ck_order_status_history_status", "status in ('PENDING_PAYMENT', 'IN_PREPARATION', 'READY', 'OUT_FOR_DELIVERY', 'DELIVERED', 'CANCELLED', 'EXPIRED')");
+                        });
+                });
+
             modelBuilder.Entity("Qinti.Api.Infrastructure.Database.PaymentMethod", b =>
                 {
                     b.Property<Guid>("Id")
@@ -676,7 +985,73 @@ namespace Qinti.Api.Migrations
                         {
                             t.HasCheckConstraint("ck_payment_methods_account_type", "account_type in ('SAVINGS', 'CHECKING')");
 
+                            t.HasCheckConstraint("ck_payment_methods_bank_account_type", "account_type is not null or not (kind = 'BANCOLOMBIA')");
+
                             t.HasCheckConstraint("ck_payment_methods_kind", "kind in ('NEQUI', 'BANCOLOMBIA', 'CASH')");
+
+                            t.HasCheckConstraint("ck_payment_methods_transfer_account", "kind = 'CASH' or (account_number is not null and holder_name is not null)");
+                        });
+                });
+
+            modelBuilder.Entity("Qinti.Api.Infrastructure.Database.PaymentReceipt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("content");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid>("MessageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("message_id");
+
+                    b.Property<string>("MimeType")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("mime_type");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
+                    b.Property<int>("SizeBytes")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("integer")
+                        .HasColumnName("size_bytes")
+                        .HasComputedColumnSql("octet_length(content)", true);
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_payment_receipts");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_payment_receipts_tenant_id_id");
+
+                    b.HasIndex("TenantId", "MessageId")
+                        .HasDatabaseName("ix_payment_receipts_tenant_id_message_id");
+
+                    b.HasIndex("TenantId", "OrderId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payment_receipts_tenant_id_order_id");
+
+                    b.ToTable("payment_receipts", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_payment_receipts_mime_type", "mime_type in ('image/jpeg', 'image/png')");
+
+                            t.HasCheckConstraint("ck_payment_receipts_size_bytes", "size_bytes between 1 and 5242880");
                         });
                 });
 
@@ -1047,6 +1422,107 @@ namespace Qinti.Api.Migrations
                         .HasConstraintName("fk_model_calls_messages_tenant_id_message_id");
                 });
 
+            modelBuilder.Entity("Qinti.Api.Infrastructure.Database.Order", b =>
+                {
+                    b.HasOne("Qinti.Api.Infrastructure.Database.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_orders_tenants_tenant_id");
+
+                    b.HasOne("Qinti.Api.Infrastructure.Database.Conversation", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ConversationId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_orders_conversations_tenant_id_conversation_id");
+
+                    b.HasOne("Qinti.Api.Infrastructure.Database.TenantMember", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "CourierMemberId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_orders_tenant_members_tenant_id_courier_member_id");
+
+                    b.HasOne("Qinti.Api.Infrastructure.Database.Customer", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "CustomerId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_orders_customers_tenant_id_customer_id");
+                });
+
+            modelBuilder.Entity("Qinti.Api.Infrastructure.Database.OrderCounter", b =>
+                {
+                    b.HasOne("Qinti.Api.Infrastructure.Database.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_order_counters_tenants_tenant_id");
+                });
+
+            modelBuilder.Entity("Qinti.Api.Infrastructure.Database.OrderItem", b =>
+                {
+                    b.HasOne("Qinti.Api.Infrastructure.Database.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_order_items_tenants_tenant_id");
+
+                    b.HasOne("Qinti.Api.Infrastructure.Database.MenuOfferOption", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "OptionId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_order_items_menu_offer_options_tenant_id_option_id");
+
+                    b.HasOne("Qinti.Api.Infrastructure.Database.Order", null)
+                        .WithMany("Items")
+                        .HasForeignKey("TenantId", "OrderId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_order_items_orders_tenant_id_order_id");
+                });
+
+            modelBuilder.Entity("Qinti.Api.Infrastructure.Database.OrderStatusChange", b =>
+                {
+                    b.HasOne("Qinti.Api.Infrastructure.Database.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_order_status_history_tenants_tenant_id");
+
+                    b.HasOne("Qinti.Api.Infrastructure.Database.TenantMember", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "MemberId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_order_status_history_tenant_members_tenant_id_member_id");
+
+                    b.HasOne("Qinti.Api.Infrastructure.Database.Message", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "MessageId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_order_status_history_messages_tenant_id_message_id");
+
+                    b.HasOne("Qinti.Api.Infrastructure.Database.Order", null)
+                        .WithMany("History")
+                        .HasForeignKey("TenantId", "OrderId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_order_status_history_orders_tenant_id_order_id");
+                });
+
             modelBuilder.Entity("Qinti.Api.Infrastructure.Database.PaymentMethod", b =>
                 {
                     b.HasOne("Qinti.Api.Infrastructure.Database.Tenant", null)
@@ -1055,6 +1531,32 @@ namespace Qinti.Api.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_payment_methods_tenants_tenant_id");
+                });
+
+            modelBuilder.Entity("Qinti.Api.Infrastructure.Database.PaymentReceipt", b =>
+                {
+                    b.HasOne("Qinti.Api.Infrastructure.Database.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_payment_receipts_tenants_tenant_id");
+
+                    b.HasOne("Qinti.Api.Infrastructure.Database.Message", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "MessageId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_payment_receipts_messages_tenant_id_message_id");
+
+                    b.HasOne("Qinti.Api.Infrastructure.Database.Order", null)
+                        .WithOne("Receipt")
+                        .HasForeignKey("Qinti.Api.Infrastructure.Database.PaymentReceipt", "TenantId", "OrderId")
+                        .HasPrincipalKey("Qinti.Api.Infrastructure.Database.Order", "TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_payment_receipts_orders_tenant_id_order_id");
                 });
 
             modelBuilder.Entity("Qinti.Api.Infrastructure.Database.TenantMember", b =>
@@ -1119,6 +1621,15 @@ namespace Qinti.Api.Migrations
             modelBuilder.Entity("Qinti.Api.Infrastructure.Database.MenuOffer", b =>
                 {
                     b.Navigation("Options");
+                });
+
+            modelBuilder.Entity("Qinti.Api.Infrastructure.Database.Order", b =>
+                {
+                    b.Navigation("History");
+
+                    b.Navigation("Items");
+
+                    b.Navigation("Receipt");
                 });
 
             modelBuilder.Entity("Qinti.Api.Infrastructure.Database.TenantMember", b =>

@@ -12,27 +12,31 @@ namespace Qinti.Api.Agent;
 
 // Steps 10 to 15 of docs/security.md 3 for a customer: the model reads the history, today's menu and the state of the
 // order, and asks for the customer's functions; the code owns the draft, the prices and the summary (docs/architecture.md 6).
+// The buttons, the images, a plain "cancele" and the questions about the status need no model: the code answers them.
 internal sealed partial class CustomerAgent(
     AppDbContext db, ModelClient model, TimeProvider clock, IOptions<AgentOptions> options, ILogger<CustomerAgent> logger)
 {
-    private const string NoMenuToday = "Hoy todavía no tenemos el menú del día. Por favor escríbanos un poco más tarde.";
-    private const string ClosedForToday = "Por hoy ya no recibimos más pedidos. Gracias por escribirnos.";
-    private const string Cancelled = "Listo, cancelé su pedido. Si desea pedir algo más, aquí estamos.";
-    private const string NothingToCancel = "No tiene un pedido en curso. Si desea pedir algo, cuéntenos.";
     private const string NotUnderstood = "Perdone, no pude completar eso. ¿Me lo dice con otras palabras?";
     private const string SummaryShown = "[El sistema mostró el resumen del pedido con los botones de pago.]";
+    private const string ImageSent = "[El cliente envió una imagen.]";
     private const string AutomaticAssistant = "asistente automático";
 
     public async Task<CustomerTurn> AnswerAsync(Conversation conversation, Message message, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(conversation);
         ArgumentNullException.ThrowIfNull(message);
-        if (message.Kind != MessageKind.Text)
+        return message.Kind switch
         {
-            return CustomerTurn.Silent; // TODO PLAN.md hito 5: the payment buttons
-        }
+            MessageKind.Text => await AnswerTextAsync(conversation, message, ct),
+            MessageKind.ButtonReply when PaymentButtons.Tapped(message.ReadPayload().ButtonId) is { } payment => CustomerTurn.Do(new ConfirmOrder(payment)),
+            MessageKind.Image => CustomerTurn.Do(new TakeReceipt()),
+            _ => CustomerTurn.Silent,
+        };
+    }
 
-        Business business = await db.Tenants.Select(t => new Business(t.Name, t.Timezone, t.DeliveryFee)).SingleAsync(ct);
+    private async Task<CustomerTurn> AnswerTextAsync(Conversation conversation, Message message, CancellationToken ct)
+    {
+        Business business = await db.Tenants.ReadBusinessAsync(ct);
         CustomerTurn turn = await ReplyAsync(conversation, message, business, ct);
         return Spanish.AsksIfAPersonAnswers(message.Body!) ? SayWhoAnswers(conversation, turn, business.Name) : turn;
     }
@@ -44,20 +48,27 @@ internal sealed partial class CustomerAgent(
         if (Spanish.IsPlainCancel(text))
         {
             return draft.Items.Count > 0
-                ? CustomerTurn.Say(Reply(conversation, Cancelled), draft.WithoutOrder().ToJson())
-                : CustomerTurn.Say(Reply(conversation, NothingToCancel));
+                ? CustomerTurn.Say(Reply(conversation, OrderReplies.Cancelled), draft.WithoutOrder().ToJson())
+                : CustomerTurn.Do(new CancelOrder());
         }
 
         DateTimeOffset now = clock.GetUtcNow();
-        TodaysMenu? menu = await db.FindPublishedMenuAsync(ServiceDay.Of(now, business.Timezone), ct);
-        if (menu is null || now > menu.OrdersUntil || menu.Offers.Count == 0)
+        DateOnly today = business.Today(now);
+        if (draft.Items.Count == 0 && Spanish.AsksOrderStatus(text)
+            && OrderReplies.Status(await db.Orders.ListTodaysOrdersAsync(conversation.Id, today, ct)) is { } status)
         {
-            return CustomerTurn.Say(Reply(conversation, menu is null ? NoMenuToday : ClosedForToday));
+            return CustomerTurn.Say(Reply(conversation, status));
+        }
+
+        TodaysMenu? menu = await db.FindPublishedMenuAsync(today, ct);
+        if (OrderReplies.IsClosed(menu, now, out string? closed))
+        {
+            return CustomerTurn.Say(Reply(conversation, closed));
         }
 
         var catalog = new MenuCatalog(menu);
         History history = await HistoryAsync(message, ct);
-        var turn = new CustomerTurnState(catalog, business.DeliveryFee, OnTodaysMenu(draft, catalog), $"{history.CustomerSaid} {text}", history.LastReply);
+        var turn = new CustomerTurnState(catalog, business.DeliveryFee, draft.OnMenu(catalog), $"{history.CustomerSaid} {text}", history.LastReply);
         string ordersUntil = TimeZoneInfo.ConvertTime(menu.OrdersUntil, TimeZoneInfo.FindSystemTimeZoneById(business.Timezone))
             .ToString("HH:mm", CultureInfo.InvariantCulture);
         List<ChatMessage> messages =
@@ -171,10 +182,8 @@ internal sealed partial class CustomerAgent(
         OrderDraft draft = turn.Draft;
         if (priced.HasNewSummary)
         {
-            string summary = priced.Summary()!;
-            List<PaymentKind> methods = await db.PaymentMethods.Where(p => p.IsEnabled).OrderBy(p => p.SortOrder).Select(p => p.Kind).ToListAsync(ct);
-            replies.Add(new OutboundMessage(Guid.CreateVersion7(), conversation.Phone, summary, priced.PaymentButtons(methods), List: null, After(replies)));
-            draft = draft with { ShownSummary = summary };
+            replies.Add(priced.SummaryMessage(conversation.Phone, await db.PaymentMethods.ListEnabledKindsAsync(ct), After(replies)));
+            draft = draft with { ShownSummary = priced.Summary() };
         }
 
         return new CustomerTurn(replies, draft.ToJson(), toolCalls, modelCalls);
@@ -195,7 +204,7 @@ internal sealed partial class CustomerAgent(
                 && (m.Direction == MessageDirection.Out || m.Status != MessageStatus.Pending))
             .OrderByDescending(m => m.CreatedAt).ThenByDescending(m => m.Id)
             .Take(options.Value.HistoryMessages)
-            .Select(m => new PastMessage(m.CreatedAt, m.Direction, m.Body ?? ""))
+            .Select(m => new PastMessage(m.CreatedAt, m.Direction, m.Kind == MessageKind.Image ? ImageSent : m.Body ?? ""))
             .ToListAsync(ct);
         previous.Reverse();
         if (previous.Count == 0)
@@ -220,10 +229,6 @@ internal sealed partial class CustomerAgent(
             previous.LastOrDefault(m => m.Direction == MessageDirection.Out)?.Body);
     }
 
-    // A draft from another day, or with a dish that ran out, keeps only what can still be sold.
-    private static OrderDraft OnTodaysMenu(OrderDraft draft, MenuCatalog menu) =>
-        draft with { Items = [.. draft.Items.Where(item => menu.FindOption(item.OptionId) is not null)] };
-
     private OutboundMessage Reply(Conversation conversation, string text) => OutboundMessage.TextOnly(conversation.Phone, text, clock.GetUtcNow());
 
     // A second reply of the same turn goes a millisecond later, so the chat keeps their order.
@@ -235,8 +240,6 @@ internal sealed partial class CustomerAgent(
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "The model gave no valid reply to message {MessageId}; the customer is asked to say it again")]
     private static partial void LogNotUnderstood(ILogger logger, Guid messageId);
-
-    private sealed record Business(string Name, string Timezone, int DeliveryFee);
 
     private sealed record History(IReadOnlyList<ChatMessage> Messages, string CustomerSaid, string? LastReply);
 

@@ -10,27 +10,24 @@ internal static class SimulatorApi
     private static readonly TimeSpan MaxWait = TimeSpan.FromSeconds(5);
 
     public static Task<HttpResponseMessage> PostMessageAsync(this HttpClient api, Guid channelId, string from, string text, string? externalId = null) =>
-        api.PostAsJsonAsync(new Uri("/api/v1/simulator/messages", UriKind.Relative), new
-        {
-            channelId,
-            from,
-            externalId = externalId ?? $"sim-{Guid.NewGuid():N}",
-            type = "TEXT",
-            buttonId = (string?)null,
-            text,
-        });
+        api.PostAsync(new { channelId, from, externalId = externalId ?? NewExternalId(), type = "TEXT", text });
 
-    public static async Task<JsonElement> SendAsync(this HttpClient api, Guid channelId, string from, string text, string? externalId = null)
-    {
-        using HttpResponseMessage response = await api.PostMessageAsync(channelId, from, text, externalId);
-        string body = await response.Content.ReadAsStringAsync();
-        Assert.True(response.StatusCode == HttpStatusCode.Accepted, $"Expected 202 but got {response.StatusCode}: {body}");
-        return JsonSerializer.Deserialize<JsonElement>(body);
-    }
+    public static async Task<JsonElement> SendAsync(this HttpClient api, Guid channelId, string from, string text, string? externalId = null) =>
+        await AcceptedAsync(await api.PostMessageAsync(channelId, from, text, externalId));
 
-    // Waits until every message of the number is answered (docs/testing.md 5) and returns its chat as "IN text" and "OUT text".
+    public static async Task<JsonElement> TapAsync(this HttpClient api, Guid channelId, string from, string buttonId, string title) =>
+        await AcceptedAsync(await api.PostAsync(new { channelId, from, externalId = NewExternalId(), type = "BUTTON_REPLY", buttonId, text = title }));
+
+    public static async Task<JsonElement> SendImageAsync(this HttpClient api, Guid channelId, string from, byte[] image) =>
+        await AcceptedAsync(await api.PostAsync(new { channelId, from, externalId = NewExternalId(), type = "IMAGE", image }));
+
+    // Waits until every message of the number is answered (docs/testing.md 5) and returns its chat as "IN text" and "OUT text";
+    // a photo without a caption shows as "IN IMAGE".
     public static async Task<string[]> ChatWhenAnsweredAsync(this HttpClient api, Guid channelId, string phone) =>
-        [.. (await api.MessagesWhenAnsweredAsync(channelId, phone)).Select(m => $"{m.GetProperty("direction").GetString()} {m.GetProperty("text").GetString()}")];
+    [
+        .. (await api.MessagesWhenAnsweredAsync(channelId, phone))
+            .Select(m => $"{m.GetProperty("direction").GetString()} {m.GetProperty("text").GetString() ?? m.GetProperty("kind").GetString()}"),
+    ];
 
     public static async Task<JsonElement[]> MessagesWhenAnsweredAsync(this HttpClient api, Guid channelId, string phone)
     {
@@ -49,4 +46,19 @@ internal static class SimulatorApi
             await Task.Delay(TimeSpan.FromMilliseconds(50));
         }
     }
+
+    private static Task<HttpResponseMessage> PostAsync(this HttpClient api, object message) =>
+        api.PostAsJsonAsync(new Uri("/api/v1/simulator/messages", UriKind.Relative), message);
+
+    private static async Task<JsonElement> AcceptedAsync(HttpResponseMessage response)
+    {
+        using (response)
+        {
+            string body = await response.Content.ReadAsStringAsync();
+            Assert.True(response.StatusCode == HttpStatusCode.Accepted, $"Expected 202 but got {response.StatusCode}: {body}");
+            return JsonSerializer.Deserialize<JsonElement>(body);
+        }
+    }
+
+    private static string NewExternalId() => $"sim-{Guid.NewGuid():N}";
 }

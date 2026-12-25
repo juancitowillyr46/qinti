@@ -1,6 +1,6 @@
 # Modelo de datos
 
-Estado: diseño para la v0.1 (2026-12-24). Son 19 tablas. Las cinco de "Negocio y acceso" existen desde el hito 2 (migración `InitialTenancy`). Las tres de "Clientes y conversaciones" (`customers`, `conversations` y `messages`) existen desde el hito 3 (migración `Conversations`), salvo `messages.order_id`, que llega con `orders` (hito 5). Las cuatro del menú del día, `tool_calls`, `model_calls` y la columna `conversations.draft` existen desde el hito 4 (migración `TakeOrder`). Las demás tablas llegan con sus hitos.
+Estado: diseño para la v0.1 (2026-12-24). Son 19 tablas. Las cinco de "Negocio y acceso" existen desde el hito 2 (migración `InitialTenancy`). Las tres de "Clientes y conversaciones" (`customers`, `conversations` y `messages`) existen desde el hito 3 (migración `Conversations`), salvo `messages.order_id`, que llega con la comanda a la caja (hito 7). Las cuatro del menú del día, `tool_calls`, `model_calls` y la columna `conversations.draft` existen desde el hito 4 (migración `TakeOrder`). Las cinco de "Pedidos" y la columna `messages.media` existen desde el hito 5 (migración `ConfirmOrder`). Las demás tablas llegan con sus hitos.
 
 Todo el documento usa un mismo ejemplo ficticio, el de la demo: **Comedor Doña Rosa, viernes 15 de enero de 2027, pedido #17 de Sofía Castro, a domicilio y en efectivo.** Todos los números de teléfono y de cuenta son ficticios.
 
@@ -79,9 +79,9 @@ tenants ─┬─ tenant_members ── member_roles
 | Campo | Tipo y regla | Descripción | Ejemplo |
 |---|---|---|---|
 | `kind` | NEQUI, BANCOLOMBIA, CASH | | NEQUI |
-| `account_number` | text opcional | Para las instrucciones de pago | 300 000 0000 |
-| `account_type` | SAVINGS, CHECKING, opcional | Solo para bancos | Bancolombia: SAVINGS |
-| `holder_name` | text opcional | | Comedor Doña Rosa |
+| `account_number` | text, obligatorio salvo en CASH | Para las instrucciones de pago | 300 000 0000 |
+| `account_type` | SAVINGS, CHECKING; obligatorio en BANCOLOMBIA | Solo para bancos | Bancolombia: SAVINGS |
+| `holder_name` | text, obligatorio salvo en CASH | | Comedor Doña Rosa |
 | `is_enabled`, `sort_order` | boolean, integer | Qué botones salen y en qué orden | true, 1 |
 
 ### Menú del día
@@ -166,6 +166,7 @@ La ventana de 24 horas **también vale para la caja y el domiciliario**: si no h
 | `kind` | TEXT, BUTTON_REPLY, LIST_REPLY, IMAGE, DOCUMENT, INTERACTIVE, UNSUPPORTED | | BUTTON_REPLY |
 | `body` | text opcional | Texto visible | Efectivo al recibir |
 | `payload` | jsonb opcional | Id del botón, botones enviados, id de la imagen | {"buttonId":"pay:cash"} |
+| `media` | bytea opcional | La imagen que mandó la persona, solo hasta responder el mensaje: un comprobante pasa a `payment_receipts` y lo demás se borra | (vacía después de responder) |
 | `external_id` | text, único por negocio | `wamid` de Meta o id del simulador; descarta duplicados. Es único por negocio y no en todo el sistema: con RLS, un choque con el id de otro negocio no se podría resolver y además lo delataría | wamid.HBgM… |
 | `order_id` | uuid opcional | Pedido al que se refiere: la comanda o el botón Listo | #17 |
 | `status` | Entrada: PENDING, PROCESSED, FAILED, IGNORED. Salida: SENT, DELIVERED, READ, FAILED | Bandeja de entrada y estado del envío | PROCESSED |
@@ -242,9 +243,9 @@ La ventana de 24 horas **también vale para la caja y el domiciliario**: si no h
 
 | Campo | Tipo y regla | Descripción | Ejemplo |
 |---|---|---|---|
-| `order_id`, `message_id` | uuid | El pedido y el mensaje con la imagen | #18, pagado con Nequi |
-| `storage_path` | text | Bucket **privado** de Supabase Storage | receipts/…/2027-01-15/18.jpg |
-| `mime_type`, `size_bytes` | text, integer | Solo image/jpeg o image/png, con tamaño máximo | image/jpeg, 182340 |
+| `order_id`, `message_id` | uuid; uno por pedido | El pedido y el mensaje con la imagen | #18, pagado con Nequi |
+| `content` | bytea | La imagen, en la base y bajo la RLS de su negocio, no en Supabase Storage: su API pediría `service_role`, que el agente no usa (decisión del fundador, 2026-12-25) | (los bytes del JPEG) |
+| `mime_type`, `size_bytes` | text, integer calculado | Solo image/jpeg o image/png, de hasta 5 MB; el tamaño lo calcula la base | image/jpeg, 182340 |
 
 ## 4. Estados del pedido
 

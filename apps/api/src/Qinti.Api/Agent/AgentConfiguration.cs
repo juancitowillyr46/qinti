@@ -10,6 +10,7 @@ internal static class AgentConfiguration
             .AddHostedService(provider => provider.GetRequiredService<MessageWorker>())
             .AddSingleton<Inbox>()
             .AddScoped<CustomerAgent>()
+            .AddScoped<OrderDesk>()
             .AddScoped<MessageProcessor>();
     }
 }

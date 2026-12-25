@@ -43,7 +43,9 @@ await using var replies = new Replies(simulator);
 await replies.ListenToAsync(channel.ChannelId, phone);
 
 Console.WriteLine($"Consola de Qinti, conectada a {url}. Escriba un mensaje y pulse Enter.");
-Console.WriteLine("Comandos: /numero +57... (escribir como otro número), /negocio (ver y cambiar de negocio), /salir.");
+Console.WriteLine(
+    "Comandos: /numero +57... (escribir como otro número), /negocio (ver y cambiar de negocio), /boton 1 (tocar un botón), "
+    + "/imagen ruta (enviar una foto, como la captura de un pago), /salir.");
 PrintWhoWrites();
 
 while (Console.ReadLine() is { } line)
@@ -70,20 +72,36 @@ while (Console.ReadLine() is { } line)
         case ["/negocio", ..]:
             PrintChannels();
             break;
+        case ["/boton", string position] when int.TryParse(position, out int index) && replies.Button(index) is { } button:
+            await SendAsync(simulator.TapAsync(channel.ChannelId, phone, button));
+            break;
+        case ["/boton", ..]:
+            Console.WriteLine(replies.Button(1) is null ? "Qinti no le ha enviado botones." : "Escriba el número del botón, por ejemplo: /boton 1");
+            break;
+        case ["/imagen", string path] when File.Exists(path.Trim('"')):
+            await SendAsync(simulator.SendImageAsync(channel.ChannelId, phone, await File.ReadAllBytesAsync(path.Trim('"'))));
+            break;
+        case ["/imagen", ..]:
+            Console.WriteLine("Escriba la ruta de una foto JPEG o PNG que exista, por ejemplo: /imagen C:\\fotos\\captura.png");
+            break;
         case [string command, ..] when command.StartsWith('/'):
-            Console.WriteLine("Comandos: /numero +57..., /negocio, /negocio 2, /salir.");
+            Console.WriteLine("Comandos: /numero +57..., /negocio, /negocio 2, /boton 1, /imagen ruta, /salir.");
             break;
         default:
-            if (await simulator.SendAsync(channel.ChannelId, phone, line.Trim()) is { } objection)
-            {
-                Console.WriteLine($"(No se envió: {objection})");
-            }
-
+            await SendAsync(simulator.SendTextAsync(channel.ChannelId, phone, line.Trim()));
             break;
     }
 }
 
 return 0;
+
+static async Task SendAsync(Task<string?> sending)
+{
+    if (await sending is { } objection)
+    {
+        Console.WriteLine($"(No se envió: {objection})");
+    }
+}
 
 void PrintWhoWrites()
 {

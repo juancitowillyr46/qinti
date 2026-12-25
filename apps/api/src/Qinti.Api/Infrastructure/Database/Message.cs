@@ -20,19 +20,22 @@ public sealed class Message : ITenantEntity
     public MessageKind Kind { get; set; }
     public string? Body { get; set; }
     public string? Payload { get; set; }
+    public byte[]? Media { get; set; }
     public string? ExternalId { get; set; }
     public MessageStatus Status { get; set; }
     public int Attempts { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
 
-    public static Message Inbound(Guid conversationId, string externalId, MessageKind kind, string text, string? buttonId, DateTimeOffset receivedAt) => new()
+    // The image waits here only until the message is answered: a receipt is kept in payment_receipts, anything else is dropped.
+    public static Message Inbound(Guid conversationId, string externalId, MessageKind kind, string? text, string? buttonId, byte[]? media, DateTimeOffset receivedAt) => new()
     {
         ConversationId = conversationId,
         Direction = MessageDirection.In,
         Kind = kind,
         Body = text,
         Payload = new MessagePayload(ButtonId: buttonId).ToJsonOrNull(),
+        Media = media,
         ExternalId = externalId,
         Status = MessageStatus.Pending,
         CreatedAt = receivedAt,

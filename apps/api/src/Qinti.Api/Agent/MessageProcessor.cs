@@ -9,7 +9,7 @@ namespace Qinti.Api.Agent;
 // The answer is worked out first, outside any transaction, because the model can take a minute on a CPU; then a short
 // serializable transaction saves the answer, the draft and the calls at once.
 internal sealed partial class MessageProcessor(
-    AppDbContext db, CustomerAgent agent, IEnumerable<IMessageChannel> channels, TimeProvider clock, ILogger<MessageProcessor> logger)
+    AppDbContext db, CustomerAgent agent, OrderDesk desk, IEnumerable<IMessageChannel> channels, TimeProvider clock, ILogger<MessageProcessor> logger)
 {
     private const int MaxAttempts = 3;
     private const string Apology = "Perdone, ¿me lo repite?";
@@ -94,7 +94,8 @@ internal sealed partial class MessageProcessor(
             conversation.CustomerId ??= await FindOrAddCustomerAsync(conversation.Phone, ct);
         }
 
-        CustomerTurn turn = answer.Turn;
+        CustomerTurn turn = answer.Turn.Step is { } step ? answer.Turn.Then(await desk.RunAsync(step, conversation, message, ct)) : answer.Turn;
+        message.Media = null;
         conversation.Draft = turn.Draft ?? conversation.Draft;
         db.ToolCalls.AddRange(turn.ToolCalls.Select(call => call.ToEntity(conversation.Id, message.Id)));
         db.ModelCalls.AddRange(turn.ModelCalls.Select(call => call.ToEntity(conversation.Id, message.Id)));

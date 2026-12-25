@@ -80,11 +80,11 @@ Listo cuando Sofía pide un almuerzo a domicilio y recibe el resumen de $17.000 
 ### Hito 5: el pedido se confirma (`feat/agent-confirm-order`)
 Listo cuando un pedido en efectivo queda "#1 en preparación" y uno con Nequi pasa a preparación al llegar el comprobante.
 
-- [ ] Pruebas: cambios de estado (la del día de servicio se adelantó al hito 4, que la necesita para encontrar el menú de hoy).
-- [ ] Tablas de pedidos, sus platos, su historial, el contador del día y los comprobantes.
-- [ ] Efectivo: el pedido queda en preparación con su número del día, en una transacción serializable.
-- [ ] Nequi o Bancolombia: los datos de pago; el comprobante se guarda en un bucket privado y el pedido pasa a preparación.
-- [ ] "¿Cómo va mi pedido?" lo responde el código, sin modelo.
+- [x] Pruebas: cambios de estado (la del día de servicio se adelantó al hito 4, que la necesita para encontrar el menú de hoy).
+- [x] Tablas de pedidos, sus platos, su historial, el contador del día y los comprobantes.
+- [x] Efectivo: el pedido queda en preparación con su número del día, en una transacción serializable.
+- [x] Nequi o Bancolombia: los datos de pago; el comprobante se guarda en la base, bajo la RLS del negocio (decisión del fundador, 2026-12-25), y el pedido pasa a preparación.
+- [x] "¿Cómo va mi pedido?" lo responde el código, sin modelo.
 
 ### Hito 6: las 20 conversaciones (`feat/agent-evals`)
 Listo cuando hay informe de los dos modelos. Con este hito termina la consola.
@@ -142,5 +142,7 @@ Solo cuando alguien la pida o haya 10 contactos interesados. Una sola página, c
 
 ## Lista de ideas para después (no construir todavía)
 Panel completo, coexistencia con el número del negocio, registro manual de ventas de otros canales (por ejemplo, la caja escribe "Mostrador: 2 almuerzos, efectivo" o un total del día; solo si un piloto lo pide, por el riesgo de que no se registre todo), varios cajeros y turnos rotativos (cada número de caja marca **[Empiezo turno] [Termino turno]**, lo que además abre gratis la ventana de 24 horas de WhatsApp; las comandas van a quien está de turno y, si no hay nadie, al administrador; al cambiar de turno el agente le pasa a quien entra los pedidos sin "Listo"; con dos cajas al tiempo, una sola recibe las comandas para no imprimir doble y cualquiera puede marcar Listo, y si otra ya lo marcó el agente lo dice; por decidir: si cada cajero ve el efectivo cobrado en su turno para cuadrar caja, porque hoy la caja no ve ventas), tiempo aproximado de entrega (preparación según los pedidos en cocina más un tiempo por barrio o zona que fija el dueño; se dice al confirmar y al salir), botón del domiciliario "Estoy llegando" y su ubicación fija enviada al cliente, seguimiento del domiciliario en tiempo real con un enlace a una página con mapa (la ubicación en tiempo real de WhatsApp no pasa por la API, por verificar; el domiciliario mantiene la página abierta y en iPhone es más limitado), rol de cocina, detección de comprobantes que no coinciden con el total (excepciones al dueño), pregunta "¿Con cuánto va a pagar?" en efectivo a domicilio para que el domiciliario lleve el cambio, varios domiciliarios con "Tomar pedido" (ver `docs/courier-flow.md`), plantillas de WhatsApp (cierre automático, aviso de pedido), "pedidos sin terminar" en el cierre del día (ventas que se escaparon), inventario atómico (para que dos pedidos simultáneos no pasen el cupo de un plato), preguntas programadas al dueño sobre agotados, QR de verificación del comprobante de Nequi (el agente no verifica, pero el dueño puede escanearlo en las excepciones, por ejemplo si el monto no coincide), pruebas de lectura de comprobantes (monto, fecha, referencia) con las imágenes de ejemplo que publican Nequi y Bancolombia, guardadas solo en `local/` (ignorada por git) porque son marcas de terceros, y nunca con comprobantes reales de clientes, pagos con enlace, otros rubros (citas, inmobiliarias), línea deportiva "Chinca".
+
+"Lo atiendo yo" (decisión 16) queda para después de la v0.1 (fundador, 2026-12-25): mientras tanto, el agente dice que es un asistente automático si se lo preguntan, pero todavía no pasa la conversación a una persona. Comprobantes en Supabase Storage solo si el espacio de la base lo pide (hoy van en la base: unos 60 MB en dos semanas de piloto, de 500 MB gratis).
 
 Mensajes interactivos de WhatsApp (la demo ya usa botones para la forma de pago): botones para modalidad (domicilio o recoger) y para confirmar el resumen; lista (hasta 10 opciones) para elegir plato; WhatsApp Flows para un formulario de pedido; catálogo con carrito para la carta fija. Con coexistencia, el dueño necesitará otro número personal para actuar como administrador (pregunta abierta). Antes del piloto, verificar cómo se ven los botones en WhatsApp Web, en versiones viejas de la app y con coexistencia.

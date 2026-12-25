@@ -47,6 +47,9 @@ internal sealed record OrderDraft
     // The customer's data stays for the next order.
     public OrderDraft WithoutOrder() => this with { Items = [], ShownSummary = null };
 
+    // A draft from another day, or with a dish that ran out, keeps only what can still be sold.
+    public OrderDraft OnMenu(MenuCatalog menu) => this with { Items = [.. Items.Where(item => menu.FindOption(item.OptionId) is not null)] };
+
     // What the customer still has to give, in Spanish, as the model reads it. The phone number is not asked: WhatsApp gives it.
     public IReadOnlyList<string> Missing()
     {

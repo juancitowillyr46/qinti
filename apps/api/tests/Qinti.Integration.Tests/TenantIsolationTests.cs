@@ -15,6 +15,7 @@ public sealed class TenantIsolationTests(DatabaseFixture db)
     [
         "tenant_members", "member_roles", "channels", "payment_methods", "customers", "conversations", "messages",
         "dishes", "daily_menus", "menu_offers", "menu_offer_options", "tool_calls", "model_calls",
+        "orders", "order_items", "order_status_history", "order_counters", "payment_receipts",
     ];
 
     [Fact]
@@ -47,7 +48,15 @@ public sealed class TenantIsolationTests(DatabaseFixture db)
         await using (AppDbContext asA = db.CreatePostgresContext(a.TenantId))
         {
             Assert.Equal([a.TenantId], await VisibleToEfAsync(asA));
-            asA.PaymentMethods.Add(new PaymentMethod { TenantId = b.TenantId, Kind = PaymentKind.Nequi, IsEnabled = true, SortOrder = 4 });
+            asA.PaymentMethods.Add(new PaymentMethod
+            {
+                TenantId = b.TenantId,
+                Kind = PaymentKind.Nequi,
+                AccountNumber = "300 000 0000",
+                HolderName = "Negocio de prueba",
+                IsEnabled = true,
+                SortOrder = 4,
+            });
             await asA.SaveChangesAsync();
             Assert.Equal([PaymentKind.Cash, PaymentKind.Nequi], await asA.PaymentMethods.OrderBy(p => p.SortOrder).Select(p => p.Kind).ToListAsync());
         }
@@ -122,6 +131,11 @@ public sealed class TenantIsolationTests(DatabaseFixture db)
             .Concat(await context.MenuOfferOptions.Select(o => o.TenantId).ToListAsync())
             .Concat(await context.ToolCalls.Select(c => c.TenantId).ToListAsync())
             .Concat(await context.ModelCalls.Select(c => c.TenantId).ToListAsync())
+            .Concat(await context.Orders.Select(o => o.TenantId).ToListAsync())
+            .Concat(await context.OrderItems.Select(i => i.TenantId).ToListAsync())
+            .Concat(await context.OrderStatusChanges.Select(h => h.TenantId).ToListAsync())
+            .Concat(await context.OrderCounters.Select(c => c.TenantId).ToListAsync())
+            .Concat(await context.PaymentReceipts.Select(r => r.TenantId).ToListAsync())
             .Distinct(),
     ];
 }

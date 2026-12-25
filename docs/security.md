@@ -1,6 +1,6 @@
 # Seguridad
 
-Estado: diseño para la v0.1 (2026-12-24). Desde el hito 2 existen en el código `resolve_channel`, el filtro `Tenant` con sus interceptores (B4) y RLS con el rol `app_agent` (B5). Desde el hito 3, la entrada del simulador, el trabajador que responde en segundo plano y dos funciones más que leen antes de saber el negocio (sección 2). Desde el hito 4, los pasos 10 a 15 con el cliente: sus tres funciones (`set_item`, `set_modality` y `set_customer`), el tope de llamadas al modelo y `ClaimCheck`. El detalle multi-tenant del portal web (invitaciones, validación del JWT con JWKS, auditoría) se define cuando llegue el portal. Aquí está lo que el agente necesita desde el primer día.
+Estado: diseño para la v0.1 (2026-12-24). Desde el hito 2 existen en el código `resolve_channel`, el filtro `Tenant` con sus interceptores (B4) y RLS con el rol `app_agent` (B5). Desde el hito 3, la entrada del simulador, el trabajador que responde en segundo plano y dos funciones más que leen antes de saber el negocio (sección 2). Desde el hito 4, los pasos 10 a 15 con el cliente: sus tres funciones (`set_item`, `set_modality` y `set_customer`), el tope de llamadas al modelo y `ClaimCheck`. Desde el hito 5, los pedidos y los comprobantes con sus políticas, la consulta del cliente limitada a sus pedidos (sección 5) y la validación de las imágenes (sección 6). El detalle multi-tenant del portal web (invitaciones, validación del JWT con JWKS, auditoría) se define cuando llegue el portal. Aquí está lo que el agente necesita desde el primer día.
 
 ## 1. Dos puertas de entrada
 
@@ -111,7 +111,7 @@ El modelo se trata como un componente no confiable:
 ## 6. Además
 
 - **Límite por número** (mensajes por minuto) y **largo máximo del texto**, porque cada llamada al modelo cuesta.
-- **Imágenes:** se descargan solo de Meta, se validan el tipo y el tamaño, y se guardan en un bucket privado.
+- **Imágenes:** se descargan solo de Meta y se validan el tipo (JPEG o PNG, por su contenido y no por lo que diga el mensaje) y el tamaño (hasta 5 MB). El comprobante se guarda en `payment_receipts`, en la base y bajo la RLS de su negocio, y no en Supabase Storage, porque su API pediría `service_role` (decisión del fundador, 2026-12-25). Cualquier otra imagen se borra al responder el mensaje.
 - **Secretos** (App Secret, token de verificación, tokens de acceso): en User Secrets durante el desarrollo y en variables de entorno o en un almacén de secretos en producción; nunca en el repositorio. `.env.example` solo los nombra.
 - **Registros (logs):** teléfonos enmascarados y sin el texto de los clientes en producción (Ley 1581).
 
