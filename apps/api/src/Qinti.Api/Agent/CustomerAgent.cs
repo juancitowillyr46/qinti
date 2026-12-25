@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Globalization;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.AI;
@@ -76,11 +75,9 @@ internal sealed partial class CustomerAgent(
         var catalog = new MenuCatalog(menu);
         History history = await HistoryAsync(message, ct);
         var turn = new CustomerTurnState(catalog, business.DeliveryFee, draft.OnMenu(catalog), $"{history.CustomerSaid} {text}", history.LastReply);
-        string ordersUntil = TimeZoneInfo.ConvertTime(menu.OrdersUntil, TimeZoneInfo.FindSystemTimeZoneById(business.Timezone))
-            .ToString("HH:mm", CultureInfo.InvariantCulture);
         List<ChatMessage> messages =
         [
-            new(ChatRole.System, SystemPrompt.Build(business.Name, catalog, business.DeliveryFee, ordersUntil)),
+            new(ChatRole.System, SystemPrompt.Build(business.Name, catalog, business.DeliveryFee, business.TimeOfDay(menu.OrdersUntil))),
             .. history.Messages,
             new(ChatRole.User, SystemPrompt.WithState(text, turn.Priced().State())),
         ];
@@ -102,7 +99,7 @@ internal sealed partial class CustomerAgent(
         }
 
         OutboundMessage first = turn.Replies[0];
-        var told = new OutboundMessage(first.Id, first.To, $"{whoAnswers}\n\n{first.Text}", first.Buttons, first.List, first.CreatedAt);
+        var told = new OutboundMessage(first.Id, first.To, $"{whoAnswers}\n\n{first.Text}", first.Buttons, first.List, first.CreatedAt, first.OrderId);
         return turn with { Replies = [told, .. turn.Replies.Skip(1)] };
     }
 

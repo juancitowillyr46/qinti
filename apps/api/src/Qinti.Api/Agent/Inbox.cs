@@ -42,9 +42,7 @@ internal sealed class Inbox(IServiceScopeFactory scopes, MessageWorker worker, T
         }
 
         DateTimeOffset now = clock.GetUtcNow();
-        Conversation conversation = await db.Conversations
-            .SingleOrDefaultAsync(c => c.ChannelId == channelId && c.Phone == inbound.From && c.Status == ConversationStatus.Active, ct)
-            ?? db.Conversations.Add(Conversation.Start(channelId, inbound.From)).Entity;
+        Conversation conversation = await db.Conversations.FindOrStartAsync(channelId, inbound.From, ct);
         conversation.Received(now);
         var message = Message.Inbound(conversation.Id, inbound.ExternalId, inbound.Kind, inbound.Text, inbound.ButtonId, inbound.Media, now);
         db.Messages.Add(message);

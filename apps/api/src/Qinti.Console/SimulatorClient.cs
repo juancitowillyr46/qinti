@@ -25,9 +25,10 @@ internal sealed class SimulatorClient(Uri baseAddress) : IDisposable
         return channels?.Items ?? [];
     }
 
-    public async Task<IReadOnlyList<ChatMessage>> ListMessagesAsync(Guid channelId, string phone)
+    public async Task<IReadOnlyList<ChatMessage>> ListMessagesAsync(Guid channelId, string phone, CancellationToken ct = default)
     {
-        using var timeout = new CancellationTokenSource(RequestTimeout);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(RequestTimeout);
         MessageList? chat = await _http.GetFromJsonAsync<MessageList>(ChatUri("messages", channelId, phone), Json, timeout.Token);
         return chat?.Items ?? [];
     }

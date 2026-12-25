@@ -97,10 +97,10 @@ Listo cuando hay informe de los dos modelos. Con este hito termina la consola.
 ### Hito 7: caja, domiciliario y dueño (`feat/agent-roles`)
 Listo cuando pasa la prueba de punta a punta y el pedido queda entregado, con $17.000.
 
-- [ ] Pruebas: pedido de punta a punta y botones validados de nuevo.
-- [ ] La comanda a la caja, como texto, con [Listo]; si es a domicilio, el pedido pasa al domiciliario con [Salí].
-- [ ] [Salí] avisa al cliente; [Entregado] o [Entregado y cobrado] cierran el pedido; si es para recoger, la caja marca la entrega.
-- [ ] El dueño pregunta "¿Cómo va el 17?" sin cambiar nada; cada botón revisa rol, negocio y estado.
+- [x] Pruebas: pedido de punta a punta y botones validados de nuevo.
+- [x] La comanda a la caja, como texto, con [Listo]; si es a domicilio, el pedido pasa al domiciliario con [Salí]. Con varios domiciliarios, el código elige el que tiene menos pedidos por entregar.
+- [x] [Salí] avisa al cliente; [Entregado] o [Entregado y cobrado] cierran el pedido; si es para recoger, la caja marca la entrega.
+- [x] El dueño pregunta "¿Cómo va el 17?" sin cambiar nada; cada botón revisa rol, negocio y estado.
 
 ### Hito 8: WhatsApp (`feat/whatsapp-channel`)
 Listo cuando un pedido de punta a punta funciona desde el WhatsApp del fundador. Solo si el hito 6 llegó a 16 de 20 sin inventos. Necesita al fundador: la app de Meta con el número de prueba y los secretos guardados con `dotnet user-secrets`.
@@ -144,6 +144,8 @@ Solo cuando alguien la pida o haya 10 contactos interesados. Una sola página, c
 
 ## Lista de ideas para después (no construir todavía)
 Panel completo, coexistencia con el número del negocio, registro manual de ventas de otros canales (por ejemplo, la caja escribe "Mostrador: 2 almuerzos, efectivo" o un total del día; solo si un piloto lo pide, por el riesgo de que no se registre todo), varios cajeros y turnos rotativos (cada número de caja marca **[Empiezo turno] [Termino turno]**, lo que además abre gratis la ventana de 24 horas de WhatsApp; las comandas van a quien está de turno y, si no hay nadie, al administrador; al cambiar de turno el agente le pasa a quien entra los pedidos sin "Listo"; con dos cajas al tiempo, una sola recibe las comandas para no imprimir doble y cualquiera puede marcar Listo, y si otra ya lo marcó el agente lo dice; por decidir: si cada cajero ve el efectivo cobrado en su turno para cuadrar caja, porque hoy la caja no ve ventas), tiempo aproximado de entrega (preparación según los pedidos en cocina más un tiempo por barrio o zona que fija el dueño; se dice al confirmar y al salir), botón del domiciliario "Estoy llegando" y su ubicación fija enviada al cliente, seguimiento del domiciliario en tiempo real con un enlace a una página con mapa (la ubicación en tiempo real de WhatsApp no pasa por la API, por verificar; el domiciliario mantiene la página abierta y en iPhone es más limitado), rol de cocina, detección de comprobantes que no coinciden con el total (excepciones al dueño), pregunta "¿Con cuánto va a pagar?" en efectivo a domicilio para que el domiciliario lleve el cambio, varios domiciliarios con "Tomar pedido" (ver `docs/courier-flow.md`), plantillas de WhatsApp (cierre automático, aviso de pedido), "pedidos sin terminar" en el cierre del día (ventas que se escaparon), inventario atómico (para que dos pedidos simultáneos no pasen el cupo de un plato), preguntas programadas al dueño sobre agotados, QR de verificación del comprobante de Nequi (el agente no verifica, pero el dueño puede escanearlo en las excepciones, por ejemplo si el monto no coincide), pruebas de lectura de comprobantes (monto, fecha, referencia) con las imágenes de ejemplo que publican Nequi y Bancolombia, guardadas solo en `local/` (ignorada por git) porque son marcas de terceros, y nunca con comprobantes reales de clientes, notas de voz del cliente (pasarlas a texto para que el agente las entienda; en el piloto, contar cuántos clientes piden por audio), pagos con enlace, otros rubros (citas, inmobiliarias), línea deportiva "Chinca".
+
+Del hito 7 quedaron para después: "Listo el 21" escrito por la caja (decisión 18), "Hubo un problema" del domiciliario (decisión 16) y la lista para que el dueño elija domiciliario cuando nadie está libre (`docs/courier-flow.md`).
 
 "Lo atiendo yo" (decisión 16) queda para después de la v0.1 (fundador, 2026-12-25): mientras tanto, el agente dice que es un asistente automático si se lo preguntan, pero todavía no pasa la conversación a una persona. Antes del piloto va un aviso mínimo al dueño (fase 2). Comprobantes en Supabase Storage solo si el espacio de la base lo pide (hoy van en la base: unos 60 MB en dos semanas de piloto, de 500 MB gratis).
 

@@ -7,7 +7,10 @@ internal sealed record PricedLine(MenuChoice Choice, DraftItem Item)
 {
     public OrderLine ToOrderLine() => new(Choice.Price, Choice.ExtraPrice, Item.Quantity);
 
-    public string Describe() => $"{Item.Quantity} x {Choice.Name}{(Item.Notes is null ? "" : $" ({Item.Notes})")}";
+    public string Describe() => Describe(Item.Quantity, Choice.Name, Item.Notes);
+
+    // As the summary and the comanda say it: "1 x Almuerzo del día con pollo guisado (sin cebolla)".
+    public static string Describe(int quantity, string name, string? notes) => $"{quantity} x {name}{(notes is null ? "" : $" ({notes})")}";
 
     public OrderItem ToOrderItem() => new()
     {
@@ -79,7 +82,7 @@ internal sealed class PricedDraft
         bool delivery = Draft.Modality == OrderModality.Delivery;
         return string.Join('\n',
         [
-            $"Gracias, {FirstName(Draft.Name!)}. {SummaryTitle}",
+            $"Gracias, {Spanish.FirstName(Draft.Name!)}. {SummaryTitle}",
             .. Lines.Select(line => $"{line.Describe()}: {Spanish.Money(line.ToOrderLine().Total)}"),
             .. (delivery ? [$"Domicilio: {Spanish.Money(Totals.DeliveryFee)}"] : Array.Empty<string>()),
             $"Total: *{Spanish.Money(Totals.Total)}*",
@@ -117,6 +120,4 @@ internal sealed class PricedDraft
 
         return order;
     }
-
-    private static string FirstName(string name) => name.Split(' ', StringSplitOptions.RemoveEmptyEntries)[0];
 }

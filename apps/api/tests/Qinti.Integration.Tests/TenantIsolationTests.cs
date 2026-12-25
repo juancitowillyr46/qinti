@@ -78,7 +78,7 @@ public sealed class TenantIsolationTests(DatabaseFixture db)
         await db.Api.SendAsync(whereLuisaIsACustomer.ChannelId, TestBusiness.Cashier, "Buenas tardes");
 
         Assert.Equal(
-            ["IN Hola, soy Luisa"],
+            ["IN Hola, soy Luisa", "OUT Por ahora solo puedo atender los botones de cada pedido."],
             await db.Api.ChatWhenAnsweredAsync(whereLuisaIsTheCashier.ChannelId, TestBusiness.Cashier));
         Assert.Equal(
             ["IN Buenas tardes", $"OUT {whereLuisaIsACustomer.Greeting}"],

@@ -1,6 +1,6 @@
-# Flujo del domiciliario (diseño, aún no construido)
+# Flujo del domiciliario
 
-Cómo trabaja el domiciliario con Qinti. La demo lo muestra en el escenario `courier-delivery`. Todo esto es diseño: no existe en código todavía.
+Cómo trabaja el domiciliario con Qinti. La demo lo muestra en el escenario `courier-delivery`. Desde el hito 7 existen en el código la tarjeta para entregar, "Salí con el pedido" y "Entregado y cobrado" (o "Entregado"), por ahora en el simulador; lo demás es diseño.
 
 ## 1. Alta (una vez)
 - El domiciliario usa **su propio celular** con WhatsApp. No necesita el celular del dueño ni instalar nada.
@@ -9,10 +9,10 @@ Cómo trabaja el domiciliario con Qinti. La demo lo muestra en el escenario `cou
 - El domiciliario guarda el número del negocio en sus contactos.
 
 ## 2. Cómo sabe qué llevar
-- Cuando un pedido a domicilio entra a preparación, el agente le envía una tarjeta: número de pedido, productos, nombre del cliente, dirección y enlace al mapa.
+- Cuando la caja toca **Listo** en un pedido a domicilio (decisión 18), el agente le envía una tarjeta: número de pedido, nombre del cliente, dirección, productos y si cobra. El enlace al mapa queda para después.
 - Botón opcional "Llamar al cliente". Por protección de datos (Ley 1581 de 2012) solo se comparte lo necesario para entregar, y el aviso de autorización del primer contacto debe mencionar que los datos se comparten con el domiciliario.
 - **Un domiciliario:** todos los pedidos a domicilio le llegan a él.
-- **Varios domiciliarios:** el agente asigna solo al domiciliario disponible y el dueño recibe el aviso ("Lo asigné a Pedro"). Si nadie está libre, el aviso trae una lista de WhatsApp ("Elegir domiciliario") con el estado de cada uno (en ruta con el pedido #N) y el dueño elige quién lo lleva en su próxima salida. El estado sale de los botones del domiciliario ("Salí con el pedido" lo pone en ruta; "Entregado y cobrado" lo deja disponible). Lo muestra el escenario `assign-courier`.
+- **Varios domiciliarios:** el código asigna el pedido al domiciliario activo con menos pedidos por entregar, y la caja recibe el aviso ("Le pasé el pedido #17 a Pedro, que estaba disponible"; decisión 18). Si nadie está libre, por ahora va igual al que tiene menos; queda para después que el dueño reciba una lista de WhatsApp ("Elegir domiciliario") con el estado de cada uno (en ruta con el pedido #N) y elija quién lo lleva en su próxima salida. El estado sale de los botones del domiciliario ("Salí con el pedido" lo pone en ruta; "Entregado y cobrado" lo deja disponible). Lo muestra el escenario `assign-courier`.
 - La lista solo se puede enviar si el dueño escribió en las últimas 24 horas (normalmente sí, porque en la mañana envía el menú). Si no, primero va una plantilla con un botón y, al tocarlo, la lista.
 - Alternativa para después: el primero que toque "Tomar pedido" se lo queda, sin que el dueño intervenga.
 

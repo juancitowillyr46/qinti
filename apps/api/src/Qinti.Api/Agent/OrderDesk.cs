@@ -17,8 +17,9 @@ internal sealed record CancelOrder : OrderStep;
 
 // The steps that create or change an order. They run in the serializable transaction that saves the answer, once the
 // customer is known, because two taps or two customers can cross over the number of the day, the dishes sold or the
-// status (docs/conventions.md 2).
-internal sealed class OrderDesk(AppDbContext db, TimeProvider clock)
+// status (docs/conventions.md 2). An order that goes to the kitchen goes to the cashier as a comanda in the same
+// transaction (decision 18).
+internal sealed partial class OrderDesk(AppDbContext db, TimeProvider clock, ILogger<OrderDesk> logger)
 {
     public async Task<CustomerTurn> RunAsync(OrderStep step, Conversation conversation, Message message, CancellationToken ct)
     {
@@ -63,21 +64,21 @@ internal sealed class OrderDesk(AppDbContext db, TimeProvider clock)
         order.Place(message.Id, now);
         db.Orders.Add(order);
         await CountAsSoldAsync(order.Items, sign: 1, ct);
-        return Say(conversation, OrderReplies.Placed(order, method), priced.Draft.WithoutOrder());
+        return await WithTheComandaAsync(Say(conversation, OrderReplies.Placed(order, method), priced.Draft.WithoutOrder(), order), order, ct);
     }
 
     private async Task<CustomerTurn> TakeReceiptAsync(Conversation conversation, Message message, Business business, CancellationToken ct)
     {
         DateTimeOffset now = clock.GetUtcNow();
         DateOnly today = business.Today(now);
-        Order? awaitingPayment = await db.Orders.LatestAwaitingPayment(conversation.Id, today).FirstOrDefaultAsync(ct);
+        Order? awaitingPayment = await db.Orders.LatestAwaitingPayment(conversation.Id, today).Include(o => o.Items).FirstOrDefaultAsync(ct);
         if (awaitingPayment is null)
         {
             return Say(conversation, await StatusAsync(conversation, today, ct) ?? OrderReplies.CannotSeeImages);
         }
 
         awaitingPayment.TakeReceipt(message.Id, message.Media!, now);
-        return Say(conversation, OrderReplies.ReceiptTaken(awaitingPayment));
+        return await WithTheComandaAsync(Say(conversation, OrderReplies.ReceiptTaken(awaitingPayment), order: awaitingPayment), awaitingPayment, ct);
     }
 
     private async Task<CustomerTurn> CancelAsync(Conversation conversation, Message message, Business business, CancellationToken ct)
@@ -89,7 +90,7 @@ internal sealed class OrderDesk(AppDbContext db, TimeProvider clock)
         {
             awaitingPayment.Cancel(message.Id, now);
             await CountAsSoldAsync(awaitingPayment.Items, sign: -1, ct);
-            return Say(conversation, OrderReplies.Cancelled);
+            return Say(conversation, OrderReplies.Cancelled, order: awaitingPayment);
         }
 
         List<TodaysOrder> orders = await db.Orders.ListTodaysOrdersAsync(conversation.Id, today, ct);
@@ -108,6 +109,27 @@ internal sealed class OrderDesk(AppDbContext db, TimeProvider clock)
         List<PaymentKind> methods = await db.PaymentMethods.ListEnabledKindsAsync(ct);
         OutboundMessage shown = priced.SummaryMessage(conversation.Phone, methods, clock.GetUtcNow());
         return CustomerTurn.Say(shown, (priced.Draft with { ShownSummary = summary }).ToJson());
+    }
+
+    // In cash the order goes to the kitchen at once; by transfer, with the receipt. Every active cashier gets it: the code
+    // decides who, never the model (docs/security.md 5).
+    private async Task<CustomerTurn> WithTheComandaAsync(CustomerTurn turn, Order order, CancellationToken ct)
+    {
+        if (order.Status != OrderStatus.InPreparation)
+        {
+            return turn;
+        }
+
+        List<string> cashiers = await db.TenantMembers.ActiveWith(MemberRole.Cashier).OrderBy(m => m.Phone).Select(m => m.Phone).ToListAsync(ct);
+        if (cashiers.Count == 0)
+        {
+            LogNoCashier(logger, order.Id);
+        }
+
+        DateTimeOffset now = clock.GetUtcNow();
+        IEnumerable<OutboundMessage> comandas = cashiers.Select(phone =>
+            new OutboundMessage(Guid.CreateVersion7(), phone, MemberReplies.Ticket(order), [OrderButtons.Ready(order)], List: null, now, order.Id));
+        return turn with { Replies = [.. turn.Replies, .. comandas] };
     }
 
     private async Task<int> NextNumberAsync(DateOnly today, CancellationToken ct)
@@ -131,6 +153,9 @@ internal sealed class OrderDesk(AppDbContext db, TimeProvider clock)
     private async Task<string?> StatusAsync(Conversation conversation, DateOnly today, CancellationToken ct) =>
         OrderReplies.Status(await db.Orders.ListTodaysOrdersAsync(conversation.Id, today, ct));
 
-    private CustomerTurn Say(Conversation conversation, string text, OrderDraft? draft = null) =>
-        CustomerTurn.Say(OutboundMessage.TextOnly(conversation.Phone, text, clock.GetUtcNow()), draft?.ToJson());
+    private CustomerTurn Say(Conversation conversation, string text, OrderDraft? draft = null, Order? order = null) =>
+        CustomerTurn.Say(OutboundMessage.TextOnly(conversation.Phone, text, clock.GetUtcNow(), order?.Id), draft?.ToJson());
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Order {OrderId} went to the kitchen, but the business has no active cashier to send the comanda to")]
+    private static partial void LogNoCashier(ILogger logger, Guid orderId);
 }

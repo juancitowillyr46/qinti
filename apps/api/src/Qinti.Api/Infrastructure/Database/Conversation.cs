@@ -16,12 +16,11 @@ public sealed class Conversation : ITenantEntity
     public Guid? CustomerId { get; set; }
     public ConversationStatus Status { get; set; } = ConversationStatus.Active;
     public string? Draft { get; set; }
-    public DateTimeOffset LastInboundAt { get; set; }
+    // Empty until the person writes, as in a chat Qinti opens with a comanda: WhatsApp's 24-hour window is then closed.
+    public DateTimeOffset? LastInboundAt { get; set; }
     public DateTimeOffset LastActivityAt { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
-
-    public static Conversation Start(Guid channelId, string phone) => new() { ChannelId = channelId, Phone = phone };
 
     public void Received(DateTimeOffset at)
     {

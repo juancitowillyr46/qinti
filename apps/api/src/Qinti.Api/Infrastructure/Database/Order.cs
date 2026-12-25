@@ -22,7 +22,7 @@ public sealed class Order : ITenantEntity
     public int DeliveryFee { get; set; }
     public int Total { get; set; }
     public DateTimeOffset? PaidAt { get; private set; }
-    public Guid? CourierMemberId { get; set; }
+    public Guid? CourierMemberId { get; private set; }
     public DateTimeOffset? ConfirmedAt { get; private set; }
     public DateTimeOffset? DeliveredAt { get; private set; }
     public ICollection<OrderItem> Items { get; } = [];
@@ -33,30 +33,53 @@ public sealed class Order : ITenantEntity
 
     // In cash it goes to the kitchen at once; by transfer, when the receipt arrives (decision 13).
     public void Place(Guid messageId, DateTimeOffset at) =>
-        Enter(PaymentMethod == PaymentKind.Cash ? OrderStatus.InPreparation : OrderStatus.PendingPayment, messageId, at);
+        Enter(PaymentMethod == PaymentKind.Cash ? OrderStatus.InPreparation : OrderStatus.PendingPayment, messageId, at, memberId: null);
 
     // The receipt is taken without checking it: the owner matches the transfers with the bank once a day (decision 13).
     public void TakeReceipt(Guid messageId, byte[] image, DateTimeOffset at)
     {
-        MoveTo(OrderStatus.InPreparation, messageId, at);
+        MoveTo(OrderStatus.InPreparation, messageId, at, memberId: null);
         PaidAt = at;
         Receipt = new PaymentReceipt { MessageId = messageId, Content = image, MimeType = InboundImage.MimeTypeOf(image)! };
     }
 
     // The customer cancels alone only before paying (decision 17).
-    public void Cancel(Guid messageId, DateTimeOffset at) => MoveTo(OrderStatus.Cancelled, messageId, at);
+    public void Cancel(Guid messageId, DateTimeOffset at) => MoveTo(OrderStatus.Cancelled, messageId, at, memberId: null);
 
-    private void MoveTo(OrderStatus status, Guid messageId, DateTimeOffset at)
+    // The cashier's Listo (decision 18): a delivery goes with the courier the code chose, if there is one.
+    public void MarkReady(Guid cashierId, Guid? courierId, Guid messageId, DateTimeOffset at)
     {
-        if (!OrderTransitions.IsAllowed(Status, status, Modality))
+        MoveTo(OrderStatus.Ready, messageId, at, cashierId);
+        CourierMemberId = courierId;
+    }
+
+    public void LeaveForDelivery(Guid courierId, Guid messageId, DateTimeOffset at) => MoveTo(OrderStatus.OutForDelivery, messageId, at, courierId);
+
+    // In cash, whoever hands the order over collects it (decision 13).
+    public void Deliver(Guid memberId, Guid messageId, DateTimeOffset at)
+    {
+        MoveTo(OrderStatus.Delivered, messageId, at, memberId);
+        DeliveredAt = at;
+        if (PaymentMethod == PaymentKind.Cash)
+        {
+            PaidAt = at;
+        }
+    }
+
+    public bool CanMoveTo(OrderStatus status) => OrderTransitions.IsAllowed(Status, status, Modality);
+
+    private void MoveTo(OrderStatus status, Guid messageId, DateTimeOffset at, Guid? memberId)
+    {
+        if (!CanMoveTo(status))
         {
             throw new InvalidOperationException($"Order {Id} cannot go from {Status} to {status}.");
         }
 
-        Enter(status, messageId, at);
+        Enter(status, messageId, at, memberId);
     }
 
-    private void Enter(OrderStatus status, Guid messageId, DateTimeOffset at)
+    // A member's button names who changed it; the rest is the agent's.
+    private void Enter(OrderStatus status, Guid messageId, DateTimeOffset at, Guid? memberId)
     {
         Status = status;
         if (status == OrderStatus.InPreparation)
@@ -64,7 +87,14 @@ public sealed class Order : ITenantEntity
             ConfirmedAt = at;
         }
 
-        History.Add(new OrderStatusChange { Status = status, Source = OrderStatusSource.Agent, MessageId = messageId, ChangedAt = at });
+        History.Add(new OrderStatusChange
+        {
+            Status = status,
+            Source = memberId is null ? OrderStatusSource.Agent : OrderStatusSource.Member,
+            MemberId = memberId,
+            MessageId = messageId,
+            ChangedAt = at,
+        });
     }
 }
 

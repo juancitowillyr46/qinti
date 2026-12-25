@@ -50,7 +50,35 @@ internal static class OrderReplies
     public static string CannotCancel(TodaysOrder order) =>
         $"Su pedido #{order.Number} ya {Progress(order.Status)}, así que por este chat no puedo cancelarlo.";
 
-    private static string Progress(OrderStatus status) => status switch
+    // The cashier's Listo, for a pickup: in cash, it is paid at the counter (decision 13).
+    public static string ReadyForPickup(Order order)
+    {
+        ArgumentNullException.ThrowIfNull(order);
+        return order.PaymentMethod == PaymentKind.Cash
+            ? $"Su pedido #{order.Number} está listo. Puede pasar a recogerlo; lo paga en el local: {Spanish.Money(order.Total)}."
+            : $"Su pedido #{order.Number} está listo. Puede pasar a recogerlo cuando quiera.";
+    }
+
+    // The courier's "Salí con el pedido" (decision 13).
+    public static string OnTheWay(Order order)
+    {
+        ArgumentNullException.ThrowIfNull(order);
+        return order.PaymentMethod == PaymentKind.Cash
+            ? $"Su pedido #{order.Number} va en camino. Tenga listos {Spanish.Money(order.Total)} en efectivo, por favor."
+            : $"Su pedido #{order.Number} va en camino.";
+    }
+
+    // "Entregado y cobrado", or "Entregado" when it was paid by transfer.
+    public static string Delivered(Order order)
+    {
+        ArgumentNullException.ThrowIfNull(order);
+        string delivered = order.PaymentMethod == PaymentKind.Cash
+            ? $"Su pedido #{order.Number} fue entregado; recibimos {Spanish.Money(order.Total)} en efectivo."
+            : $"Su pedido #{order.Number} fue entregado.";
+        return $"{delivered} ¡Gracias por su compra y buen provecho!";
+    }
+
+    public static string Progress(OrderStatus status) => status switch
     {
         OrderStatus.PendingPayment => "está pendiente del pago",
         OrderStatus.InPreparation => "está en preparación",

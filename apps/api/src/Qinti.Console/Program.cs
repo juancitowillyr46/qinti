@@ -51,13 +51,13 @@ if (args is ["evals", ..])
 TestChannel channel = channels[0];
 string phone = Sofia;
 await using var replies = new Replies(simulator);
-await replies.ListenToAsync(channel.ChannelId, phone);
 
 Console.WriteLine($"Consola de Qinti, conectada a {url}. Escriba un mensaje y pulse Enter.");
 Console.WriteLine(
     "Comandos: /numero +57... (escribir como otro número), /negocio (ver y cambiar de negocio), /boton 1 (tocar un botón), "
     + "/imagen ruta (enviar una foto, como la captura de un pago), /salir.");
 PrintWhoWrites();
+await replies.ListenToAsync(channel.ChannelId, phone);
 
 while (Console.ReadLine() is { } line)
 {
@@ -69,16 +69,16 @@ while (Console.ReadLine() is { } line)
             return 0;
         case ["/numero", string number] when IsInternationalNumber(number):
             phone = number;
-            await replies.ListenToAsync(channel.ChannelId, phone);
             PrintWhoWrites();
+            await replies.ListenToAsync(channel.ChannelId, phone);
             break;
         case ["/numero", ..]:
             Console.WriteLine("Escriba el número con el indicativo del país, por ejemplo: /numero +573000000011");
             break;
         case ["/negocio", string position] when int.TryParse(position, out int index) && index >= 1 && index <= channels.Count:
             channel = channels[index - 1];
-            await replies.ListenToAsync(channel.ChannelId, phone);
             PrintWhoWrites();
+            await replies.ListenToAsync(channel.ChannelId, phone);
             break;
         case ["/negocio", ..]:
             PrintChannels();

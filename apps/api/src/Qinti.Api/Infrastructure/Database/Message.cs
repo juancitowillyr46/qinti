@@ -22,6 +22,7 @@ public sealed class Message : ITenantEntity
     public string? Payload { get; set; }
     public byte[]? Media { get; set; }
     public string? ExternalId { get; set; }
+    public Guid? OrderId { get; set; }
     public MessageStatus Status { get; set; }
     public int Attempts { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
@@ -53,6 +54,7 @@ public sealed class Message : ITenantEntity
             Kind = interactive ? MessageKind.Interactive : MessageKind.Text,
             Body = message.Text,
             Payload = new MessagePayload(Buttons: message.Buttons, List: message.List).ToJsonOrNull(),
+            OrderId = message.OrderId,
             Status = MessageStatus.Sent,
             CreatedAt = message.CreatedAt,
         };
@@ -63,7 +65,7 @@ public sealed class Message : ITenantEntity
     public OutboundMessage ToOutbound(string to)
     {
         MessagePayload payload = ReadPayload();
-        return new OutboundMessage(Id, to, Body!, payload.Buttons, payload.List, CreatedAt);
+        return new OutboundMessage(Id, to, Body!, payload.Buttons, payload.List, CreatedAt, OrderId);
     }
 }
 
@@ -83,6 +85,11 @@ public sealed class MessageConfiguration : IEntityTypeConfiguration<Message>
         builder.HasOne<Conversation>().WithMany()
             .HasForeignKey(x => new { x.TenantId, x.ConversationId })
             .HasPrincipalKey(c => new { c.TenantId, c.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Order>().WithMany()
+            .HasForeignKey(x => new { x.TenantId, x.OrderId })
+            .HasPrincipalKey(o => new { o.TenantId, o.Id })
+            .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);
         builder.Property(x => x.Payload).HasColumnType("jsonb");
         // Unique per business, not across them: under RLS a clash with another business's id could not be resolved, and it would reveal that id.

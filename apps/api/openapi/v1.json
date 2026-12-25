@@ -386,6 +386,7 @@
           "text",
           "buttons",
           "list",
+          "orderId",
           "status",
           "createdAt"
         ],
@@ -431,6 +432,14 @@
                 "$ref": "#/components/schemas/OutboundList"
               }
             ]
+          },
+          "orderId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "OUT: the order it is about, if only one, such as the comanda of the cashier.",
+            "format": "uuid"
           },
           "status": {
             "description": "IN: PENDING, PROCESSED, FAILED or IGNORED. OUT: SENT, DELIVERED, READ or FAILED.",
@@ -534,6 +543,14 @@
                 "$ref": "#/components/schemas/OutboundList"
               }
             ]
+          },
+          "orderId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The order it is about, if only one: the comanda, the courier's order or a notice.",
+            "format": "uuid"
           },
           "createdAt": {
             "type": "string",

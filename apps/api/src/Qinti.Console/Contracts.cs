@@ -21,7 +21,7 @@ internal sealed record SentMessage(Guid MessageId);
 
 internal sealed record MessageList(IReadOnlyList<ChatMessage> Items);
 
-internal sealed record ChatMessage(Guid Id, string Direction, string? Text, IReadOnlyList<OutboundButton>? Buttons, string Status)
+internal sealed record ChatMessage(Guid Id, string Direction, string? Text, IReadOnlyList<OutboundButton>? Buttons, OutboundList? List, string Status)
 {
     public bool IsFromQinti => Direction == "OUT";
 
