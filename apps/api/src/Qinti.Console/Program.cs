@@ -1,19 +1,24 @@
+using System.Net;
 using System.Text;
+using Qinti.ConsoleClient;
 
-const int TimeoutSeconds = 10;
+const string Sofia = "+573000000101";
 
 Console.OutputEncoding = Encoding.UTF8;
+Console.InputEncoding = Encoding.UTF8;
 
 var url = new Uri(Environment.GetEnvironmentVariable("QINTI_API_URL") ?? "http://localhost:5070");
-using var http = new HttpClient { BaseAddress = url, Timeout = TimeSpan.FromSeconds(TimeoutSeconds) };
+using var simulator = new SimulatorClient(url);
 
+IReadOnlyList<TestChannel> channels;
 try
 {
-    using HttpResponseMessage response = await http.GetAsync(new Uri("health", UriKind.Relative));
-    Console.WriteLine(response.IsSuccessStatusCode
-        ? $"La API responde en {url}."
-        : $"La API en {url} respondió {(int)response.StatusCode}.");
-    return response.IsSuccessStatusCode ? 0 : 1;
+    channels = await simulator.ListChannelsAsync();
+}
+catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+{
+    Console.WriteLine($"La API en {url} no tiene el simulador: solo existe en el entorno Development.");
+    return 1;
 }
 catch (HttpRequestException)
 {
@@ -22,6 +27,96 @@ catch (HttpRequestException)
 }
 catch (TaskCanceledException)
 {
-    Console.WriteLine($"La API en {url} no respondió en {TimeoutSeconds} segundos.");
+    Console.WriteLine($"La API en {url} no respondió en {SimulatorClient.RequestTimeout.TotalSeconds} segundos.");
     return 1;
 }
+
+if (channels.Count == 0)
+{
+    Console.WriteLine("No hay negocios de prueba. Cárguelos con: corepack pnpm db:reset");
+    return 1;
+}
+
+TestChannel channel = channels[0];
+string phone = Sofia;
+await using var replies = new Replies(simulator);
+await replies.ListenToAsync(channel.ChannelId, phone);
+
+Console.WriteLine($"Consola de Qinti, conectada a {url}. Escriba un mensaje y pulse Enter.");
+Console.WriteLine("Comandos: /numero +57... (escribir como otro número), /negocio (ver y cambiar de negocio), /salir.");
+PrintWhoWrites();
+
+while (Console.ReadLine() is { } line)
+{
+    switch (line.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+    {
+        case []:
+            break;
+        case ["/salir"]:
+            return 0;
+        case ["/numero", string number] when IsInternationalNumber(number):
+            phone = number;
+            await replies.ListenToAsync(channel.ChannelId, phone);
+            PrintWhoWrites();
+            break;
+        case ["/numero", ..]:
+            Console.WriteLine("Escriba el número con el indicativo del país, por ejemplo: /numero +573000000011");
+            break;
+        case ["/negocio", string position] when int.TryParse(position, out int index) && index >= 1 && index <= channels.Count:
+            channel = channels[index - 1];
+            await replies.ListenToAsync(channel.ChannelId, phone);
+            PrintWhoWrites();
+            break;
+        case ["/negocio", ..]:
+            PrintChannels();
+            break;
+        case [string command, ..] when command.StartsWith('/'):
+            Console.WriteLine("Comandos: /numero +57..., /negocio, /negocio 2, /salir.");
+            break;
+        default:
+            if (await simulator.SendAsync(channel.ChannelId, phone, line.Trim()) is { } objection)
+            {
+                Console.WriteLine($"(No se envió: {objection})");
+            }
+
+            break;
+    }
+}
+
+return 0;
+
+void PrintWhoWrites()
+{
+    TestMember? member = channel.Members.FirstOrDefault(m => m.Phone == phone);
+    string who = member is null ? "un cliente" : $"{member.Name}, con rol de {RolesOf(member)}";
+    Console.WriteLine($"Negocio: {channel.BusinessName} ({channel.DisplayPhone}). Usted escribe como {phone}: {who}.");
+}
+
+void PrintChannels()
+{
+    for (int i = 0; i < channels.Count; i++)
+    {
+        TestChannel c = channels[i];
+        string members = string.Join("; ", c.Members.Select(m => $"{m.Name} {m.Phone} ({RolesOf(m)})"));
+        Console.WriteLine($"{i + 1}. {c.BusinessName} ({c.DisplayPhone}). Miembros: {members}.");
+    }
+
+    Console.WriteLine("Para cambiar de negocio: /negocio 2. Cualquier otro número escribe como cliente.");
+}
+
+static string RolesOf(TestMember member)
+{
+    string[] roles = [.. member.Roles.Select(RoleName)];
+    return roles.Length == 1 ? roles[0] : $"{string.Join(", ", roles[..^1])} y {roles[^1]}";
+}
+
+static bool IsInternationalNumber(string number) => number is ['+', _, ..] && number[1..].All(char.IsAsciiDigit);
+
+static string RoleName(string role) => role switch
+{
+    "OWNER" => "dueño",
+    "ADMIN" => "administrador",
+    "CASHIER" => "caja",
+    "COURIER" => "domiciliario",
+    _ => role,
+};

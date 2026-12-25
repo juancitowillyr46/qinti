@@ -1,6 +1,6 @@
 # Seguridad
 
-Estado: diseño para la v0.1 (2026-12-24). Desde el hito 2 existen en el código `resolve_channel`, el filtro `Tenant` con sus interceptores (B4) y RLS con el rol `app_agent` (B5); los endpoints que los usan llegan desde el hito 3. El detalle multi-tenant del portal web (invitaciones, validación del JWT con JWKS, auditoría) se define cuando llegue el portal. Aquí está lo que el agente necesita desde el primer día.
+Estado: diseño para la v0.1 (2026-12-24). Desde el hito 2 existen en el código `resolve_channel`, el filtro `Tenant` con sus interceptores (B4) y RLS con el rol `app_agent` (B5). Desde el hito 3, la entrada del simulador, el trabajador que responde en segundo plano y dos funciones más que leen antes de saber el negocio (sección 2). El detalle multi-tenant del portal web (invitaciones, validación del JWT con JWKS, auditoría) se define cuando llegue el portal. Aquí está lo que el agente necesita desde el primer día.
 
 ## 1. Dos puertas de entrada
 
@@ -33,7 +33,13 @@ Son las mismas cinco de `academy-platform`, con dos puertas de entrada:
 | **B4** EF Core | Filtro `Tenant` + interceptor que asigna el negocio | Igual; el contexto se llena por mensaje, no por petición |
 | **B5** RLS | Rol `app_api` con políticas de miembro (JWT) | **Rol aparte `app_agent`**, también sin `bypassrls`, con políticas por `app.tenant_id`. Así un error en una puerta no abre la otra |
 
-`resolve_channel` cumple el papel que cumple `resolve_tenant_access` en la academia: es lo único que se puede leer antes de saber el negocio, y solo devuelve el negocio, el canal y su estado.
+`resolve_channel` cumple el papel que cumple `resolve_tenant_access` en la academia: es lo único que lee un mensaje que entra antes de saber su negocio, y solo devuelve el negocio, el canal y su estado.
+
+Fuera de los mensajes hay dos lecturas más antes de saber el negocio (desde el hito 3). También son `security definer` y devuelven solo ids:
+- `list_pending_conversations`: el trabajador la usa al arrancar para recuperar las conversaciones que quedaron con mensajes pendientes;
+- `list_simulator_channels`: da al simulador sus canales de prueba, solo los `SIMULATOR` activos de negocios activos.
+
+Después de cada una, el negocio se abre como siempre y RLS limita todo lo que se lee.
 
 ## 3. Un mensaje por dentro
 
@@ -112,7 +118,7 @@ El modelo se trata como un componente no confiable:
 ## 7. El simulador
 
 El simulador **suplanta números a propósito**: quien lo usa elige "ser" Sofía, la caja o el domiciliario. Por eso la barrera principal no es solo quién entra, sino **qué puede tocar**:
-- solo opera sobre canales `SIMULATOR`, nunca sobre el WhatsApp real de un negocio;
+- solo opera sobre canales `SIMULATOR` activos de negocios activos, nunca sobre el WhatsApp real de un negocio: un canal real responde 404, igual que uno que no existe;
 - las respuestas van al navegador, nunca a un WhatsApp real;
 - los pedidos de prueba se reconocen por su canal y no cuentan en el cierre ni en los planes;
 - sus endpoints existen solo en `Development`, con una prueba que verifica que en producción responden 404;

@@ -42,6 +42,7 @@ internal static class ApiConventionsExtensions
         json.DictionaryKeyPolicy = JsonNamingPolicy.CamelCase;
         json.DefaultIgnoreCondition = JsonIgnoreCondition.Never;
         json.NumberHandling = JsonNumberHandling.Strict;
+        json.Converters.Add(new JsonStringEnumConverter(new UpperSnakeNamingPolicy(), allowIntegerValues: false));
     }
 
     private static void Customize(ProblemDetailsContext context)

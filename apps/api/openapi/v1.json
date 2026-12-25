@@ -9,5 +9,691 @@
       "url": "http://localhost/"
     }
   ],
-  "paths": { }
+  "paths": {
+    "/api/v1/simulator/messages": {
+      "post": {
+        "tags": [
+          "Simulator"
+        ],
+        "summary": "Write to a test business as any number; the message is saved and answered in the background",
+        "operationId": "SendMessage",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendMessageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendMessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (INTERNAL_ERROR).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Simulator"
+        ],
+        "summary": "The chat of a number with a test business, to draw it again after reloading",
+        "operationId": "ListMessages",
+        "parameters": [
+          {
+            "name": "channelId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "phone",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListMessagesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (INTERNAL_ERROR).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/simulator/stream": {
+      "get": {
+        "tags": [
+          "Simulator"
+        ],
+        "summary": "What Qinti sends to a number, live, as server-sent events; with Last-Event-ID it first sends what was missed",
+        "operationId": "StreamMessages",
+        "parameters": [
+          {
+            "name": "channelId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "phone",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Last-Event-ID",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutboundMessage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (INTERNAL_ERROR).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/simulator/channels": {
+      "get": {
+        "tags": [
+          "Simulator"
+        ],
+        "summary": "The test businesses with their numbers and roles, to set up the phones of the simulator",
+        "operationId": "ListChannels",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListChannelsResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (INTERNAL_ERROR).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiProblem": {
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "code",
+          "traceId"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Error type URI."
+          },
+          "title": {
+            "type": "string",
+            "description": "Short title, in Spanish."
+          },
+          "status": {
+            "type": "integer",
+            "description": "HTTP status code.",
+            "format": "int32"
+          },
+          "detail": {
+            "type": "string",
+            "description": "What happened, in Spanish."
+          },
+          "code": {
+            "type": "string",
+            "description": "Error code in UPPER_SNAKE."
+          },
+          "traceId": {
+            "type": "string",
+            "description": "Identifier to find the request in the logs."
+          },
+          "errors": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Errors by field (camelCase path), only with VALIDATION_ERROR."
+          }
+        },
+        "description": "Error body (Problem Details, RFC 9457) as the API sends it."
+      },
+      "ListChannelsResponse": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SimulatorChannelResponse"
+            },
+            "description": "One per active test channel."
+          }
+        },
+        "description": "The test businesses, to set up the phones of the simulator."
+      },
+      "ListMessagesResponse": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MessageResponse"
+            },
+            "description": "Its messages, in both directions."
+          }
+        },
+        "description": "The chat of a number with a test business, oldest first."
+      },
+      "ListRow": {
+        "required": [
+          "id",
+          "title",
+          "description"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "A row of a list. Choosing it sends its id back."
+      },
+      "MemberRole": {
+        "enum": [
+          "OWNER",
+          "ADMIN",
+          "CASHIER",
+          "COURIER"
+        ]
+      },
+      "MessageDirection": {
+        "enum": [
+          "IN",
+          "OUT"
+        ]
+      },
+      "MessageKind": {
+        "enum": [
+          "TEXT",
+          "BUTTON_REPLY",
+          "LIST_REPLY",
+          "IMAGE",
+          "DOCUMENT",
+          "INTERACTIVE",
+          "UNSUPPORTED"
+        ]
+      },
+      "MessageResponse": {
+        "required": [
+          "id",
+          "direction",
+          "kind",
+          "text",
+          "buttons",
+          "list",
+          "status",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Message id; in OUT, the same as the id of its SSE event.",
+            "format": "uuid"
+          },
+          "direction": {
+            "description": "IN or OUT.",
+            "$ref": "#/components/schemas/MessageDirection"
+          },
+          "kind": {
+            "description": "TEXT, BUTTON_REPLY, LIST_REPLY, IMAGE, DOCUMENT, INTERACTIVE or UNSUPPORTED.",
+            "$ref": "#/components/schemas/MessageKind"
+          },
+          "text": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Visible text."
+          },
+          "buttons": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/OutboundButton"
+            },
+            "description": "Buttons Qinti sent with the text, up to 3."
+          },
+          "list": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "List Qinti sent with the text; never with buttons.",
+                "$ref": "#/components/schemas/OutboundList"
+              }
+            ]
+          },
+          "status": {
+            "description": "IN: PENDING, PROCESSED, FAILED or IGNORED. OUT: SENT, DELIVERED, READ or FAILED.",
+            "$ref": "#/components/schemas/MessageStatus"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When it was received or sent, in UTC.",
+            "format": "date-time"
+          }
+        },
+        "description": "A message of the chat: written by the number (IN) or sent by Qinti (OUT)."
+      },
+      "MessageStatus": {
+        "enum": [
+          "PENDING",
+          "PROCESSED",
+          "FAILED",
+          "IGNORED",
+          "SENT",
+          "DELIVERED",
+          "READ"
+        ]
+      },
+      "OutboundButton": {
+        "required": [
+          "id",
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "description": "A reply button. Tapping it sends its id back."
+      },
+      "OutboundList": {
+        "required": [
+          "button",
+          "rows"
+        ],
+        "type": "object",
+        "properties": {
+          "button": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ListRow"
+            }
+          }
+        },
+        "description": "A list: the button that opens it and its rows, up to 10."
+      },
+      "OutboundMessage": {
+        "required": [
+          "id",
+          "to",
+          "text",
+          "buttons",
+          "list",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Message id; in the simulator, also the id of its SSE event.",
+            "format": "uuid"
+          },
+          "to": {
+            "type": "string",
+            "description": "Number that receives it, in E.164."
+          },
+          "text": {
+            "type": "string",
+            "description": "What the person reads, with WhatsApp's format (*bold*)."
+          },
+          "buttons": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/OutboundButton"
+            },
+            "description": "Reply buttons, up to 3."
+          },
+          "list": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "A list to choose from; never with buttons.",
+                "$ref": "#/components/schemas/OutboundList"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When Qinti sent it, in UTC.",
+            "format": "date-time"
+          }
+        },
+        "description": "A message Qinti sends to a number: the simulator draws it and the WhatsApp channel translates it."
+      },
+      "SendMessageRequest": {
+        "required": [
+          "channelId",
+          "from",
+          "externalId",
+          "type",
+          "buttonId",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "channelId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Test channel (SIMULATOR) that receives it.",
+            "format": "uuid"
+          },
+          "from": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Number that writes, as people type it; it is normalized to E.164."
+          },
+          "externalId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Id the simulator generates, like WhatsApp's wamid: the same id twice is saved and answered once."
+          },
+          "type": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "TEXT, BUTTON_REPLY or LIST_REPLY.",
+                "$ref": "#/components/schemas/SimulatorMessageType"
+              }
+            ]
+          },
+          "buttonId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Id of the button or the row tapped; only with BUTTON_REPLY and LIST_REPLY."
+          },
+          "text": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Visible text: what the person wrote, or the title of the button or the row."
+          }
+        },
+        "description": "A message the simulator or the console writes as a number."
+      },
+      "SendMessageResponse": {
+        "required": [
+          "messageId",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "description": "Id of the saved message; the same one when the external id repeats.",
+            "format": "uuid"
+          },
+          "status": {
+            "description": "PENDING until it is answered.",
+            "$ref": "#/components/schemas/MessageStatus"
+          }
+        },
+        "description": "The message was saved and is answered in the background."
+      },
+      "SimulatorChannelResponse": {
+        "required": [
+          "channelId",
+          "businessName",
+          "displayPhone",
+          "members"
+        ],
+        "type": "object",
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "description": "Test channel (SIMULATOR), for the other routes of the simulator.",
+            "format": "uuid"
+          },
+          "businessName": {
+            "type": "string",
+            "description": "Name of the business."
+          },
+          "displayPhone": {
+            "type": "string",
+            "description": "Number of the business, as its customers see it."
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SimulatorMemberResponse"
+            },
+            "description": "Numbers with a role; any other number writes as a customer."
+          }
+        },
+        "description": "A test channel: its business, the number customers write to and the members."
+      },
+      "SimulatorMemberResponse": {
+        "required": [
+          "phone",
+          "name",
+          "roles"
+        ],
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Number in E.164."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name to show."
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemberRole"
+            },
+            "description": "OWNER, ADMIN, CASHIER or COURIER; a number can have several."
+          }
+        },
+        "description": "A member of the business, who writes with a role."
+      },
+      "SimulatorMessageType": {
+        "enum": [
+          "TEXT",
+          "BUTTON_REPLY",
+          "LIST_REPLY",
+          null
+        ]
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Simulator"
+    }
+  ]
 }

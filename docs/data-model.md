@@ -1,6 +1,6 @@
 # Modelo de datos
 
-Estado: diseño para la v0.1 (2026-12-24). Son 19 tablas. Las cinco de "Negocio y acceso" ya existen desde el hito 2 (migración `InitialTenancy`); las demás llegan con sus hitos.
+Estado: diseño para la v0.1 (2026-12-24). Son 19 tablas. Las cinco de "Negocio y acceso" existen desde el hito 2 (migración `InitialTenancy`). Las tres de "Clientes y conversaciones" (`customers`, `conversations` y `messages`) existen desde el hito 3 (migración `Conversations`), salvo dos columnas: `conversations.draft` llega con el pedido (hito 4) y `messages.order_id`, con `orders` (hito 5). Las demás tablas llegan con sus hitos.
 
 Todo el documento usa un mismo ejemplo ficticio, el de la demo: **Comedor Doña Rosa, viernes 15 de enero de 2027, pedido #17 de Sofía Castro, a domicilio y en efectivo.** Todos los números de teléfono y de cuenta son ficticios.
 
@@ -10,7 +10,7 @@ Todo el documento usa un mismo ejemplo ficticio, el de la demo: **Comedor Doña 
 - **Columnas comunes**, que no se repiten en cada tabla:
   - `id uuid` (v7, generado en la API);
   - `tenant_id uuid` → `tenants.id`, en todas salvo `tenants`, **incluidas las tablas hijas**, porque lo necesitan el filtro de EF (B4) y las políticas RLS (B5);
-  - `created_at timestamptz`, y `updated_at` en las que cambian.
+  - `created_at timestamptz`, y `updated_at` en las que cambian. Las pone la API al guardar, con su reloj, como en la academia; el `now()` de la base queda para el seed.
 - **Llaves foráneas con el negocio**, como en la academia: toda relación entre tablas de un negocio incluye `tenant_id`, por ejemplo `orders (tenant_id, customer_id)` → `customers (tenant_id, id)`. Cada tabla tiene la clave única `(tenant_id, id)` que lo permite. Así la base impide que un pedido apunte al cliente de otro negocio, aunque el código falle.
 - Fechas en `timestamptz` (UTC). El **día de servicio** (`service_date`) se calcula en la zona horaria del negocio (`America/Bogota`).
 - Listas cerradas como `text` + `check`, en UPPER_SNAKE. El `check` se genera desde el enum de C#, y una prueba compara cada enum con su `check` en la base ([testing.md](testing.md), sección 3), como en la academia.
@@ -166,7 +166,7 @@ La ventana de 24 horas **también vale para la caja y el domiciliario**: si no h
 | `kind` | TEXT, BUTTON_REPLY, LIST_REPLY, IMAGE, DOCUMENT, INTERACTIVE, UNSUPPORTED | | BUTTON_REPLY |
 | `body` | text opcional | Texto visible | Efectivo al recibir |
 | `payload` | jsonb opcional | Id del botón, botones enviados, id de la imagen | {"buttonId":"pay:cash"} |
-| `external_id` | text, único | `wamid` de Meta o id del simulador; descarta duplicados | wamid.HBgM… |
+| `external_id` | text, único por negocio | `wamid` de Meta o id del simulador; descarta duplicados. Es único por negocio y no en todo el sistema: con RLS, un choque con el id de otro negocio no se podría resolver y además lo delataría | wamid.HBgM… |
 | `order_id` | uuid opcional | Pedido al que se refiere: la comanda o el botón Listo | #17 |
 | `status` | Entrada: PENDING, PROCESSED, FAILED, IGNORED. Salida: SENT, DELIVERED, READ, FAILED | Bandeja de entrada y estado del envío | PROCESSED |
 | `attempts` | integer | Reintentos del procesamiento | 1 |

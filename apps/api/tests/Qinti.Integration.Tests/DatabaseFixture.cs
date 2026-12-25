@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Hosting;
 using Npgsql;
 using Qinti.Api.Infrastructure.Database;
 using Qinti.Api.Infrastructure.Tenancy;
@@ -7,6 +8,7 @@ using Testcontainers.PostgreSql;
 namespace Qinti.Integration.Tests;
 
 // One container per run (docs/testing.md 5): the migrations as postgres, the local password of app_agent and the seed.
+// One API for the run too, connected as app_agent like in production: RLS also limits its worker.
 public sealed class DatabaseFixture : IAsyncLifetime
 {
     private const string AgentPassword = "app_agent_test_password";
@@ -16,6 +18,12 @@ public sealed class DatabaseFixture : IAsyncLifetime
         .WithUsername("supabase_admin") // the image creates its roles, postgres included, from this superuser
         .WithPassword("supabase_test_password")
         .Build();
+
+    private ApiFactory? _api;
+
+    private HttpClient? _apiClient;
+
+    public HttpClient Api => _apiClient ??= (_api = CreateApi(Environments.Development)).CreateClient();
 
     private string PostgresConnectionString =>
         new NpgsqlConnectionStringBuilder(_container.GetConnectionString()) { Username = "postgres", Host = "127.0.0.1" }.ConnectionString;
@@ -36,7 +44,18 @@ public sealed class DatabaseFixture : IAsyncLifetime
         await ExecuteAsPostgresAsync(await File.ReadAllTextAsync(RepoPaths.Repository("database", "seed", "seed_local.sql")));
     }
 
-    public async Task DisposeAsync() => await _container.DisposeAsync();
+    public async Task DisposeAsync()
+    {
+        _apiClient?.Dispose();
+        if (_api is not null)
+        {
+            await _api.DisposeAsync();
+        }
+
+        await _container.DisposeAsync();
+    }
+
+    public ApiFactory CreateApi(string environment) => new(AgentConnectionString, environment);
 
     public AppDbContext CreatePostgresContext(Guid? tenantId) => CreateContext(PostgresConnectionString, tenantId);
 

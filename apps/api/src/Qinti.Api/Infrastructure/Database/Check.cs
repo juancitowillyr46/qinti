@@ -1,3 +1,5 @@
+using Qinti.Api.Domain;
+
 namespace Qinti.Api.Infrastructure.Database;
 
 internal static class Check
@@ -6,5 +8,9 @@ internal static class Check
         where TEnum : struct, Enum =>
         $"{column} in ({string.Join(", ", UpperSnake.GetCodes(typeof(TEnum)).Select(code => $"'{code}'"))})";
 
-    public static string E164(string column) => $"{column} ~ '^\\+[1-9][0-9]{{6,14}}$'";
+    public static string E164(string column) => $"{column} ~ '{PhoneNumber.E164Pattern}'";
+
+    public static string Is<TEnum>(string column, TEnum value)
+        where TEnum : struct, Enum =>
+        $"{column} = '{UpperSnake.ToCode(value.ToString())}'";
 }

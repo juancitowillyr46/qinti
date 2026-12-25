@@ -1,14 +1,18 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Qinti.Api.Infrastructure.Database;
 
 namespace Qinti.Integration.Tests;
 
-// The isolation test of docs/testing.md 3, at the database level: each barrier, alone, keeps business A out of B.
-// With both barriers on, a test can't tell if one of them is broken. Hito 3 adds the version with messages.
+// The isolation test of docs/testing.md 3. At the database level each barrier, alone, keeps business A out of B: with both
+// on, a test can't tell if one of them is broken. Through the API both are on, as in production.
 [Collection(DatabaseTests.Name)]
 public sealed class TenantIsolationTests(DatabaseFixture db)
 {
-    private static readonly string[] TablesOfABusiness = ["tenant_members", "member_roles", "channels", "payment_methods"];
+    private static readonly string[] TablesOfABusiness =
+        ["tenant_members", "member_roles", "channels", "payment_methods", "customers", "conversations", "messages"];
 
     [Fact]
     public async Task Postgres_alone_shows_the_agent_only_the_business_of_the_message()
@@ -51,6 +55,43 @@ public sealed class TenantIsolationTests(DatabaseFixture db)
         Assert.Empty(await VisibleToEfAsync(withoutBusiness));
     }
 
+    [Fact]
+    public async Task The_same_number_writes_to_two_businesses_and_each_sees_only_its_own()
+    {
+        const string LuisaAsPeopleTypeIt = "300 000 0011";
+        TestBusiness whereLuisaIsTheCashier = await TestBusiness.CreateAsync(db);
+        TestBusiness whereLuisaIsACustomer = await TestBusiness.CreateAsync(db, cashierPhone: "+573000000099");
+
+        await db.Api.SendAsync(whereLuisaIsTheCashier.ChannelId, LuisaAsPeopleTypeIt, "Hola, soy Luisa");
+        await db.Api.SendAsync(whereLuisaIsACustomer.ChannelId, TestBusiness.Cashier, "Buenas tardes");
+
+        Assert.Equal(
+            ["IN Hola, soy Luisa"],
+            await db.Api.ChatWhenAnsweredAsync(whereLuisaIsTheCashier.ChannelId, TestBusiness.Cashier));
+        Assert.Equal(
+            ["IN Buenas tardes", $"OUT {whereLuisaIsACustomer.Greeting}"],
+            await db.Api.ChatWhenAnsweredAsync(whereLuisaIsACustomer.ChannelId, TestBusiness.Cashier));
+    }
+
+    [Fact]
+    public async Task From_the_simulator_a_real_channel_answers_404_like_one_that_does_not_exist()
+    {
+        TestBusiness business = await TestBusiness.CreateAsync(db);
+
+        JsonElement real = await NotFoundAsync(business.WhatsAppChannelId);
+        JsonElement missing = await NotFoundAsync(Guid.CreateVersion7());
+
+        Assert.Equal(missing.GetProperty("code").GetString(), real.GetProperty("code").GetString());
+        Assert.Equal(missing.GetProperty("detail").GetString(), real.GetProperty("detail").GetString());
+    }
+
+    private async Task<JsonElement> NotFoundAsync(Guid channelId)
+    {
+        using HttpResponseMessage response = await db.Api.PostMessageAsync(channelId, "+573000000101", "Buenas tardes");
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        return await response.Content.ReadFromJsonAsync<JsonElement>();
+    }
+
     private static Task<List<Guid>> VisibleToPostgresAsync(AppDbContext context, string table, string businessColumn)
     {
         string sql = $"select distinct {businessColumn} as \"Value\" from public.{table}";
@@ -69,6 +110,9 @@ public sealed class TenantIsolationTests(DatabaseFixture db)
             .Concat(await context.Set<TenantMemberRole>().Select(r => r.TenantId).ToListAsync())
             .Concat(await context.Channels.Select(c => c.TenantId).ToListAsync())
             .Concat(await context.PaymentMethods.Select(p => p.TenantId).ToListAsync())
+            .Concat(await context.Customers.Select(c => c.TenantId).ToListAsync())
+            .Concat(await context.Conversations.Select(c => c.TenantId).ToListAsync())
+            .Concat(await context.Messages.Select(m => m.TenantId).ToListAsync())
             .Distinct(),
     ];
 }

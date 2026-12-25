@@ -15,7 +15,7 @@ public static class DatabaseConfiguration
         return options
             .UseNpgsql(connectionString)
             .UseSnakeCaseNamingConvention()
-            .AddInterceptors(new TenantSaveChangesInterceptor(tenantContext), new RlsSessionInterceptor(tenantContext));
+            .AddInterceptors(new TenantSaveChangesInterceptor(tenantContext), new RlsSessionInterceptor(tenantContext), new TimestampsInterceptor());
     }
 
     internal static IServiceCollection AddDatabase(this IServiceCollection services)
