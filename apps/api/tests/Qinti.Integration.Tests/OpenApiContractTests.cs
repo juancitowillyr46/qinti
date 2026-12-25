@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Hosting;
+
 namespace Qinti.Integration.Tests;
 
 public sealed class OpenApiContractTests
@@ -9,7 +11,7 @@ public sealed class OpenApiContractTests
     [Fact]
     public async Task The_saved_contract_matches_the_document_generated_from_the_code()
     {
-        await using var factory = new ApiFactory(UnusedDatabase);
+        await using var factory = new ApiFactory(UnusedDatabase, Environments.Development);
         using HttpClient client = factory.CreateClient();
         string generated = Normalize(await client.GetStringAsync(new Uri("/openapi/v1.json", UriKind.Relative)));
         string path = RepoPaths.Api("openapi", "v1.json");

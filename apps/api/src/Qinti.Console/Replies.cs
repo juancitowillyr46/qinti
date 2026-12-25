@@ -1,0 +1,81 @@
+namespace Qinti.ConsoleClient;
+
+// Prints what Qinti sends to the current number. If the stream drops (the API restarted), it reconnects on its own and,
+// like a browser's EventSource, sends the id of the last event so the API sends again what was missed.
+internal sealed class Replies(SimulatorClient simulator) : IAsyncDisposable
+{
+    private static readonly TimeSpan ReconnectDelay = TimeSpan.FromSeconds(2);
+    private const string Indent = "       ";
+
+    private CancellationTokenSource _listening = new();
+    private Task _reading = Task.CompletedTask;
+
+    public async Task ListenToAsync(Guid channelId, string phone)
+    {
+        await StopAsync();
+        _listening = new CancellationTokenSource();
+        CancellationToken ct = _listening.Token;
+        _reading = Task.Run(() => ReadAsync(channelId, phone, ct), CancellationToken.None);
+    }
+
+    public async ValueTask DisposeAsync() => await StopAsync();
+
+    private async Task StopAsync()
+    {
+        await _listening.CancelAsync();
+        await _reading.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        _listening.Dispose();
+    }
+
+    private async Task ReadAsync(Guid channelId, string phone, CancellationToken ct)
+    {
+        string? lastEventId = null;
+        bool toldTheConnectionDropped = false;
+        while (!ct.IsCancellationRequested)
+        {
+            try
+            {
+                await foreach ((string eventId, OutboundMessage message) in simulator.StreamAsync(channelId, phone, lastEventId, ct))
+                {
+                    lastEventId = eventId;
+                    toldTheConnectionDropped = false;
+                    Print(message);
+                }
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                return;
+            }
+            catch (Exception ex) when (ex is HttpRequestException or IOException)
+            {
+                // The API is off or restarting: it is tried again below.
+            }
+
+            if (!toldTheConnectionDropped && !ct.IsCancellationRequested)
+            {
+                Console.WriteLine("(Se cortó la conexión con la API. La consola se reconecta sola cuando vuelva).");
+                toldTheConnectionDropped = true;
+            }
+
+            await Task.Delay(ReconnectDelay, ct).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        }
+    }
+
+    private static void Print(OutboundMessage message)
+    {
+        Console.WriteLine($"Qinti: {message.Text}");
+        if (message.Buttons is { } buttons)
+        {
+            Console.WriteLine(Indent + string.Join(' ', buttons.Select(button => $"[{button.Title}]")));
+        }
+
+        if (message.List is { } list)
+        {
+            Console.WriteLine($"{Indent}{list.Button}:");
+            foreach (ListRow row in list.Rows)
+            {
+                Console.WriteLine(row.Description is null ? $"{Indent}- {row.Title}" : $"{Indent}- {row.Title}: {row.Description}");
+            }
+        }
+    }
+}

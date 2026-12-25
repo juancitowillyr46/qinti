@@ -182,9 +182,11 @@ La salida es una interfaz con dos implementaciones reales, que son la razón con
 ### `OutboundMessage`, el contrato central
 
 El mismo objeto lo dibuja el simulador y lo traduce el canal de WhatsApp. Lleva los límites de WhatsApp como reglas del dominio:
+- `text`: hasta 4.096 caracteres; con botones o lista, hasta 1.024, el límite del cuerpo de un mensaje interactivo.
 - `buttons`: hasta 3, con títulos de hasta 20 caracteres.
 - `list`: botón de hasta 20 caracteres y hasta 10 filas, con título de hasta 24 y descripción de hasta 72.
 - `attachment`: imagen o documento (la comanda en PDF).
+- `buttons` y `list` no van juntos: un mensaje interactivo de WhatsApp lleva uno u otro.
 - `list` y `attachment` no van juntos.
 
 ## 8. Contrato de la v0.1

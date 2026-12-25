@@ -61,12 +61,12 @@ Listo cuando Supabase local queda con las tablas y los datos de prueba, y las pr
 ### Hito 3: mensaje de ida y vuelta, sin modelo (`feat/api-simulator-messages`)
 Listo cuando, en la consola, Sofía escribe "Buenas tardes" y recibe el saludo fijo de Doña Rosa.
 
-- [ ] Pruebas: teléfono, límites de WhatsApp, mensaje duplicado, simulador cerrado en producción y aislamiento entre negocios.
-- [ ] Tablas de clientes, conversaciones y mensajes.
-- [ ] Entrada: guarda el mensaje como pendiente y responde 202.
-- [ ] Trabajador en segundo plano: un mensaje a la vez por conversación, el contexto con el negocio y el rol, y recupera lo pendiente si la app se reinicia.
-- [ ] Salida con `OutboundMessage`: el canal del simulador, el flujo SSE, el historial y la lista de canales.
-- [ ] Consola: escribir como cualquier número y ver las respuestas.
+- [x] Pruebas: teléfono, límites de WhatsApp, mensaje duplicado, simulador cerrado en producción y aislamiento entre negocios.
+- [x] Tablas de clientes, conversaciones y mensajes.
+- [x] Entrada: guarda el mensaje como pendiente y responde 202.
+- [x] Trabajador en segundo plano: un mensaje a la vez por conversación, el contexto con el negocio y el rol, y recupera lo pendiente si la app se reinicia.
+- [x] Salida con `OutboundMessage`: el canal del simulador, el flujo SSE, el historial y la lista de canales.
+- [x] Consola: escribir como cualquier número y ver las respuestas.
 
 ### Hito 4: el agente arma el pedido (`feat/agent-take-order`)
 Listo cuando Sofía pide un almuerzo a domicilio y recibe el resumen de $17.000 con los 3 botones de pago.
