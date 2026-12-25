@@ -42,9 +42,10 @@ Primer rubro candidato: **restaurantes pequeños con domicilio** (almuerzo del d
 ## Convenciones del repositorio
 - **Todo en inglés:** nombres de archivos y carpetas, claves de JSON, variables, funciones, ramas y mensajes de commit.
 - **Textos en español:** lo que lee una persona (mensajes de la maqueta, copy de Instagram, documentos de contexto como este).
-- Nombres de archivos en minúsculas con guiones (`kebab-case`), sin espacios, tildes ni ñ. Excepciones: `CLAUDE.md`, `PLAN.md`, `BRIEF_DEMO.md`, `PALETTE.md` y `README.md`, que van en mayúsculas; el código .NET, en PascalCase (`Qinti.Api`, `Program.cs`), y cada SQL de `database/`, con el nombre de su objeto (`resolve_channel.sql`), como en los proyectos de referencia.
+- Nombres de archivos en minúsculas con guiones (`kebab-case`), sin espacios, tildes ni ñ. Excepciones: `CLAUDE.md`, `PLAN.md`, `BRIEF_DEMO.md`, `PALETTE.md` y `README.md`, que van en mayúsculas; el código .NET, en PascalCase (`Qinti.Api`, `Program.cs`); cada SQL de `database/`, con el nombre de su objeto (`resolve_channel.sql`), como en los proyectos de referencia, y los nombres que exige una herramienta (`.github/pull_request_template.md`).
 - Ejemplos: `scenarios.js`, `cold-messages.md`, `observation-sheet.csv`, `qinti-square.svg`, `qinti-profile-1080.png`.
 - **Commits con Conventional Commits en inglés**, como en los proyectos de referencia: `<tipo>(<ámbito>): <descripción en imperativo y minúsculas>`, siempre con ámbito, por ejemplo `feat(agent): take a lunch order by chat` o `docs(product): add the cashier decision`. Tipos, ámbitos y detalle en `docs/conventions.md` (sección 4).
+- **El repositorio es público** (decisión del fundador, 2026-12-24), para que GitHub exija el CI sin pagar un plan: todo lo que se sube queda a la vista. Nunca claves, datos personales ni números reales. Las reglas de `main` están en `docs/conventions.md` (sección 4).
 
 ## Marca y demo (resumen; el detalle está en `docs/BRIEF_DEMO.md`)
 - Tono: cercano, ágil, confiable y respetuoso. **Se trata de usted** (el agente con los clientes y los mensajes en frío a dueños); sin tecnicismos.
@@ -74,7 +75,7 @@ Primer rubro candidato: **restaurantes pequeños con domicilio** (almuerzo del d
 - Mantén los costos en mente: cada respuesta del agente en WhatsApp cuesta. Prefiere respuestas cortas y pocas preguntas por pedido.
 - Regla de validación del fundador: no hay más arquitectura hasta que 3 negocios hayan respondido, y por cada día de código se envían 3 mensajes a posibles clientes.
 
-## Estructura del repositorio (repo privado `qinti`)
+## Estructura del repositorio (repo público `qinti`)
 ```
 qinti/
   CLAUDE.md          contexto estable

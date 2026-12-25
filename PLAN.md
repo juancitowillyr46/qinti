@@ -18,7 +18,7 @@ El detalle de cada entregable de logo, maqueta, guion, Instagram y mensajes en f
 Aprovechar el uso 2x de Claude y el restablecimiento gratis (vence el 25 dic a las 2:59 a.m. hora de Lima).
 
 - [ ] Verificar el nombre: usuario `qinti` en Instagram, búsqueda en Google junto con "WhatsApp" y "chatbot", y que 3 personas lo entiendan. Si el usuario está tomado: `qinti.app`, `qintichat`, etc.
-- [x] Crear el repositorio privado `qinti` en GitHub y subir este contenido (ya trae `.gitignore` y `.env.example`). Revisar que no haya claves ni números reales antes del primer commit.
+- [x] Crear el repositorio privado `qinti` en GitHub y subir este contenido (ya trae `.gitignore` y `.env.example`). Revisar que no haya claves ni números reales antes del primer commit. Desde el 2026-12-24 es público (decisión del fundador).
 - [x] **Logo mínimo** (`brand/`): palabra "Qinti" más un colibrí sencillo en SVG, diseño propio, dos colores, versión cuadrada (perfil) y horizontal. No copiar logos existentes.
 - [x] **Maqueta del chat** (`demo/chat/index.html`): HTML autocontenido con estilo de chat, sin logo ni marca de WhatsApp, negocio ficticio (un restaurante con almuerzo del día). Los mensajes aparecen uno por uno con "escribiendo…", botón de reiniciar y control de velocidad.
 - [x] **Guion del video** (`demo/chat/scenarios.js`): escrito, con catorce escenarios en usted (`delivery-order`, `pickup-order`, `out-of-menu`, `human-handoff`, `owner-uploads-menu`, `order-alert-and-close`, `today-menu`, `orders-so-far`, `courier-delivery`, `assign-courier`, `dish-sold-out`, `customer-cancels`, `unfinished-order`, `cashier-tickets`). Pendiente: que el fundador lo pruebe en la maqueta y ajuste el texto.
@@ -46,7 +46,7 @@ Listo cuando el CI pasa en el PR y `/health` responde.
 - [ ] Solución `Qinti.slnx` con la API, la consola y los dos proyectos de pruebas; el `Directory.Build.props` de la academia y las mismas versiones de paquetes que la POC y la academia.
 - [ ] Prueba del contrato OpenAPI.
 - [ ] `Result` y `Error`, Problem Details, el filtro de validación, `/health` y Scalar solo en `Development`.
-- [ ] CI como el de la academia: compilación, formato, pruebas y gitleaks.
+- [ ] `api.yml` como el de la academia: compilación, formato y pruebas en todo PR, y `build-test` como check obligatorio de `main`. La búsqueda de claves ya corre en todo PR.
 
 ### Hito 2: base de datos (`feat/db-tenancy`)
 Listo cuando Supabase local queda con las tablas y los datos de prueba, y las pruebas pasan.

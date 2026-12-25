@@ -57,11 +57,13 @@ Testcontainers con la imagen `supabase/postgres` (trae el esquema `auth` y los r
 - **Un solo contenedor** por corrida, como en la POC y la academia.
 - **Cada prueba crea su propio negocio** con ids nuevos. No hace falta limpiar entre pruebas, y el aislamiento entre negocios queda cubierto de paso.
 - Un ayudante espera a que el mensaje quede `PROCESSED`, con un máximo de 5 segundos. Con el modelo con guion es casi inmediato.
-- CI en GitHub Actions, como el `api.yml` de los dos proyectos: compilar, formato, pruebas y búsqueda de secretos con gitleaks. Solo corre cuando cambian `apps/api/` o `database/`.
+- CI en GitHub Actions, como en la academia:
+  - `secrets.yml` busca claves con gitleaks en todo PR y en cada cambio de `main`.
+  - `api.yml` compila, revisa el formato y corre las pruebas en todo PR, porque `build-test` es un check obligatorio de `main` y un PR de solo documentación también debe reportarlo. En `main`, corre solo cuando cambian `apps/api/`, `database/` o la configuración de compilación.
 
 ## 6. La interfaz
 
-El simulador se revisa a ojo. En el CI bastan el typecheck y el lint, en un trabajo aparte que corre cuando cambia `apps/simulator/`, sin pruebas automatizadas al inicio. Lo que puede romperse en silencio (límites de WhatsApp, roles y destinatarios) se prueba en la API. Cuando llegue el portal, se agregan pruebas mínimas como las del móvil de la academia (jest-expo y Testing Library).
+El simulador se revisa a ojo. En el CI bastan el typecheck y el lint, en un trabajo aparte que corre solo cuando cambia `apps/simulator/`, sin pruebas automatizadas al inicio. Por eso no es un check obligatorio, como el `mobile.yml` de la academia. Lo que puede romperse en silencio (límites de WhatsApp, roles y destinatarios) se prueba en la API. Cuando llegue el portal, se agregan pruebas mínimas como las del móvil de la academia (jest-expo y Testing Library).
 
 ## 7. Evaluación del modelo
 
