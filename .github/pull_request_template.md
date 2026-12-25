@@ -21,7 +21,7 @@
 
 ## Para el fundador
 
-<!-- Si toca seguridad, aislamiento, dinero o datos personales, dígalo aquí. Si no, escriba "Nada". -->
+<!-- Si toca seguridad, aislamiento, dinero o datos personales, dígalo aquí: el PR se fusiona igual con el CI en verde y el fundador lo revisa después. Si no, escriba "Nada". -->
 
 ## Cierre
 
