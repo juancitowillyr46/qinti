@@ -37,7 +37,7 @@ Como en la academia (su `CLAUDE.md`), sin OpenSpec. Claude avanza los hitos de `
 - **El código decide** precios, menú, disponibilidad, totales, estados y destinatarios; el modelo entiende el texto y redacta (decisión 6).
 - **Ninguna función del modelo recibe identificadores** (negocio, cliente, teléfono ni destinatario), y cada rol ve solo sus funciones.
 - **El negocio sale solo del canal del mensaje** (o de la ruta, en el portal). El contexto se abre por mensaje, no por petición. Ver `docs/security.md`.
-- Los endpoints del simulador se registran solo en `Development` y solo operan sobre canales `SIMULATOR`. CORS, también solo en `Development` y para los orígenes del servidor de Expo del simulador.
+- Los endpoints y la página del simulador se registran solo en `Development`, y los endpoints solo operan sobre canales `SIMULATOR`. La página sale de la misma API, así que no hay CORS. Desde el hito 9 (túnel del webhook), la página y los endpoints solo responden en `localhost`.
 - Enums en PascalCase en C#, guardados como `text` en UPPER_SNAKE. Errores de negocio con `Result`; Problem Details con `code` y `traceId`. Ver `docs/conventions.md`.
 - Migraciones solo con EF Core; el SQL de `database/` viaja dentro de ellas.
 - Secretos en User Secrets durante el desarrollo; nunca en `appsettings.json` ni en el repositorio.
@@ -61,7 +61,7 @@ Solo lo que puede romperse en silencio (`docs/testing.md`): PostgreSQL real con 
   8. Nada usa `service_role` ni `bypassrls`: el agente se conecta como `app_agent` y el portal, cuando llegue, como `app_api`.
   9. Los destinatarios los decide el código, nunca el modelo.
   10. Los botones se validan de nuevo: rol, negocio y estado.
-- Si el cambio toca seguridad, aislamiento, dinero o datos personales, se dice en la sección "Para el fundador" del PR y en el informe. El PR se fusiona igual cuando el CI pasa, y el fundador lo revisa después; si algo no le convence, se corrige en un PR nuevo (decisión del fundador, 2026-12-24). El hito 8, WhatsApp, sí espera su visto bueno, porque usa números reales.
+- Si el cambio toca seguridad, aislamiento, dinero o datos personales, se dice en la sección "Para el fundador" del PR y en el informe. El PR se fusiona igual cuando el CI pasa, y el fundador lo revisa después; si algo no le convence, se corrige en un PR nuevo (decisión del fundador, 2026-12-24). El hito 9, WhatsApp, sí espera su visto bueno, porque usa números reales.
 
 ## Comandos
 

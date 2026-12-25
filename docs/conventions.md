@@ -9,8 +9,7 @@ Estado: 2026-12-24. Tomadas de `academy-platform` (su `docs/conventions.md`, sec
 - **Archivos en `kebab-case`**, sin espacios, tildes ni ñ. Excepciones:
   - `CLAUDE.md`, `PLAN.md`, `BRIEF_DEMO.md`, `PALETTE.md` y `README.md`, en mayúsculas;
   - el código .NET, en PascalCase (`Qinti.Api`, `Program.cs`), como en los dos proyectos;
-  - cada SQL de `database/`, con el nombre de su objeto (`resolve_channel.sql`, `app_agent.sql`);
-  - las rutas de Expo Router, con los nombres que pide la librería (`_layout.tsx`, `[phone].tsx` y carpetas de grupo como `(phones)`).
+  - cada SQL de `database/`, con el nombre de su objeto (`resolve_channel.sql`, `app_agent.sql`).
 
 ## 2. Código .NET
 
@@ -137,22 +136,20 @@ Un 4xx que arma el framework sin código propio (por ejemplo, 415 por un `Conten
 - Se fusiona con *squash* y se borra la rama. El **título del PR** lleva el formato de los commits, porque GitHub lo usa como mensaje del commit en `main`.
 - Antes de abrir el PR se revisa el diff contra "Código terminado en la primera entrega" (sección 2) y, si toca la API o la base, contra la lista de `apps/api/CLAUDE.md`.
 
-## 5. TypeScript y React
+## 5. La página del simulador
 
-Para el simulador, como el móvil de la academia (su `docs/conventions.md`, sección 6.5), pero recortado: sin Supabase, sin gluestack y sin formularios. Las reglas para trabajar en la app están en `apps/simulator/CLAUDE.md`.
+Una página web sin dependencias ni compilación, como `demo/chat/actors.html` (decisión del fundador, 2026-12-25, en lugar de una app Expo). Las reglas para trabajar en ella están en `apps/simulator/CLAUDE.md`.
 
 | Pieza | Elección | Nota |
 |---|---|---|
-| Base | Expo SDK 58 (React Native 0.88, React 19.3) con `react-native-web` | La web es el objetivo; la app nativa, una opción |
-| Navegación | Expo Router | Rutas por archivo |
-| Estilos | NativeWind v5 (Tailwind CSS v4) | Versiones fijadas como en la academia: `nativewind` 5.0.0-rc.2, `react-native-css` 4.0.0-rc.1 y `lightningcss` 1.30.1 |
-| Lenguaje | TypeScript ~6.0, en modo estricto | |
-| Calidad | `tsc --noEmit` y ESLint 9 con `eslint-config-expo` | En el CI; sin pruebas al inicio ([testing.md](testing.md), sección 6) |
+| Base | HTML, CSS y JavaScript moderno, sin librerías | El navegador ya trae `fetch` y `EventSource` |
+| Dónde | `apps/simulator/` | La API la sirve solo en `Development`, en `/simulator` |
+| Estilos | Los colores, radios y tipografía de `brand/tokens.css`, copiados como variables de CSS | Como la demo, que los copia para funcionar sola |
+| Calidad | Se revisa a ojo | Sin trabajo en el CI ([testing.md](testing.md), sección 6) |
 
 **Reglas:**
-- **Archivos en `kebab-case`**, también los de componentes (`chat-bubble.tsx`, `phone-screen.tsx`); el componente se exporta en PascalCase (`ChatBubble`). Las rutas llevan los nombres que pide Expo Router (sección 1).
-- **Rutas delgadas:** cada archivo de `app/` solo monta la pantalla de su feature. La lógica vive en `src/features/<feature>/` (`screens/`, `components/`, `api.ts`, `hooks/`) y lo compartido, en `src/shared/` (`ui/`, `theme/`). Una feature no importa otra, y `shared/` no importa features. Alias `@/` = `src/`.
-- **Estilos solo con los tokens** de `global.css`, que salen de `brand/tokens.css`: colores, radios, tipografía y espacios. Sin colores ni medidas escritas a mano (`bg-[#fff]`, `h-[52px]`).
-- **Textos de la interfaz en español y de usted**, como en todo Qinti (la academia usa tú).
-- **Variables `EXPO_PUBLIC_*` solo con valores públicos** (la URL de la API). Nunca secretos: quedan en el navegador.
-- Dependencias de Expo con `npx expo install`, para que sus versiones coincidan con el SDK.
+- **Archivos en `kebab-case`** (`index.html`, `chat-view.js`).
+- **Sin `package.json` ni paso de compilación.** Si algún día hace falta una librería, se pregunta antes.
+- **Estilos solo con las variables de los tokens.** Sin colores ni medidas sueltas.
+- **Textos de la interfaz en español y de usted**, como en todo Qinti.
+- **Sin secretos:** todo lo que tiene la página queda en el navegador. La dirección de la API es la misma de la página, así que no se configura.

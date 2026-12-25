@@ -38,7 +38,7 @@ Herramientas gratuitas sugeridas: número de prueba de la consola de desarrollad
 
 ## Cadena mínima (v0.1)
 
-Nueve hitos, en este orden (decisión del fundador, 2026-12-24). El 2026-12-25 el fundador cambió el final para llegar antes al piloto: en el hito 7 la comanda va como texto y su PDF pasa a la fase 2; WhatsApp pasa a ser el hito 8, y el simulador web, el 9, porque la consola ya sirve para probar. Claude los avanza sin pedir aprobación: cada hito empieza en una conversación nueva ("Sigue con el hito N de PLAN.md"), va en su propia rama y su PR, y cada actividad se marca aquí al terminarla. Cómo se trabaja y cuándo se le pregunta al fundador: `apps/api/CLAUDE.md`. Estimación del 2026-12-24: la consola (hitos 1 a 6) hacia la tercera semana de enero y WhatsApp a comienzos de febrero. La consola quedó lista el 2026-12-25.
+Nueve hitos, en este orden (decisión del fundador, 2026-12-24). El 2026-12-25 el fundador cambió el final: en el hito 7 la comanda va como texto y su PDF pasa a la fase 2. Ese mismo día dejó el piloto para después de las pruebas: el simulador web pasa a ser una página como `demo/chat/actors.html`, en lugar de una app Expo, y va primero (hito 8); después viene WhatsApp (hito 9), donde él le escribe desde su WhatsApp, como cliente, al número de prueba de Meta, y los demás actores responden desde la página. Claude los avanza sin pedir aprobación: cada hito empieza en una conversación nueva ("Sigue con el hito N de PLAN.md"), va en su propia rama y su PR, y cada actividad se marca aquí al terminarla. Cómo se trabaja y cuándo se le pregunta al fundador: `apps/api/CLAUDE.md`. Estimación del 2026-12-24: la consola (hitos 1 a 6) hacia la tercera semana de enero y WhatsApp a comienzos de febrero. La consola quedó lista el 2026-12-25.
 
 ### Hito 1: esqueleto (`feat/api-skeleton`)
 Listo cuando el CI pasa en el PR y `/health` responde.
@@ -102,23 +102,24 @@ Listo cuando pasa la prueba de punta a punta y el pedido queda entregado, con $1
 - [x] [Salí] avisa al cliente; [Entregado] o [Entregado y cobrado] cierran el pedido; si es para recoger, la caja marca la entrega.
 - [x] El dueño pregunta "¿Cómo va el 17?" sin cambiar nada; cada botón revisa rol, negocio y estado.
 
-### Hito 8: WhatsApp (`feat/whatsapp-channel`)
-Listo cuando un pedido de punta a punta funciona desde el WhatsApp del fundador. Solo si el hito 6 llegó a 16 de 20 sin inventos. Necesita al fundador: la app de Meta con el número de prueba y los secretos guardados con `dotnet user-secrets`.
-
-- [ ] Pruebas: firma de Meta y webhook.
-- [ ] Webhook: verificación, firma sobre el cuerpo del mensaje y la misma cola del simulador.
-- [ ] Canal de WhatsApp: traduce `OutboundMessage` a la API de Meta.
-- [ ] Túnel gratuito para el webhook local.
-- [ ] Juntar los mensajes seguidos del cliente: esperar unos segundos después del último antes de responder, para contestar una sola vez a "un almuerzo", "con pollo" y "a domicilio". Hoy cada mensaje recibe su propia respuesta (fundador, 2026-12-25).
-
-### Hito 9: simulador web (`feat/simulator-phones`)
+### Hito 8: simulador web (`feat/simulator-page`)
 Listo cuando el recorrido completo de los cuatro actores se hace a mano en el navegador.
 
-- [ ] App Expo con las versiones fijadas de la academia y los colores de `brand/tokens.css`.
-- [ ] Un celular con mensajes, caja de texto y respuestas en vivo.
-- [ ] Botones, listas, imagen adjunta y la comanda, como texto o en PDF si ya existe.
-- [ ] Cuatro celulares lado a lado en el PC y pestañas en un celular.
-- [ ] Trabajo de CI con typecheck y lint.
+- [ ] Una página como `demo/chat/actors.html`, en `apps/simulator/`, que la API sirve solo en `Development`: sin instalar nada, sin compilar y sin CORS. Los colores de `brand/tokens.css`.
+- [ ] Un chat por número, con mensajes, caja de texto y respuestas en vivo.
+- [ ] Botones, listas, imagen adjunta y la comanda como texto.
+- [ ] Dos vistas: los chats lado a lado, o uno solo en toda la ventana, con el número en la dirección, para abrir una ventana por actor. Sin vista para celular: el fundador la usa en el PC.
+- [ ] Prueba: la página no existe fuera de `Development`.
+
+### Hito 9: WhatsApp (`feat/whatsapp-channel`)
+Listo cuando el fundador hace un pedido de punta a punta desde su WhatsApp, como cliente, y la caja y el domiciliario lo atienden desde la página. Solo si el hito 6 llegó a 16 de 20 sin inventos. Usa el número de prueba de Meta, que ya le escribe al WhatsApp del fundador (lo comprobó el 2026-12-25). Necesita al fundador: los secretos guardados con `dotnet user-secrets` y la dirección del webhook en la app de Meta.
+
+- [ ] Pruebas: firma de Meta, webhook y canal de cada destinatario.
+- [ ] Webhook: verificación, firma sobre el cuerpo del mensaje y la misma cola del simulador.
+- [ ] Canal de WhatsApp: traduce `OutboundMessage` a la API de Meta.
+- [ ] Cada mensaje sale por el canal donde su destinatario le escribió por última vez al negocio: el cliente, por WhatsApp; la caja y el domiciliario, por la página, después de escribir una vez (`docs/architecture.md`, sección 7).
+- [ ] Túnel gratuito para el webhook local. El túnel no expone el simulador: su página y sus endpoints solo responden en `localhost`.
+- [ ] Juntar los mensajes seguidos del cliente: esperar unos segundos después del último antes de responder, para contestar una sola vez a "un almuerzo", "con pollo" y "a domicilio". Hoy cada mensaje recibe su propia respuesta (fundador, 2026-12-25).
 
 ## Fase 2: piloto (enero)
 - [ ] Ofrecer a quienes respondan una prueba gratis de dos semanas con su menú, presentada como versión piloto.

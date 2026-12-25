@@ -119,10 +119,11 @@ El modelo se trata como un componente no confiable:
 
 El simulador **suplanta números a propósito**: quien lo usa elige "ser" Sofía, la caja o el domiciliario. Por eso la barrera principal no es solo quién entra, sino **qué puede tocar**:
 - solo opera sobre canales `SIMULATOR` activos de negocios activos, nunca sobre el WhatsApp real de un negocio: un canal real responde 404, igual que uno que no existe;
-- las respuestas van al navegador, nunca a un WhatsApp real;
+- los mensajes a sus números van al navegador, nunca a un WhatsApp real;
 - los pedidos de prueba se reconocen por su canal y no cuentan en el cierre ni en los planes;
-- sus endpoints existen solo en `Development`, con una prueba que verifica que en producción responden 404;
-- la app del simulador corre con el servidor de desarrollo de Expo y no se publica; la API permite CORS solo en `Development` y solo para los orígenes de ese servidor (`localhost:8081` y la IP del PC en la red local).
+- sus endpoints y su página existen solo en `Development`, con una prueba que verifica que en producción responden 404;
+- la página no se publica: la sirve la misma API, así que no hace falta CORS;
+- desde el hito 9 (WhatsApp), la página y los endpoints solo responden en `localhost`: el túnel del webhook expone la API local a internet, pero no el simulador.
 
 **Credenciales por etapa:**
 

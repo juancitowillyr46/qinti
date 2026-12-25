@@ -4,7 +4,7 @@ Estado: diseño para la v0.1 (2026-12-24). El código empezó con el hito 1, el 
 
 ## 1. Qué se construye
 
-La API de Qinti recibe los mensajes de un canal (primero el simulador, que hoy usa la consola, y después WhatsApp), los pasa al agente y envía las respuestas por el mismo canal. El agente entiende el texto con un modelo de lenguaje, pero **los precios, el menú, la disponibilidad, los totales y los destinatarios los decide el código** (decisión 6 de `CLAUDE.md`).
+La API de Qinti recibe los mensajes de un canal (primero el simulador, que hoy usa la consola, y después WhatsApp), los pasa al agente y envía cada respuesta por el canal de su destinatario (sección 7). El agente entiende el texto con un modelo de lenguaje, pero **los precios, el menú, la disponibilidad, los totales y los destinatarios los decide el código** (decisión 6 de `CLAUDE.md`).
 
 Es multi-tenant desde el inicio: un mismo servidor atiende a varios negocios y cada mensaje se procesa dentro del negocio de su canal. Ver [security.md](security.md).
 
@@ -19,7 +19,7 @@ Es multi-tenant desde el inicio: un mismo servidor atiende a varios negocios y c
 | Documentación de la API | OpenAPI generado desde el código y Scalar | Scalar solo en `Development` |
 | Pruebas | xUnit, `WebApplicationFactory` y Testcontainers | Ver [testing.md](testing.md) |
 | Tiempo real del simulador | SSE (`TypedResults.ServerSentEvents`) | Ver la sección 7 |
-| Interfaz | Expo (React Native) con `react-native-web`, Expo Router y NativeWind, como el móvil de la academia | La web responsive es el objetivo y la app nativa, una opción. Primero el simulador; después, el portal |
+| Interfaz | Una página web con HTML, CSS y JavaScript, sin dependencias ni compilación, que la API sirve solo en `Development` | Es el simulador, para las pruebas (decisión del fundador, 2026-12-25, en lugar de una app Expo). El portal, si llega, se decide entonces |
 
 Modelos de Ollama instalados hoy:
 
@@ -52,7 +52,7 @@ apps/api/
 └── tests/
     ├── Qinti.UnitTests/
     └── Qinti.Integration.Tests/
-apps/simulator/                   app Expo del simulador, en el navegador; solo en desarrollo
+apps/simulator/                   página del simulador; la sirve la API solo en desarrollo
 database/                         roles, funciones y políticas (viajan en las migraciones) y el seed
 supabase/config.jsonc             Supabase local
 scripts/db-reset.mjs              deja la base local como nueva: migraciones y seed
@@ -65,10 +65,10 @@ El repositorio sigue la forma de `academy-platform` (`apps/`, `database/`, `supa
 | Paso | Qué | Para qué |
 |---|---|---|
 | 1. Consola | El agente con Ollama, con el rol de cliente | Afinar el ciclo modelo ↔ funciones y correr las 20 conversaciones |
-| 2. WhatsApp | Webhook y canal de WhatsApp | Con el agente en 16 de 20 sin inventos (hito 6) y el número de prueba de Meta |
-| 3. Simulador web | Cuatro celulares en vivo: cliente, caja, domiciliario y dueño | Probar a ojo el flujo completo con caja y botones, como se ve en WhatsApp |
+| 2. Simulador web | Una página con los chats en vivo: cliente, caja, domiciliario y dueño | Probar a ojo el flujo completo con caja y botones, como se ve en WhatsApp |
+| 3. WhatsApp | Webhook y canal de WhatsApp | Con el agente en 16 de 20 sin inventos (hito 6) y el número de prueba de Meta. El fundador es el cliente, desde su WhatsApp, y los demás actores responden desde la página |
 
-WhatsApp va antes que el simulador web (decisión del fundador, 2026-12-25): el piloto lo necesita primero, y la consola ya sirve para probar el flujo. Escribe como cualquier número, toca botones y envía imágenes por el canal del simulador, que es asíncrono, y conectar WhatsApp es un traductor delgado sobre esa misma cola. La consola no desaparece con el simulador web: queda para las pruebas automáticas, y el simulador web para las pruebas a ojo.
+El simulador web va antes que WhatsApp (decisión del fundador, 2026-12-25): la prueba de WhatsApp lo usa para la caja, el domiciliario y el dueño, y como página sin compilación es corto. Esa decisión deshace otra del mismo día, que ponía WhatsApp primero para llegar antes al piloto: ahora van primero las pruebas. Conectar WhatsApp sigue siendo un traductor delgado sobre la cola del simulador, que es asíncrona. La consola no desaparece con el simulador web: queda para las pruebas automáticas, y el simulador web para las pruebas a ojo.
 
 ## 5. Flujo de un mensaje
 
@@ -85,7 +85,7 @@ Simulador web ─▶ /simulator/... (solo desarrollo) ─┘    (canal WHATSAPP 
 3. **Proceso en segundo plano.** Un trabajador toma el mensaje y abre un contexto **por mensaje**: el negocio del canal y el rol del número que escribe (miembro con rol, o cliente).
 4. **Agente.** El modelo recibe el historial, el menú del día y **solo las funciones de ese rol**. Las funciones validan todo contra la base.
 5. **Revisión.** El código revisa lo que dice el modelo (`ClaimCheck`) y arma los resúmenes y los totales.
-6. **Salida.** El código decide los destinatarios (el cliente, la caja o el domiciliario) y envía cada `OutboundMessage` por el canal.
+6. **Salida.** El código decide los destinatarios (el cliente, la caja o el domiciliario) y envía cada `OutboundMessage` por el canal de su destinatario (sección 7).
 7. **Cierre.** El mensaje queda `PROCESSED`. Si algo falla, se reintenta con un límite y queda `FAILED`, y la persona recibe un texto fijo ("Perdone, ¿me lo repite?").
 
 El mismo recorrido, con los controles de seguridad de cada paso, está en [security.md](security.md) (sección 3).
@@ -177,6 +177,8 @@ La salida es una interfaz con dos implementaciones reales, que son la razón con
 | `SimulatorChannel` | Publica el mensaje en el flujo SSE del número destino |
 | `WhatsAppChannel` (paso 3) | Lo traduce a la API de WhatsApp Cloud y lo envía con el token del canal |
 
+**Cada destinatario, por su canal** (hito 9; decisión del fundador, 2026-12-25). Un negocio puede tener un canal de WhatsApp y otro del simulador. Cada mensaje sale por el canal donde su destinatario le escribió por última vez a ese negocio; si nunca le escribió, por el del mensaje que se contesta. Así, en la prueba de WhatsApp, el fundador hace el pedido desde su WhatsApp, y la caja y el domiciliario lo atienden desde la página después de escribir una vez. Con un solo canal, como en el piloto, todo sale por ese canal. La búsqueda pasa por el filtro del negocio: un número que les escribe a dos negocios recibe lo de cada uno por el canal de ese negocio. Hasta el hito 9, todo sale por el canal del mensaje que se contesta.
+
 **SSE y no SignalR para el simulador.** El navegador escribe con un `POST` normal y el servidor responde por SSE, que es nativo en el navegador y en .NET. No hace falta el canal de ida y vuelta de SignalR, y en el navegador no se necesita ninguna librería (`EventSource`). SignalR puede tener sentido más adelante en el portal del dueño, para ver pedidos en vivo con grupos por negocio y varios servidores.
 
 ### `OutboundMessage`, el contrato central
@@ -201,12 +203,13 @@ Las reglas generales (respuestas sin envoltorio, Problem Details, JSON) están e
 | `POST /api/v1/simulator/messages` | El simulador o la consola escribe como un número | **202** `{ messageId, status }` |
 | `GET /api/v1/simulator/stream?channelId&phone` | Lo que Qinti le envía a ese número, en vivo | `text/event-stream` |
 | `GET /api/v1/simulator/messages?channelId&phone` | Historial al recargar la página; también lo usan las pruebas | 200 `{ items }` |
-| `GET /api/v1/simulator/channels` | Negocios de prueba con sus números y roles, para armar los celulares | 200 `{ items }` |
+| `GET /api/v1/simulator/channels` | Negocios de prueba con sus números y roles, para armar los chats | 200 `{ items }` |
+| `GET /simulator` (hito 8) | La página del simulador; no va en el contrato OpenAPI | `text/html` |
 | `GET /health` | Salud; no va en el contrato OpenAPI, como en la academia | 200 `{ status }`, o 503 si algo falla |
 | `GET /api/v1/webhooks/whatsapp` (paso 3) | Verificación de Meta | Texto de `hub.challenge`, o 403 |
 | `POST /api/v1/webhooks/whatsapp` (paso 3) | Mensajes de Meta | 200 vacío después de guardar; 401 si la firma no es válida |
 
-Los endpoints del simulador **solo existen en `Development`** y **solo aceptan canales `SIMULATOR`**.
+Los endpoints y la página del simulador **solo existen en `Development`**, y los endpoints **solo aceptan canales `SIMULATOR`**. Desde el hito 9, también **solo responden en `localhost`**: el túnel del webhook expone la API local, pero no el simulador.
 
 **Mensaje entrante** (texto o botón tocado):
 
@@ -257,7 +260,13 @@ La consola usa los mismos endpoints del simulador. En la v0.1, el menú, los mie
 
 ## 9. El simulador
 
-Es una app Expo (React Native) que se abre en el navegador, con la misma base que el móvil de la academia: Expo Router, NativeWind y TypeScript. El objetivo es la web responsive: en el PC, cuatro celulares lado a lado; en un celular, uno a la vez, con pestañas para cambiar de número. La app nativa queda como opción, sin trabajo extra por ahora. Las reglas para trabajar en ella están en `apps/simulator/CLAUDE.md`.
+Es una página web, como `demo/chat/actors.html`, que la API sirve solo en `Development`, en `/simulator` (decisión del fundador, 2026-12-25, en lugar de la app Expo del 2026-12-24). Es HTML, CSS y JavaScript, sin dependencias ni compilación: se cambia el archivo y se recarga el navegador. Las reglas para trabajar en ella están en `apps/simulator/CLAUDE.md`.
+
+Tiene dos vistas, en el mismo archivo:
+- **Los chats lado a lado:** cliente, caja, domiciliario y dueño, como en `actors.html`.
+- **Un solo chat en toda la ventana,** con el número en la dirección: así se abre una ventana por actor y se acomodan en la pantalla.
+
+No tiene vista para celular, porque el fundador la usa en el PC.
 
 La demo es la referencia visual: ya dibuja lo mismo que manda WhatsApp (texto, botones hasta 3, listas hasta 10, el comprobante como imagen y la comanda como documento), y `actors.html` muestra los cuatro celulares. El simulador la toma como modelo y cambia esto:
 
@@ -267,15 +276,17 @@ La demo es la referencia visual: ya dibuja lo mismo que manda WhatsApp (texto, b
 | Botones que se "tocan solos" | Botones y listas que se tocan |
 | Sin caja de texto | Caja de texto para escribir |
 | Comprobante ficticio fijo | Botón para adjuntar una imagen |
-| Un guion por celular | Cada celular es **un número de teléfono** con su rol |
+| Un guion por celular | Cada chat es **un número de teléfono** con su rol |
+
+Con WhatsApp (hito 9), el cliente puede ser el WhatsApp del fundador: él le escribe al número de prueba de Meta desde su celular, y la caja, el domiciliario y el dueño responden desde la página (sección 7).
 
 Cuatro cuidados:
-1. **La demo queda congelada.** Está publicada en Vercel y sirve para vender. El simulador no comparte código con ella: reescribe en React las piezas de dibujo (burbujas, botones, listas y tarjetas) con los colores y las medidas de `brand/tokens.css`. Si compartieran código, un cambio del simulador podría romper la demo de venta.
-2. **El simulador nunca se publica.** Corre con el servidor de desarrollo de Expo (`localhost:8081`, o desde un celular en la misma red Wi-Fi) y llama a la API, que permite CORS **solo en `Development`**. Sus endpoints permiten escribir "como" cualquier número y cualquier rol: en producción, eso sería un hueco.
-3. **SSE con lo que trae el navegador** (`EventSource`). En la app nativa haría falta una librería; se decide solo si se usa.
+1. **La demo queda congelada.** Está publicada en Vercel y sirve para vender. El simulador no comparte código con ella: copia lo que necesita para dibujar (burbujas, botones, listas y tarjetas) con los colores y las medidas de `brand/tokens.css`. Si compartieran código, un cambio del simulador podría romper la demo de venta.
+2. **El simulador nunca se publica.** La API sirve la página solo en `Development`, en la misma dirección que sus endpoints, así que no hace falta CORS. Sus endpoints permiten escribir "como" cualquier número y cualquier rol: en producción, eso sería un hueco. Desde el hito 9, la página y los endpoints solo responden en `localhost`, porque el túnel del webhook expone la API local.
+3. **SSE con lo que trae el navegador** (`EventSource`), y `fetch` para escribir.
 4. **No se pule.** La interfaz debe ser funcional: se parece a la demo, pero sin animaciones ni guion.
 
-Las respuestas van al navegador, nunca a un WhatsApp real. Los pedidos de prueba se reconocen por su canal y no cuentan en el cierre ni en los planes. Las credenciales, cuando hagan falta, están en [security.md](security.md) (sección 7).
+Los mensajes a los números del simulador van al navegador, nunca a un WhatsApp real. Los pedidos de prueba se reconocen por su canal y no cuentan en el cierre ni en los planes. Las credenciales, cuando hagan falta, están en [security.md](security.md) (sección 7).
 
 ## 10. Fuera de la v0.1
 
