@@ -30,6 +30,17 @@ internal static partial class Spanish
         "lo", "el", "mi", "pedido", "por", "favor", "gracia", "todo", "quiero", "mejor", "ya", "entonce",
     };
 
+    private static readonly HashSet<string> StatusWords = new(StringComparer.Ordinal)
+    {
+        "va", "viene", "vienen", "sale", "salio", "listo", "lista", "demora", "demoran", "falta", "llega", "camino", "estado", "paso", "pasa", "tiempo",
+    };
+
+    private static readonly HashSet<string> StatusNeutralWords = new(StringComparer.Ordinal)
+    {
+        "mi", "mis", "el", "la", "lo", "pedido", "domicilio", "orden", "ya", "donde", "cuanto", "por", "favor", "gracia", "porfa", "se", "le", "me",
+        "en", "para", "de", "del", "con", "mas", "menos", "todavia", "aun", "no", "sabe", "hay", "un", "una", "hora", "sera",
+    };
+
     public static string Money(int amount) => "$" + amount.ToString("N", Pesos);
 
     // "carne asada, pescado frito o pollo guisado"
@@ -60,6 +71,14 @@ internal static partial class Spanish
 
     [GeneratedRegex(@"\bya no quiero (nada|el pedido)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex NothingWanted();
+
+    // "¿Cómo va mi pedido?", "¿Ya salió?", "Buenas, ¿cuánto falta?". A message that also asks for something else is not.
+    public static bool AsksOrderStatus(string message)
+    {
+        string[] words = Words(message);
+        return words.Any(StatusWords.Contains)
+            && words.All(word => StatusWords.Contains(word) || StatusNeutralWords.Contains(word) || GreetingWords.Contains(word) || GreetingNeutralWords.Contains(word));
+    }
 
     // With numbers only those count, because "Cra 12" can be saved as "Carrera 12"; without them, every word does.
     public static bool IsSaid(string value, string said)

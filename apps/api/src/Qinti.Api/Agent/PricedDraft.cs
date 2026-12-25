@@ -8,6 +8,17 @@ internal sealed record PricedLine(MenuChoice Choice, DraftItem Item)
     public OrderLine ToOrderLine() => new(Choice.Price, Choice.ExtraPrice, Item.Quantity);
 
     public string Describe() => $"{Item.Quantity} x {Choice.Name}{(Item.Notes is null ? "" : $" ({Item.Notes})")}";
+
+    public OrderItem ToOrderItem() => new()
+    {
+        OptionId = Item.OptionId,
+        OfferName = Choice.Offer.Name,
+        OptionName = Choice.Option.DishName,
+        UnitPrice = Choice.Price,
+        ExtraPrice = Choice.ExtraPrice,
+        Quantity = Item.Quantity,
+        Notes = Item.Notes,
+    };
 }
 
 // The draft with today's prices. The summary, its total and its buttons are written here, never by the model (decision 6).
@@ -77,15 +88,35 @@ internal sealed class PricedDraft
         ]);
     }
 
-    // The business's payment methods in its order, as reply buttons: WhatsApp allows three, one per method (decision 13).
-    public IReadOnlyList<OutboundButton>? PaymentButtons(IEnumerable<PaymentKind> methods) =>
-        methods.Select(kind => kind switch
+    public OutboundMessage SummaryMessage(string to, IEnumerable<PaymentKind> methods, DateTimeOffset at) =>
+        new(Guid.CreateVersion7(), to, Summary()!, PaymentButtons.For(methods, Draft.Modality!.Value), List: null, at);
+
+    // The summary the customer paid, with today's prices; the address only goes with a delivery.
+    public Order ToOrder(int number, DateOnly serviceDate, Conversation conversation, PaymentKind payment)
+    {
+        ArgumentNullException.ThrowIfNull(conversation);
+        OrderModality modality = Draft.Modality!.Value;
+        var order = new Order
         {
-            PaymentKind.Nequi => new OutboundButton("pay:nequi", "Nequi"),
-            PaymentKind.Bancolombia => new OutboundButton("pay:bancolombia", "Bancolombia"),
-            PaymentKind.Cash => new OutboundButton("pay:cash", Draft.Modality == OrderModality.Pickup ? "Efectivo al recoger" : "Efectivo al recibir"),
-            _ => throw new ArgumentOutOfRangeException(nameof(methods), kind, null),
-        }).ToList() is { Count: > 0 } buttons ? buttons : null;
+            Number = number,
+            ServiceDate = serviceDate,
+            CustomerId = conversation.CustomerId!.Value,
+            ConversationId = conversation.Id,
+            Modality = modality,
+            CustomerName = Draft.Name!,
+            Address = modality == OrderModality.Delivery ? Draft.Address : null,
+            PaymentMethod = payment,
+            Subtotal = Totals.Subtotal,
+            DeliveryFee = Totals.DeliveryFee,
+            Total = Totals.Total,
+        };
+        foreach (PricedLine line in Lines)
+        {
+            order.Items.Add(line.ToOrderItem());
+        }
+
+        return order;
+    }
 
     private static string FirstName(string name) => name.Split(' ', StringSplitOptions.RemoveEmptyEntries)[0];
 }

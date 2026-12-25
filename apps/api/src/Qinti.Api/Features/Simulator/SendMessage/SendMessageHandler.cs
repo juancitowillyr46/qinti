@@ -16,8 +16,9 @@ internal sealed class SendMessageHandler(AppDbContext db, Inbox inbox)
             return SimulatorErrors.ChannelNotFound;
         }
 
-        var inbound = new InboundMessage(PhoneNumber.Normalize(request.From)!, request.ExternalId!, KindOf(request.Type!.Value), request.Text!, request.ButtonId);
-        Message message = await inbox.ReceiveAsync(channel, inbound, ct);
+        var inbound = new InboundMessage(
+            PhoneNumber.Normalize(request.From)!, request.ExternalId!, KindOf(request.Type!.Value), request.Text, request.ButtonId, request.Image);
+        ReceivedMessage message = await inbox.ReceiveAsync(channel, inbound, ct);
         return new SendMessageResponse(message.Id, message.Status);
     }
 
@@ -26,6 +27,7 @@ internal sealed class SendMessageHandler(AppDbContext db, Inbox inbox)
         SimulatorMessageType.Text => MessageKind.Text,
         SimulatorMessageType.ButtonReply => MessageKind.ButtonReply,
         SimulatorMessageType.ListReply => MessageKind.ListReply,
+        SimulatorMessageType.Image => MessageKind.Image,
         _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
     };
 }

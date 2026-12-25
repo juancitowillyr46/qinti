@@ -33,6 +33,16 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, TenantC
 
     public DbSet<MenuOfferOption> MenuOfferOptions => Set<MenuOfferOption>();
 
+    public DbSet<Order> Orders => Set<Order>();
+
+    public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+
+    public DbSet<OrderStatusChange> OrderStatusChanges => Set<OrderStatusChange>();
+
+    public DbSet<OrderCounter> OrderCounters => Set<OrderCounter>();
+
+    public DbSet<PaymentReceipt> PaymentReceipts => Set<PaymentReceipt>();
+
     public DbSet<ToolCall> ToolCalls => Set<ToolCall>();
 
     public DbSet<ModelCall> ModelCalls => Set<ModelCall>();

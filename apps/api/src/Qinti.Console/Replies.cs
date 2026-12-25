@@ -1,7 +1,8 @@
 namespace Qinti.ConsoleClient;
 
-// Prints what Qinti sends to the current number. If the stream drops (the API restarted), it reconnects on its own and,
-// like a browser's EventSource, sends the id of the last event so the API sends again what was missed.
+// Prints what Qinti sends to the current number and keeps the buttons of the last message that brought them, which can
+// still be tapped, as in a chat. If the stream drops (the API restarted), it reconnects on its own and, like a browser's
+// EventSource, sends the id of the last event so the API sends again what was missed.
 internal sealed class Replies(SimulatorClient simulator) : IAsyncDisposable
 {
     private static readonly TimeSpan ReconnectDelay = TimeSpan.FromSeconds(2);
@@ -9,10 +10,16 @@ internal sealed class Replies(SimulatorClient simulator) : IAsyncDisposable
 
     private CancellationTokenSource _listening = new();
     private Task _reading = Task.CompletedTask;
+    private volatile IReadOnlyList<OutboundButton>? _buttons;
+
+    // The button at that position, counted from 1 as they are printed.
+    public OutboundButton? Button(int position) =>
+        _buttons is { } buttons && position >= 1 && position <= buttons.Count ? buttons[position - 1] : null;
 
     public async Task ListenToAsync(Guid channelId, string phone)
     {
         await StopAsync();
+        _buttons = null;
         _listening = new CancellationTokenSource();
         CancellationToken ct = _listening.Token;
         _reading = Task.Run(() => ReadAsync(channelId, phone, ct), CancellationToken.None);
@@ -61,12 +68,13 @@ internal sealed class Replies(SimulatorClient simulator) : IAsyncDisposable
         }
     }
 
-    private static void Print(OutboundMessage message)
+    private void Print(OutboundMessage message)
     {
         Console.WriteLine($"Qinti: {message.Text}");
         if (message.Buttons is { } buttons)
         {
-            Console.WriteLine(Indent + string.Join(' ', buttons.Select(button => $"[{button.Title}]")));
+            _buttons = buttons;
+            Console.WriteLine(Indent + string.Join(' ', buttons.Select((button, i) => $"[{i + 1}. {button.Title}]")));
         }
 
         if (message.List is { } list)

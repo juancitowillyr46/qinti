@@ -550,7 +550,8 @@
           "externalId",
           "type",
           "buttonId",
-          "text"
+          "text",
+          "image"
         ],
         "type": "object",
         "properties": {
@@ -582,7 +583,7 @@
                 "type": "null"
               },
               {
-                "description": "TEXT, BUTTON_REPLY or LIST_REPLY.",
+                "description": "TEXT, BUTTON_REPLY, LIST_REPLY or IMAGE.",
                 "$ref": "#/components/schemas/SimulatorMessageType"
               }
             ]
@@ -599,7 +600,15 @@
               "null",
               "string"
             ],
-            "description": "Visible text: what the person wrote, or the title of the button or the row."
+            "description": "Visible text: what the person wrote, the title of the button or the row, or the caption of the photo."
+          },
+          "image": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Only with IMAGE: the photo in base64, a JPEG or a PNG of up to 5 MB, like the receipt of a transfer.",
+            "format": "byte"
           }
         },
         "description": "A message the simulator or the console writes as a number."
@@ -686,6 +695,7 @@
           "TEXT",
           "BUTTON_REPLY",
           "LIST_REPLY",
+          "IMAGE",
           null
         ]
       }

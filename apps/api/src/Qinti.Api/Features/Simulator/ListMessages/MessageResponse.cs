@@ -22,10 +22,10 @@ public sealed record MessageResponse(
     MessageStatus Status,
     DateTimeOffset CreatedAt)
 {
-    internal static MessageResponse From(Message message)
+    internal static MessageResponse From(
+        Guid id, MessageDirection direction, MessageKind kind, string? body, string? payload, MessageStatus status, DateTimeOffset createdAt)
     {
-        MessagePayload payload = message.ReadPayload();
-        return new MessageResponse(
-            message.Id, message.Direction, message.Kind, message.Body, payload.Buttons, payload.List, message.Status, message.CreatedAt);
+        var read = MessagePayload.Read(payload);
+        return new MessageResponse(id, direction, kind, body, read.Buttons, read.List, status, createdAt);
     }
 }
