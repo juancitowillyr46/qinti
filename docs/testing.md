@@ -63,7 +63,7 @@ Testcontainers con la imagen `supabase/postgres` (trae el esquema `auth` y los r
 
 ## 6. La interfaz
 
-El simulador se revisa a ojo. En el CI bastan el typecheck y el lint, en un trabajo aparte que corre solo cuando cambia `apps/simulator/`, sin pruebas automatizadas al inicio. Por eso no es un check obligatorio, como el `mobile.yml` de la academia. Lo que puede romperse en silencio (límites de WhatsApp, roles y destinatarios) se prueba en la API. Cuando llegue el portal, se agregan pruebas mínimas como las del móvil de la academia (jest-expo y Testing Library).
+El simulador se revisa a ojo. Es una página sin compilación ([conventions.md](conventions.md), sección 5), así que no tiene trabajo en el CI ni pruebas automatizadas. Lo que puede romperse en silencio (límites de WhatsApp, roles y destinatarios) se prueba en la API, igual que la página y sus endpoints, que solo existen en `Development`. Las pruebas de un portal, si llega, se deciden con él.
 
 ## 7. Evaluación del modelo
 
