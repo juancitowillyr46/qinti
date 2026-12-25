@@ -71,7 +71,8 @@ Estado: 2026-12-24. Tomadas de `academy-platform` (su `docs/conventions.md`, sec
 - Listas como `{ items }` en la v0.1. Con el portal, `{ items, page, pageSize, totalCount, totalPages }`, con un máximo de 100, como en la academia.
 - JSON en camelCase; enums en UPPER_SNAKE; ids `uuid` como texto; fechas ISO 8601 en UTC; `null` explícito.
 - Dinero en pesos enteros.
-- Errores con Problem Details: `code` en UPPER_SNAKE, `traceId`, `detail` en español y `errors` por campo cuando falla la validación.
+- Errores con Problem Details: `code` en UPPER_SNAKE, `traceId`, `detail` en español y `errors` por campo cuando falla la validación. El `type` sale del código (`https://qinti/errors/resource-not-found`), como en la academia.
+- Cada endpoint declara sus errores con `ProducesProblem(status)`, también el 400, como en la POC y la academia: el contrato los documenta todos con el esquema `ApiProblem`. `ProducesValidationProblem` dejaría en el contrato un esquema que la API no envía.
 - OpenAPI generado desde el código y guardado en `apps/api/openapi/v1.json`; una prueba lo compara. Scalar solo en `Development`.
 - Los resultados de las funciones llegan al modelo en memoria, sin HTTP: el JSON de éxito o `{ code, title, detail }`, para que el modelo se corrija.
 
@@ -82,8 +83,11 @@ Estado: 2026-12-24. Tomadas de `academy-platform` (su `docs/conventions.md`, sec
 | `VALIDATION_ERROR` | 400 | La petición no cumple el contrato; trae `errors` por campo |
 | `INVALID_SIGNATURE` | 401 | La firma del webhook no es válida |
 | `RESOURCE_NOT_FOUND` | 404 | No existe, es de otro negocio o es un canal real visto desde el simulador (para no revelarlo) |
+| `METHOD_NOT_ALLOWED` | 405 | La ruta existe, pero no con ese método HTTP (como en la POC y la academia) |
 | `RATE_LIMITED` | 429 | Demasiados mensajes de un número; trae `Retry-After` |
 | `INTERNAL_ERROR` | 500 | Error inesperado, sin detalles internos |
+
+Un 4xx que arma el framework sin código propio (por ejemplo, 415 por un `Content-Type` equivocado) sale como `VALIDATION_ERROR` con su estado, y un 5xx, como `INTERNAL_ERROR`.
 
 ## 4. Commits y PR
 

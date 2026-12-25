@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado: diseño para la v0.1, sin código todavía (2026-12-24).
+Estado: diseño para la v0.1 (2026-12-24). El código empezó con el hito 1, el esqueleto de la API.
 
 ## 1. Qué se construye
 
@@ -198,7 +198,7 @@ Las reglas generales (respuestas sin envoltorio, Problem Details, JSON) están e
 | `GET /api/v1/simulator/stream?channelId&phone` | Lo que Qinti le envía a ese número, en vivo | `text/event-stream` |
 | `GET /api/v1/simulator/messages?channelId&phone` | Historial al recargar la página; también lo usan las pruebas | 200 `{ items }` |
 | `GET /api/v1/simulator/channels` | Negocios de prueba con sus números y roles, para armar los celulares | 200 `{ items }` |
-| `GET /health` | Salud | 200 |
+| `GET /health` | Salud; no va en el contrato OpenAPI, como en la academia | 200 `{ status }`, o 503 si algo falla |
 | `GET /api/v1/webhooks/whatsapp` (paso 3) | Verificación de Meta | Texto de `hub.challenge`, o 403 |
 | `POST /api/v1/webhooks/whatsapp` (paso 3) | Mensajes de Meta | 200 vacío después de guardar; 401 si la firma no es válida |
 
@@ -240,11 +240,12 @@ El `id:` de cada evento permite que, si el navegador se reconecta, el servidor r
 
 ```json
 {
+  "type": "https://qinti/errors/resource-not-found",
   "title": "No encontrado",
   "status": 404,
   "detail": "El canal no existe o no es de prueba.",
   "code": "RESOURCE_NOT_FOUND",
-  "traceId": "00-4bf92f3577b34da6-01"
+  "traceId": "4bf92f3577b34da6a3ce929d0e0e4736"
 }
 ```
 

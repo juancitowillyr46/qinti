@@ -1,6 +1,6 @@
 # Qinti: documentación técnica
 
-Diseño del agente y de su API, consolidado en las sesiones de análisis del 24 de diciembre de 2026. Todavía no hay código: estos documentos son la base de la v0.1, cuyo plan en 9 hitos está en `PLAN.md` (sección "Cadena mínima (v0.1)").
+Diseño del agente y de su API, consolidado en las sesiones de análisis del 24 de diciembre de 2026. Estos documentos son la base de la v0.1, cuyo plan en 9 hitos está en `PLAN.md` (sección "Cadena mínima (v0.1)"). El código vive en `apps/api/` desde el hito 1, el esqueleto de la API.
 
 El contexto del negocio y las decisiones cerradas están en [`CLAUDE.md`](../CLAUDE.md); las fases y las tareas, en [`PLAN.md`](../PLAN.md).
 

@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Qinti.Api/Qinti.Api.csproj" />
+    <Project Path="src/Qinti.Console/Qinti.Console.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Qinti.UnitTests/Qinti.UnitTests.csproj" />
+    <Project Path="tests/Qinti.Integration.Tests/Qinti.Integration.Tests.csproj" />
+  </Folder>
+</Solution>
