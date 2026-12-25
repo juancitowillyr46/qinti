@@ -16,9 +16,9 @@ Cubren domicilio y recoger, los tres medios de pago, platos ambiguos, platos que
 
 1. Deje la base como nueva con `corepack pnpm db:reset`. Cada corrida empieza desde cero para que dos corridas se puedan comparar; si la consola encuentra conversaciones de una corrida anterior, no corre.
 2. Encienda la API con el modelo que quiere medir:
-   - `dotnet run --project apps/api/src/Qinti.Api` usa `qwen2.5:7b`, el de `appsettings.json`;
-   - `dotnet run --project apps/api/src/Qinti.Api -- --Model:Name=qwen3.5:4b` usa otro.
-3. Desde la raíz del repositorio, en otra terminal, corra `dotnet run --project apps/api/src/Qinti.Console -- evals qwen2.5:7b` con el nombre del mismo modelo. La consola no puede preguntarle a la API qué modelo usa: el nombre solo sirve para el informe.
+   - `dotnet run --project apps/api/src/Qinti.Api` usa `qwen3.5:4b`, el de `appsettings.json`;
+   - `dotnet run --project apps/api/src/Qinti.Api -- --Model:Name=qwen2.5:7b` usa otro.
+3. Desde la raíz del repositorio, en otra terminal, corra `dotnet run --project apps/api/src/Qinti.Console -- evals qwen3.5:4b` con el nombre del mismo modelo. La consola no puede preguntarle a la API qué modelo usa: el nombre solo sirve para el informe.
 
 El informe queda en `reports/<fecha>-<modelo>.md`. Cada conversación usa su propio número ficticio, de +573000000201 a +573000000220.
 

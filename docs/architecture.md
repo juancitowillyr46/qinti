@@ -26,7 +26,7 @@ Modelos de Ollama instalados hoy:
 | Modelo | Sirve para |
 |---|---|
 | `qwen2.5:7b` | Texto y funciones; no lee imágenes. Es el de la POC |
-| `qwen3.5:4b` | Texto, funciones e **imágenes** (comprobantes, foto del menú). Razona por omisión: la API se lo apaga, porque `Model:Think` vale `false` si no se configura |
+| `qwen3.5:4b` | Texto, funciones e **imágenes** (comprobantes, foto del menú). Razona por omisión: la API se lo apaga, porque `Model:Think` vale `false` si no se configura. Es el de la API desde el hito 6, donde llegó a 16 de 20 |
 | `granite4:tiny-h`, `qwen2.5:3b` | Texto y funciones; alternativas livianas |
 
 Cambiar de modelo es configuración, no código (decisión 7).
