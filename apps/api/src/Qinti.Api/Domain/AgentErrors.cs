@@ -6,6 +6,7 @@ public static class AgentErrors
     public const string DishNotFoundCode = "DISH_NOT_FOUND";
     public const string DishAmbiguousCode = "DISH_AMBIGUOUS";
     public const string ChoiceRequiredCode = "CHOICE_REQUIRED";
+    public const string ChoiceNotOfferedCode = "CHOICE_NOT_OFFERED";
     public const string DishNotRequestedCode = "DISH_NOT_REQUESTED";
     public const string ItemNotInOrderCode = "ITEM_NOT_IN_ORDER";
     public const string DataNotGivenCode = "DATA_NOT_GIVEN";
@@ -21,6 +22,12 @@ public static class AgentErrors
     public static Error ChoiceRequired(string offer, string label, string dishes) =>
         Tool(ChoiceRequiredCode, "Falta elegir", $"{offer} trae {label} a elegir: {dishes}. Pregúntale al cliente cuál quiere y nómbrale todas las opciones.");
 
+    public static Error ChoiceNotOffered(string option, string offer, string label, string dishes) =>
+        Tool(
+            ChoiceNotOfferedCode,
+            "No es una opción",
+            $"'{option}' no es una opción de {label}. {offer} trae {label} a elegir: {dishes}. Usa en option la que pidió el cliente, o pregúntale cuál quiere.");
+
     public static Error DishNotRequested(string dish, string offers) =>
         Tool(
             DishNotRequestedCode,
@@ -32,6 +39,9 @@ public static class AgentErrors
 
     public static Error DataNotGiven(string unsaid) =>
         Tool(DataNotGivenCode, "Dato no dado", $"El cliente no dijo: {unsaid}. Guarda solo lo que escribió, con sus palabras, y pídele lo que falte.");
+
+    public static Error ModalityNotGiven(string modality) =>
+        Tool(DataNotGivenCode, "Dato no dado", $"El cliente no ha dicho que sea {modality}. Si no ha dicho cómo lo quiere, pregúntale si es a domicilio o para recoger.");
 
     public static Error InvalidArguments(string detail) => Tool(InvalidArgumentsCode, "Datos inválidos", detail);
 

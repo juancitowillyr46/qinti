@@ -13,6 +13,7 @@ internal static class OrderReplies
     public const string Cancelled = "Listo, cancelé su pedido. Si desea pedir algo más, aquí estamos.";
     public const string NoOrder = "No tiene un pedido en curso. Si desea pedir algo, cuéntenos.";
     public const string CannotSeeImages = "Por ahora no puedo ver imágenes. ¿Me cuenta por escrito qué necesita?";
+    public const string ChooseHowToPay = "Para confirmar su pedido, elija cómo desea pagar.";
 
     private const string SendTheReceipt = "Cuando lo haga, por favor envíenos la captura.";
 

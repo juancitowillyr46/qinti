@@ -26,7 +26,7 @@ Modelos de Ollama instalados hoy:
 | Modelo | Sirve para |
 |---|---|
 | `qwen2.5:7b` | Texto y funciones; no lee imágenes. Es el de la POC |
-| `qwen3.5:4b` | Texto, funciones e **imágenes** (comprobantes, foto del menú); razona por omisión |
+| `qwen3.5:4b` | Texto, funciones e **imágenes** (comprobantes, foto del menú). Razona por omisión: la API se lo apaga, porque `Model:Think` vale `false` si no se configura |
 | `granite4:tiny-h`, `qwen2.5:3b` | Texto y funciones; alternativas livianas |
 
 Cambiar de modelo es configuración, no código (decisión 7).
@@ -162,9 +162,9 @@ Se mantienen las lecciones de la POC de pizza, que logró 9 de 10 conversaciones
 
 - **El borrador vive en el servidor** (`conversations.draft`). No hay fila en `orders` hasta que el cliente acepta el resumen.
 - **El modelo ve pocas funciones y propone cambios.** El código es dueño del borrador, los precios, el resumen y la confirmación.
-- **Se rechaza lo inventado:** productos que nadie mencionó, datos que el cliente no dio, opciones que no existen.
+- **Se rechaza lo inventado:** productos que nadie mencionó, datos que el cliente no dio, una modalidad que no dijo, opciones que no existen. Una nota que el cliente no escribió no se guarda, aunque el plato sí; con el nombre y la dirección, se guarda solo el que el cliente dio.
 - **Sin modelo cuando no hace falta.** Un "sí" a secas, los botones y las preguntas de estado los resuelve el código.
-- **`ClaimCheck`.** Si el modelo afirma algo falso ("ya confirmé su pedido" sin haberlo hecho), se le pide que lo corrija.
+- **`ClaimCheck`.** Si el modelo afirma algo falso ("ya confirmé su pedido" sin haberlo hecho), se le pide que lo corrija. También si responde sin guardar el plato o la modalidad que el cliente acaba de escribir, o sin quitar o cambiar el plato que pidió quitar o cambiar, lo que los modelos pequeños hacen a menudo (hito 6). Hay una sola corrección por mensaje.
 - **Funciones según el rol**, y ninguna recibe identificadores de negocio, cliente, teléfono ni destinatario. Ver [security.md](security.md) (sección 5).
 - **Formato de WhatsApp desde el inicio:** `*negrita*` con un asterisco. El simulador lo dibuja igual.
 

@@ -28,6 +28,7 @@ public sealed class MenuCatalogTests
     [InlineData("churrasco", null, "Churrasco")]
     [InlineData("almuerzo", "pollo", AgentErrors.DishAmbiguousCode)]
     [InlineData("almuerzo", null, AgentErrors.ChoiceRequiredCode)]
+    [InlineData("almuerzo", "sopa de ajiaco", AgentErrors.ChoiceNotOfferedCode)]
     [InlineData("lasaña", null, AgentErrors.DishNotFoundCode)]
     public void Finds_a_dish_by_its_name_or_an_alias_and_asks_when_several_fit(string offer, string? option, string expected)
     {

@@ -31,6 +31,8 @@ internal sealed record OrderDraft
 
     public string ToJson() => JsonSerializer.Serialize(this, Json);
 
+    public int QuantityOf(Guid optionId) => Items.FirstOrDefault(item => item.OptionId == optionId)?.Quantity ?? 0;
+
     // The final quantity of an option; zero takes it out. Without new notes, the line keeps the ones it had.
     public OrderDraft WithItem(Guid optionId, int quantity, string? notes)
     {

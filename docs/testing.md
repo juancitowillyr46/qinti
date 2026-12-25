@@ -35,7 +35,7 @@ Testcontainers con la imagen `supabase/postgres` (trae el esquema `auth` y los r
 | Prueba | Qué riesgo cubre |
 |---|---|
 | **Pedido de punta a punta** | La columna vertebral: Sofía pide, la caja recibe la comanda y toca Listo, el domiciliario sale y entrega, y el pedido queda `DELIVERED` con $17.000. Recorre la cola, el negocio, los roles, los botones, los estados y los destinatarios |
-| **El modelo no puede inventar** | Pide un plato que no está hoy o con otro precio, y el código lo rechaza. El resumen usa el precio de la base (decisión 6) |
+| **El modelo no puede inventar** | Pide un plato que no está hoy o con otro precio, o elige la modalidad sin que el cliente la diga, y el código lo rechaza. Una nota o una dirección que el cliente no escribió no se guardan, aunque el plato o el nombre sí. Si deja sin guardar lo que el cliente pidió, o el plato que cambió sigue en el pedido, se le devuelve una vez. El resumen usa el precio de la base (decisión 6) |
 | **Aislamiento entre negocios** | El mismo número escribe a dos negocios y cada uno ve solo lo suyo. Es la prueba obligatoria de la academia |
 | **Mensaje duplicado** | El mismo `externalId` dos veces produce una sola respuesta |
 | **Botones revalidados** | El cliente usa el id del botón "Listo" de la caja y no pasa nada. La caja toca dos veces y el pedido cambia una sola vez |
@@ -72,6 +72,8 @@ Las **20 conversaciones** con Ollama, y con Haiku en enero, **no son pruebas de 
 - inventos (deben ser 0);
 - mensajes por pedido;
 - tiempo por mensaje.
+
+Cómo se corren, cómo se juzga cada conversación y qué cuenta como invento está en `apps/api/evals/README.md`.
 
 ## 8. En números
 

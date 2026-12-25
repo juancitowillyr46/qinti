@@ -66,6 +66,13 @@ internal sealed partial class CustomerAgent(
             return CustomerTurn.Say(Reply(conversation, closed));
         }
 
+        // docs/architecture.md 6: a plain "sí" to the summary needs no model.
+        if (draft.ShownSummary is not null && Spanish.IsPlainYes(text))
+        {
+            IReadOnlyList<OutboundButton>? buttons = PaymentButtons.For(await db.PaymentMethods.ListEnabledKindsAsync(ct), draft.Modality!.Value);
+            return CustomerTurn.Say(new OutboundMessage(Guid.CreateVersion7(), conversation.Phone, OrderReplies.ChooseHowToPay, buttons, List: null, now));
+        }
+
         var catalog = new MenuCatalog(menu);
         History history = await HistoryAsync(message, ct);
         var turn = new CustomerTurnState(catalog, business.DeliveryFee, draft.OnMenu(catalog), $"{history.CustomerSaid} {text}", history.LastReply);
@@ -113,7 +120,9 @@ internal sealed partial class CustomerAgent(
             if (calls.Length == 0)
             {
                 string reply = response.Text.Trim();
-                if (!IsFalse(reply, orderChanged, turn))
+                bool isFalse = IsFalse(reply, orderChanged, turn);
+                IReadOnlyList<string> unsaved = isFalse || corrected ? [] : CustomerTools.Unsaved(message.Body!, turn, toolCalls);
+                if (!isFalse && unsaved.Count == 0)
                 {
                     return await FinishAsync(conversation, turn, reply, toolCalls, modelCalls, ct);
                 }
@@ -126,7 +135,8 @@ internal sealed partial class CustomerAgent(
                 corrected = true;
                 LogCorrected(logger, message.Id);
                 messages.Add(new ChatMessage(ChatRole.Assistant, reply));
-                messages.Add(new ChatMessage(ChatRole.User, SystemPrompt.Correction(turn.Priced().State())));
+                string state = turn.Priced().State();
+                messages.Add(new ChatMessage(ChatRole.User, isFalse ? SystemPrompt.Correction(state) : SystemPrompt.Unsaved(unsaved, state)));
                 continue;
             }
 
@@ -235,7 +245,7 @@ internal sealed partial class CustomerAgent(
     private DateTimeOffset After(List<OutboundMessage> replies) =>
         replies.Count == 0 ? clock.GetUtcNow() : replies[^1].CreatedAt.AddMilliseconds(1);
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "The model's reply to message {MessageId} was false; it is asked to correct it")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "The model's reply to message {MessageId} was false or left out what the customer asked; it is asked to correct it")]
     private static partial void LogCorrected(ILogger logger, Guid messageId);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "The model gave no valid reply to message {MessageId}; the customer is asked to say it again")]

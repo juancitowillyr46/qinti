@@ -43,7 +43,7 @@ internal sealed class MenuCatalog(TodaysMenu menu)
     {
         ArgumentNullException.ThrowIfNull(offer);
         string asked = option is null ? offer : $"{offer} {option}";
-        if (DishesNamedIn(Key(asked)) is { Count: > 0 } named)
+        if (NamedIn(asked) is { Count: > 0 } named)
         {
             return named.Count == 1 ? named[0] : AgentErrors.DishAmbiguous(asked, Names(named));
         }
@@ -63,7 +63,9 @@ internal sealed class MenuCatalog(TodaysMenu menu)
         IEnumerable<MenuChoice> choices = found.Options.Select(o => new MenuChoice(found, o));
         if (option is not null)
         {
-            return OneOf(choices, option, AgentErrors.DishNotFound(asked, $"{found.Name} trae a elegir {Dishes(found)}"));
+            return OneOf(choices, option, found.ChoiceLabel is { } label
+                ? AgentErrors.ChoiceNotOffered(option, found.Name, Lowercased(label), Dishes(found))
+                : AgentErrors.DishNotFound(asked, OfferNames()));
         }
 
         return found.Options.Count == 1 ? new MenuChoice(found, found.Options[0]) : ChoiceRequired(found);
@@ -110,21 +112,21 @@ internal sealed class MenuCatalog(TodaysMenu menu)
         return line.Append('.').ToString();
     }
 
-    // The dishes whose whole name or alias was written. The longest wins: "pollo a la plancha" over "pollo".
-    private List<MenuChoice> DishesNamedIn(HashSet<string> asked)
+    // The dishes whose whole name or alias was written. A name inside a longer one does not count: "pollo a la plancha"
+    // is not also "pollo".
+    public IReadOnlyList<MenuChoice> NamedIn(string text)
     {
-        (MenuChoice Choice, int Words)[] named =
+        ArgumentNullException.ThrowIfNull(text);
+        HashSet<string> asked = Key(text);
+        (MenuChoice Choice, HashSet<string> Name)[] named =
         [
             .. Choices
-                .Select(choice => (Choice: choice, Words: LongestNameIn(choice.Option, asked)))
-                .Where(match => match.Words > 0),
+                .Select(choice => (Choice: choice, Name: NamesOf(choice.Option).Where(name => name.Count > 0 && name.IsSubsetOf(asked)).MaxBy(name => name.Count)))
+                .Where(match => match.Name is not null)
+                .Select(match => (match.Choice, match.Name!)),
         ];
-        int longest = named.Length == 0 ? 0 : named.Max(match => match.Words);
-        return [.. named.Where(match => match.Words == longest).Select(match => match.Choice)];
+        return [.. named.Where(match => !named.Any(other => other.Name.IsProperSupersetOf(match.Name))).Select(match => match.Choice)];
     }
-
-    private static int LongestNameIn(OfferOption option, HashSet<string> asked) =>
-        NamesOf(option).Where(name => name.Count > 0 && name.IsSubsetOf(asked)).Select(name => name.Count).DefaultIfEmpty(0).Max();
 
     private Offer[] OffersNamed(HashSet<string> asked)
     {

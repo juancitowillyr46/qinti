@@ -9,10 +9,12 @@ public sealed class AgentTests(DatabaseFixture db)
 {
     private const string Sofia = "+573000000101";
 
-    // docs/testing.md 3: a dish that is not on today's menu, one the customer did not ask for and a made-up price are
-    // rejected, and the summary is written by the code with the prices of the database (decision 6).
+    // docs/testing.md 3: a dish that is not on today's menu, one the customer did not ask for, a modality the customer
+    // did not say and a made-up price are rejected, a note or an address the customer did not write is left out, and the summary is
+    // written by the code with the prices of the database (decision 6). A reply that leaves out the dish and the
+    // modality the customer gave, or that keeps the dish the customer changed, is sent back once.
     [Fact]
-    public async Task The_model_cannot_invent_dishes_or_prices()
+    public async Task The_model_cannot_invent_dishes_prices_notes_or_the_modality()
     {
         TestBusiness business = await TestBusiness.CreateAsync(db);
         await business.AcceptTransfersAsync(db);
@@ -20,16 +22,25 @@ public sealed class AgentTests(DatabaseFixture db)
 
         await SayAsync(business, "Buenas tardes");
         db.Model
-            .Calls(("set_item", new { offer = "lasaña", quantity = 1 }))
+            .Calls(("set_item", new { offer = "lasaña", quantity = 1 }), ("set_modality", new { modality = "recoger" }))
+            .Says("Hoy no tenemos lasaña, pero el almuerzo del día está a $12.000.")
             .Says("Hoy no tenemos lasaña. Tenemos almuerzo del día y churrasco.");
         await SayAsync(business, "Quiero una lasaña");
         db.Model
+            .Says("Con gusto. ¿Desea algo más?")
             .Calls(("set_item", new { offer = "Almuerzo del día", option = "carne asada", quantity = 1 }))
             .Calls(("set_item", new { offer = "Almuerzo del día", option = "pollo guisado", quantity = 1 }), ("set_modality", new { modality = "domicilio" }))
-            .Says("Le anoté el almuerzo con pollo guisado, son $12.000. ¿A nombre de quién lo enviamos y a qué dirección?")
             .Says("Le anoté el almuerzo con pollo guisado. ¿A nombre de quién lo enviamos y a qué dirección?");
         await SayAsync(business, "Entonces un almuerzo con pollo guisado, a domicilio");
-        db.Model.Calls(("set_customer", new { name = "Sofía Castro", address = "Cra 12 #25-14, apto 502" }));
+        db.Model
+            .Calls(("set_item", new { offer = "Almuerzo del día", option = "carne asada", quantity = 1, notes = "sin ensalada" }))
+            .Says("Listo, se lo cambié por carne asada.")
+            .Calls(("set_item", new { offer = "Almuerzo del día", option = "pollo guisado", quantity = 0 }))
+            .Says("Listo, quedó con carne asada. ¿A nombre de quién lo enviamos y a qué dirección?");
+        await SayAsync(business, "Mejor cámbielo por carne asada");
+        db.Model
+            .Calls(("set_customer", new { name = "Sofía Castro", address = "Calle 50 #10-20" }))
+            .Calls(("set_customer", new { address = "Cra 12 #25-14, apto 502" }));
         JsonElement[] chat = await SayAsync(business, "Sofía Castro, Cra 12 #25-14, apto 502");
 
         Assert.Equal(
@@ -40,9 +51,11 @@ public sealed class AgentTests(DatabaseFixture db)
                 "OUT Hoy no tenemos lasaña. Tenemos almuerzo del día y churrasco.",
                 "IN Entonces un almuerzo con pollo guisado, a domicilio",
                 "OUT Le anoté el almuerzo con pollo guisado. ¿A nombre de quién lo enviamos y a qué dirección?",
+                "IN Mejor cámbielo por carne asada",
+                "OUT Listo, quedó con carne asada. ¿A nombre de quién lo enviamos y a qué dirección?",
                 "IN Sofía Castro, Cra 12 #25-14, apto 502",
                 "OUT Gracias, Sofía. Este es su pedido:\n"
-                    + "1 x Almuerzo del día con pollo guisado: $14.000\n"
+                    + "1 x Almuerzo del día con carne asada: $14.000\n"
                     + "Domicilio: $3.000\n"
                     + "Total: *$17.000*\n"
                     + "Entrega: Sofía Castro, Cra 12 #25-14, apto 502\n"
@@ -67,9 +80,9 @@ public sealed class AgentTests(DatabaseFixture db)
     {
         await using AppDbContext context = db.CreatePostgresContext(business.TenantId);
         Guid conversationId = await context.Conversations.Where(c => c.Phone == Sofia).Select(c => c.Id).SingleAsync();
-        Assert.Equal(7, await context.ModelCalls.CountAsync(c => c.ConversationId == conversationId));
+        Assert.Equal(13, await context.ModelCalls.CountAsync(c => c.ConversationId == conversationId));
         Assert.Equal(
-            ["set_customer OK", "set_item ERROR", "set_item ERROR", "set_item OK", "set_modality OK"],
+            ["set_customer OK", "set_customer OK", "set_item ERROR", "set_item ERROR", "set_item OK", "set_item OK", "set_item OK", "set_modality ERROR", "set_modality OK"],
             (await context.ToolCalls.Where(c => c.ConversationId == conversationId).Select(c => c.ToolName + (c.IsError ? " ERROR" : " OK")).ToListAsync())
                 .Order(StringComparer.Ordinal));
     }
