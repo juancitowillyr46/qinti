@@ -28,10 +28,10 @@ Aprovechar el uso 2x de Claude y el restablecimiento gratis (vence el 25 dic a l
 Clasificación: A = domiciliario propio y también apps; B = domiciliario propio sin apps; C = solo domiciliarios de apps; D = sin domicilio. Prioridad: A y B primero.
 
 ## Fase 1: salir a mostrarlo (26 dic al 3 ene)
-- [ ] Publicar la maqueta en Vercel (decisión 10 de `CLAUDE.md`) y presentarla desde el celular con el recorrido de 3 casos de la pantalla de escenarios. Esto reemplaza al video para presentar a los negocios; falta decidir si Instagram y los mensajes en frío usan el enlace, un video corto o ambos. Ya está publicada; falta presentarla.
+- [ ] Publicar la maqueta en Vercel (decisión 10 de `CLAUDE.md`) y presentarla desde el celular con el recorrido de 3 casos de la pantalla de escenarios. Esto reemplaza al video para presentar a los negocios. Ya está publicada en `https://qinti-blond.vercel.app`; falta presentarla. Los mensajes en frío llevan ese enlace (decisión del fundador, 2026-12-24); falta decidir si Instagram usa el enlace, un video corto o ambos.
 - [ ] Perfil de Instagram: nombre, frase ("Qinti toma sus pedidos por WhatsApp mientras usted atiende su negocio"), enlace `wa.me` a un WhatsApp Business con mensaje ya escrito, 2 o 3 publicaciones sobre el problema.
-- [ ] Recorrer la zona y completar la hoja con 15 negocios.
-- [ ] Enviar los primeros 10 mensajes (3 por día) con el video.
+- [ ] Recorrer la zona y completar la hoja con 15 negocios. La hoja llena se guarda en `local/`, que git ignora: el repositorio es público y la hoja lleva datos de negocios reales.
+- [ ] Enviar los primeros 10 mensajes (3 por día) con el enlace de la demo.
 - [ ] Empezar la **cadena mínima** en `apps/api/`, en los 9 hitos de la sección siguiente (diseño en `docs/`). Sin panel, sin PIN. Capa de modelo intercambiable. Probar con Ollama.
 
 Herramientas gratuitas sugeridas: número de prueba de la consola de desarrolladores de Meta (verificar límites) y un túnel gratuito para exponer el webhook local (verificar límites).
