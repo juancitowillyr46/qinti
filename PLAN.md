@@ -43,10 +43,10 @@ Nueve hitos, en este orden (decisión del fundador, 2026-12-24). Claude los avan
 ### Hito 1: esqueleto (`feat/api-skeleton`)
 Listo cuando el CI pasa en el PR y `/health` responde.
 
-- [ ] Solución `Qinti.slnx` con la API, la consola y los dos proyectos de pruebas; el `Directory.Build.props` de la academia y las mismas versiones de paquetes que la POC y la academia.
-- [ ] Prueba del contrato OpenAPI.
-- [ ] `Result` y `Error`, Problem Details, el filtro de validación, `/health` y Scalar solo en `Development`.
-- [ ] `api.yml` como el de la academia: compilación, formato y pruebas en todo PR, y `build-test` como check obligatorio de `main`. La búsqueda de claves ya corre en todo PR.
+- [x] Solución `Qinti.slnx` con la API, la consola y los dos proyectos de pruebas; el `Directory.Build.props` de la academia y las mismas versiones de paquetes que la POC y la academia.
+- [x] Prueba del contrato OpenAPI.
+- [x] `Result` y `Error`, Problem Details, el filtro de validación, `/health` y Scalar solo en `Development`.
+- [x] `api.yml` como el de la academia: compilación, formato y pruebas en todo PR, y `build-test` como check obligatorio de `main`. La búsqueda de claves ya corre en todo PR.
 
 ### Hito 2: base de datos (`feat/db-tenancy`)
 Listo cuando Supabase local queda con las tablas y los datos de prueba, y las pruebas pasan.

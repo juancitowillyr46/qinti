@@ -2,8 +2,6 @@
 
 Reglas propias de la API. El contexto del negocio está en el `CLAUDE.md` de la raíz; el diseño, en `docs/` (índice en `docs/README.md`).
 
-La solución todavía no existe: se crea en el primer paso del plan de la v0.1. Estas reglas valen desde ese momento.
-
 ## Cómo se trabaja
 
 Como en la academia (su `CLAUDE.md`), sin OpenSpec. Claude avanza los hitos de `PLAN.md` sin pedir aprobación (decisión del fundador, 2026-12-24):
@@ -71,6 +69,9 @@ Solo lo que puede romperse en silencio (`docs/testing.md`): PostgreSQL real con 
 dotnet build apps/api/Qinti.slnx
 dotnet test  apps/api/Qinti.slnx
 dotnet format apps/api/Qinti.slnx --verify-no-changes
+dotnet run --project apps/api/src/Qinti.Api       # http://localhost:5070: /health y, en Development, /scalar
+dotnet run --project apps/api/src/Qinti.Console   # por ahora, comprueba que la API responde
+UPDATE_OPENAPI=1 dotnet test apps/api/Qinti.slnx --filter OpenApiContract   # regenera openapi/v1.json
 corepack pnpm db:start   # Supabase local; antes, apague el de la academia
 corepack pnpm db:stop
 ```
