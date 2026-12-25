@@ -2,7 +2,7 @@
 
 Reglas propias del simulador. El contexto del negocio está en el `CLAUDE.md` de la raíz; el diseño, en `docs/architecture.md` (sección 9), y las convenciones, en `docs/conventions.md` (sección 5).
 
-La app todavía no existe: se crea en el paso 2 del plan de la v0.1, después de la consola. Estas reglas valen desde ese momento.
+La app todavía no existe: se crea en el hito 9 de `PLAN.md`, después de WhatsApp. Estas reglas valen desde ese momento.
 
 ## Qué es
 

@@ -38,7 +38,7 @@ Herramientas gratuitas sugeridas: número de prueba de la consola de desarrollad
 
 ## Cadena mínima (v0.1)
 
-Nueve hitos, en este orden (decisión del fundador, 2026-12-24). Claude los avanza sin pedir aprobación: cada hito empieza en una conversación nueva ("Sigue con el hito N de PLAN.md"), va en su propia rama y su PR, y cada actividad se marca aquí al terminarla. Cómo se trabaja y cuándo se le pregunta al fundador: `apps/api/CLAUDE.md`. Estimación: la consola (hitos 1 a 6) hacia la tercera semana de enero y WhatsApp a comienzos de febrero.
+Nueve hitos, en este orden (decisión del fundador, 2026-12-24). El 2026-12-25 el fundador cambió el final para llegar antes al piloto: en el hito 7 la comanda va como texto y su PDF pasa a la fase 2; WhatsApp pasa a ser el hito 8, y el simulador web, el 9, porque la consola ya sirve para probar. Claude los avanza sin pedir aprobación: cada hito empieza en una conversación nueva ("Sigue con el hito N de PLAN.md"), va en su propia rama y su PR, y cada actividad se marca aquí al terminarla. Cómo se trabaja y cuándo se le pregunta al fundador: `apps/api/CLAUDE.md`. Estimación del 2026-12-24: la consola (hitos 1 a 6) hacia la tercera semana de enero y WhatsApp a comienzos de febrero. La consola quedó lista el 2026-12-25.
 
 ### Hito 1: esqueleto (`feat/api-skeleton`)
 Listo cuando el CI pasa en el PR y `/health` responde.
@@ -98,21 +98,11 @@ Listo cuando hay informe de los dos modelos. Con este hito termina la consola.
 Listo cuando pasa la prueba de punta a punta y el pedido queda entregado, con $17.000.
 
 - [ ] Pruebas: pedido de punta a punta y botones validados de nuevo.
-- [ ] La comanda a la caja con [Listo]; si es a domicilio, el pedido pasa al domiciliario con [Salí].
+- [ ] La comanda a la caja, como texto, con [Listo]; si es a domicilio, el pedido pasa al domiciliario con [Salí].
 - [ ] [Salí] avisa al cliente; [Entregado] o [Entregado y cobrado] cierran el pedido; si es para recoger, la caja marca la entrega.
 - [ ] El dueño pregunta "¿Cómo va el 17?" sin cambiar nada; cada botón revisa rol, negocio y estado.
-- [ ] La comanda en PDF, de 58 y 80 mm, con QuestPDF, como la academia (licencia comunitaria gratuita por debajo de US$1 millón al año de ingresos).
 
-### Hito 8: simulador web (`feat/simulator-phones`)
-Listo cuando el recorrido completo de los cuatro actores se hace a mano en el navegador.
-
-- [ ] App Expo con las versiones fijadas de la academia y los colores de `brand/tokens.css`.
-- [ ] Un celular con mensajes, caja de texto y respuestas en vivo.
-- [ ] Botones, listas, imagen adjunta y la comanda como documento.
-- [ ] Cuatro celulares lado a lado en el PC y pestañas en un celular.
-- [ ] Trabajo de CI con typecheck y lint.
-
-### Hito 9: WhatsApp (`feat/whatsapp-channel`)
+### Hito 8: WhatsApp (`feat/whatsapp-channel`)
 Listo cuando un pedido de punta a punta funciona desde el WhatsApp del fundador. Solo si el hito 6 llegó a 16 de 20 sin inventos. Necesita al fundador: la app de Meta con el número de prueba y los secretos guardados con `dotnet user-secrets`.
 
 - [ ] Pruebas: firma de Meta y webhook.
@@ -121,9 +111,19 @@ Listo cuando un pedido de punta a punta funciona desde el WhatsApp del fundador.
 - [ ] Túnel gratuito para el webhook local.
 - [ ] Juntar los mensajes seguidos del cliente: esperar unos segundos después del último antes de responder, para contestar una sola vez a "un almuerzo", "con pollo" y "a domicilio". Hoy cada mensaje recibe su propia respuesta (fundador, 2026-12-25).
 
+### Hito 9: simulador web (`feat/simulator-phones`)
+Listo cuando el recorrido completo de los cuatro actores se hace a mano en el navegador.
+
+- [ ] App Expo con las versiones fijadas de la academia y los colores de `brand/tokens.css`.
+- [ ] Un celular con mensajes, caja de texto y respuestas en vivo.
+- [ ] Botones, listas, imagen adjunta y la comanda, como texto o en PDF si ya existe.
+- [ ] Cuatro celulares lado a lado en el PC y pestañas en un celular.
+- [ ] Trabajo de CI con typecheck y lint.
+
 ## Fase 2: piloto (enero)
 - [ ] Ofrecer a quienes respondan una prueba gratis de dos semanas con su menú, presentada como versión piloto.
 - [ ] Un negocio amigo, en horario de almuerzo, con una línea aparte (chip prepago en WhatsApp Business) promovida con un QR y en su Instagram.
+- [ ] La comanda en PDF, de 58 y 80 mm, con QuestPDF, como la academia (licencia comunitaria gratuita por debajo de US$1 millón al año de ingresos), cuando se sepa cómo imprime el negocio del piloto desde el celular y el ancho de su rollo (decisión 18 de `CLAUDE.md`). Mientras tanto, la comanda llega como texto (hito 7).
 - [ ] Pasar el modelo a Haiku cuando lleguen los créditos y repetir las 20 conversaciones de prueba.
 - [ ] Antes de abrir la línea del piloto, un aviso mínimo al dueño (fundador, 2026-12-25): si el cliente reclama o pide hablar con una persona, el agente le avisa que el negocio se pondrá en contacto, y al dueño le llega el número del cliente con su mensaje, para llamarle o escribirle. Así el piloto puede contar los pedidos escalados y se cumple lo de ofrecer una persona (`CLAUDE.md`). "Lo atiendo yo" completo (decisión 16) sigue para después de la v0.1.
 - [ ] Disponibilidad de platos según la decisión 15 de `CLAUDE.md`: hora de cierre, cupo opcional por plato, botón "Se acabó un plato" en el aviso, mensaje "se acabó X / volvió X" y "No hay [plato]" con cambio ofrecido al cliente.

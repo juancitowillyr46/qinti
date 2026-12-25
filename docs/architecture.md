@@ -4,7 +4,7 @@ Estado: diseño para la v0.1 (2026-12-24). El código empezó con el hito 1, el 
 
 ## 1. Qué se construye
 
-La API de Qinti recibe los mensajes de un canal (primero un simulador web, después WhatsApp), los pasa al agente y envía las respuestas por el mismo canal. El agente entiende el texto con un modelo de lenguaje, pero **los precios, el menú, la disponibilidad, los totales y los destinatarios los decide el código** (decisión 6 de `CLAUDE.md`).
+La API de Qinti recibe los mensajes de un canal (primero el simulador, que hoy usa la consola, y después WhatsApp), los pasa al agente y envía las respuestas por el mismo canal. El agente entiende el texto con un modelo de lenguaje, pero **los precios, el menú, la disponibilidad, los totales y los destinatarios los decide el código** (decisión 6 de `CLAUDE.md`).
 
 Es multi-tenant desde el inicio: un mismo servidor atiende a varios negocios y cada mensaje se procesa dentro del negocio de su canal. Ver [security.md](security.md).
 
@@ -65,10 +65,10 @@ El repositorio sigue la forma de `academy-platform` (`apps/`, `database/`, `supa
 | Paso | Qué | Para qué |
 |---|---|---|
 | 1. Consola | El agente con Ollama, con el rol de cliente | Afinar el ciclo modelo ↔ funciones y correr las 20 conversaciones |
-| 2. Simulador web | Cuatro celulares en vivo: cliente, caja, domiciliario y dueño | Probar el flujo completo con caja y botones, como se verá en WhatsApp |
-| 3. WhatsApp | Webhook y canal de WhatsApp | Solo cuando el agente esté fino; con el número de prueba de Meta |
+| 2. WhatsApp | Webhook y canal de WhatsApp | Con el agente en 16 de 20 sin inventos (hito 6) y el número de prueba de Meta |
+| 3. Simulador web | Cuatro celulares en vivo: cliente, caja, domiciliario y dueño | Probar a ojo el flujo completo con caja y botones, como se ve en WhatsApp |
 
-La consola no desaparece con el simulador: queda para las pruebas automáticas, y el simulador para las pruebas a ojo. Si el agente funciona en el simulador, que ya es asíncrono, por número y con botones, conectar WhatsApp es solo un traductor delgado.
+WhatsApp va antes que el simulador web (decisión del fundador, 2026-12-25): el piloto lo necesita primero, y la consola ya sirve para probar el flujo. Escribe como cualquier número, toca botones y envía imágenes por el canal del simulador, que es asíncrono, y conectar WhatsApp es un traductor delgado sobre esa misma cola. La consola no desaparece con el simulador web: queda para las pruebas automáticas, y el simulador web para las pruebas a ojo.
 
 ## 5. Flujo de un mensaje
 
