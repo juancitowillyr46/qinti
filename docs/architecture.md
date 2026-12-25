@@ -53,8 +53,9 @@ apps/api/
     ├── Qinti.UnitTests/
     └── Qinti.Integration.Tests/
 apps/simulator/                   app Expo del simulador, en el navegador; solo en desarrollo
-database/                         SQL que viaja dentro de las migraciones
+database/                         roles, funciones y políticas (viajan en las migraciones) y el seed
 supabase/config.jsonc             Supabase local
+scripts/db-reset.mjs              deja la base local como nueva: migraciones y seed
 ```
 
 El repositorio sigue la forma de `academy-platform` (`apps/`, `database/`, `supabase/`, `docs/`) y la API por dentro sigue la POC de pizza. No se usa la división en módulos de la academia: si Qinti crece, un área de `Features/` puede pasar a ser un módulo.

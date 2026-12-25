@@ -6,7 +6,8 @@
   "scripts": {
     "db:start": "supabase start",
     "db:stop": "supabase stop",
-    "db:status": "supabase status"
+    "db:status": "supabase status",
+    "db:reset": "node scripts/db-reset.mjs"
   },
   "devDependencies": {
     "supabase": "3.5.0"

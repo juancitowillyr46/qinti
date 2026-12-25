@@ -87,8 +87,9 @@ qinti/
   outreach/          mensajes en frío, hoja de observación (plantilla)
   apps/api/          API .NET con el agente, la consola y las pruebas (reglas en apps/api/CLAUDE.md)
   apps/simulator/    simulador para desarrollo: app Expo (React Native) en el navegador (reglas en apps/simulator/CLAUDE.md)
-  database/          SQL de funciones, políticas, roles y datos de prueba (llega con la base)
+  database/          SQL de funciones, políticas, roles y datos de prueba
   supabase/          Supabase local (config.jsonc; la CLI va fijada en package.json)
+  scripts/           db-reset.mjs: deja la base local como nueva (corepack pnpm db:reset)
   apps/landing/      opcional, solo si alguien la pide
 ```
 

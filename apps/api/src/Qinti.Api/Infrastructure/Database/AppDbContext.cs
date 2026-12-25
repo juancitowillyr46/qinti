@@ -1,0 +1,67 @@
+using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Qinti.Api.Infrastructure.Tenancy;
+
+namespace Qinti.Api.Infrastructure.Database;
+
+public sealed class AppDbContext(DbContextOptions<AppDbContext> options, TenantContext tenantContext) : DbContext(options)
+{
+    private const string TenantFilter = "Tenant";
+
+    public DbSet<Tenant> Tenants => Set<Tenant>();
+
+    public DbSet<TenantMember> TenantMembers => Set<TenantMember>();
+
+    public DbSet<Channel> Channels => Set<Channel>();
+
+    public DbSet<PaymentMethod> PaymentMethods => Set<PaymentMethod>();
+
+    internal Guid? CurrentTenantId => tenantContext.TenantId;
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        ArgumentNullException.ThrowIfNull(modelBuilder);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+        StoreEnumsAsUpperSnakeText(modelBuilder);
+        KeepEachBusinessApart(modelBuilder);
+    }
+
+    private static void StoreEnumsAsUpperSnakeText(ModelBuilder modelBuilder)
+    {
+        foreach (IMutableProperty property in modelBuilder.Model.GetEntityTypes().SelectMany(t => t.GetProperties()))
+        {
+            Type enumType = Nullable.GetUnderlyingType(property.ClrType) ?? property.ClrType;
+            if (enumType.IsEnum)
+            {
+                property.SetValueConverter((ValueConverter)Activator.CreateInstance(typeof(UpperSnakeEnumConverter<>).MakeGenericType(enumType))!);
+            }
+        }
+    }
+
+    private void KeepEachBusinessApart(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Tenant>().HasQueryFilter(TenantFilter, t => t.Id == CurrentTenantId);
+        foreach (IMutableEntityType entityType in modelBuilder.Model.GetEntityTypes().Where(t => typeof(ITenantEntity).IsAssignableFrom(t.ClrType)))
+        {
+            EntityTypeBuilder entity = modelBuilder.Entity(entityType.ClrType);
+            entity.HasQueryFilter(TenantFilter, BelongsToCurrentTenant(entityType.ClrType));
+            entity.HasOne(typeof(Tenant)).WithMany().HasForeignKey(nameof(ITenantEntity.TenantId)).OnDelete(DeleteBehavior.Restrict);
+            entity.Property(nameof(ITenantEntity.TenantId)).IsConcurrencyToken();
+            if (entityType.FindPrimaryKey() is { Properties: [IMutableProperty id] })
+            {
+                entity.HasAlternateKey(nameof(ITenantEntity.TenantId), id.Name);
+            }
+        }
+    }
+
+    private LambdaExpression BelongsToCurrentTenant(Type entityType)
+    {
+        ParameterExpression entity = Expression.Parameter(entityType, "e");
+        Expression tenantId = Expression.Convert(Expression.Property(entity, nameof(ITenantEntity.TenantId)), typeof(Guid?));
+        Expression current = Expression.Property(Expression.Constant(this), nameof(CurrentTenantId));
+        return Expression.Lambda(Expression.Equal(tenantId, current), entity);
+    }
+}

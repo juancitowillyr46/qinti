@@ -1,6 +1,6 @@
 # Modelo de datos
 
-Estado: diseño para la v0.1, sin código todavía (2026-12-24). Son 19 tablas.
+Estado: diseño para la v0.1 (2026-12-24). Son 19 tablas. Las cinco de "Negocio y acceso" ya existen desde el hito 2 (migración `InitialTenancy`); las demás llegan con sus hitos.
 
 Todo el documento usa un mismo ejemplo ficticio, el de la demo: **Comedor Doña Rosa, viernes 15 de enero de 2027, pedido #17 de Sofía Castro, a domicilio y en efectivo.** Todos los números de teléfono y de cuenta son ficticios.
 
@@ -68,7 +68,7 @@ tenants ─┬─ tenant_members ── member_roles
 | Campo | Tipo y regla | Descripción | Ejemplo |
 |---|---|---|---|
 | `kind` | WHATSAPP, SIMULATOR | | WHATSAPP |
-| `external_id` | text, **único en todo el sistema** | `phone_number_id` de Meta. **De aquí sale el negocio** | 100000000000001 |
+| `external_id` | text, **único en todo el sistema** | `phone_number_id` de Meta; en un canal SIMULATOR, el `id` del propio canal (lo exige un `check`). **De aquí sale el negocio**, con `resolve_channel(kind, external_id)` | 100000000000001 |
 | `waba_id` | text opcional | Cuenta de WhatsApp Business; sirve como segunda comprobación | 200000000000001 |
 | `display_phone` | text | Número visible del negocio | +573000000001 |
 | `status` | ACTIVE, DISABLED | | ACTIVE |

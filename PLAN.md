@@ -51,12 +51,12 @@ Listo cuando el CI pasa en el PR y `/health` responde.
 ### Hito 2: base de datos (`feat/db-tenancy`)
 Listo cuando Supabase local queda con las tablas y los datos de prueba, y las pruebas pasan.
 
-- [ ] `DbContext` con nombres en snake_case y enums guardados como texto, con su `check`.
-- [ ] Tablas del negocio, sus miembros y roles, los canales y los medios de pago, con llaves foráneas que incluyen el negocio.
-- [ ] En `database/`: RLS, el rol `app_agent` y `resolve_channel`, todo dentro de la migración.
-- [ ] Filtro de negocio de EF y los interceptores que asignan el negocio y lo ponen en cada conexión.
-- [ ] Datos de prueba ficticios: Doña Rosa con su caja, su domiciliario y su canal de prueba, y un segundo negocio para el aislamiento.
-- [ ] Base de pruebas con Testcontainers y la prueba de enums contra su `check`.
+- [x] `DbContext` con nombres en snake_case y enums guardados como texto, con su `check`.
+- [x] Tablas del negocio, sus miembros y roles, los canales y los medios de pago, con llaves foráneas que incluyen el negocio.
+- [x] En `database/`: RLS, el rol `app_agent` y `resolve_channel`, todo dentro de la migración.
+- [x] Filtro de negocio de EF y los interceptores que asignan el negocio y lo ponen en cada conexión.
+- [x] Datos de prueba ficticios: Doña Rosa con su caja, su domiciliario y su canal de prueba, y un segundo negocio para el aislamiento.
+- [x] Base de pruebas con Testcontainers y la prueba de enums contra su `check`.
 
 ### Hito 3: mensaje de ida y vuelta, sin modelo (`feat/api-simulator-messages`)
 Listo cuando, en la consola, Sofía escribe "Buenas tardes" y recibe el saludo fijo de Doña Rosa.

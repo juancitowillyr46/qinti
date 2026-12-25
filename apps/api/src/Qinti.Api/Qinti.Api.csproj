@@ -1,7 +1,23 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <UserSecretsId>qinti-api</UserSecretsId>
+  </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="EFCore.NamingConventions" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <PackageReference Include="Scalar.AspNetCore" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The SQL in database/ ships inside the migrations: one source, never copied by hand. The seed stays out. -->
+    <EmbeddedResource Include="../../../../database/roles/*.sql" LogicalName="database.roles.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../../../database/functions/*.sql" LogicalName="database.functions.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../../../database/policies/*.sql" LogicalName="database.policies.%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
