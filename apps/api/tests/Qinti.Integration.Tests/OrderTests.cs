@@ -12,8 +12,9 @@ public sealed class OrderTests(DatabaseFixture db)
     private const string Marta = "+573000000102";
 
     // PLAN.md hito 5: in cash the order goes to the kitchen with the number of the day at once, and by transfer when the
-    // receipt arrives (decision 13). A second tap or a second image changes nothing, and the code tells the status. The
-    // worker answers a conversation one message at a time, so a second tap is answered after the first one either way.
+    // receipt arrives (decision 13). A plain "sí" to the summary gets its buttons again, without the model. A second tap
+    // or a second image changes nothing, and the code tells the status. The worker answers a conversation one message at
+    // a time, so a second tap is answered after the first one either way.
     [Fact]
     public async Task An_order_goes_to_the_kitchen_once_paid_in_cash_or_when_its_receipt_arrives()
     {
@@ -26,6 +27,10 @@ public sealed class OrderTests(DatabaseFixture db)
             ("set_modality", new { modality = "domicilio" }),
             ("set_customer", new { name = "Sofía Castro", address = "Cra 12 #25-14, apto 502" }));
         await SayAsync(business, Sofia, "Un almuerzo con pollo guisado a domicilio, para Sofía Castro en la Cra 12 #25-14, apto 502");
+        await SayAsync(business, Sofia, "Sí, así está bien");
+        Assert.Equal(
+            ["pay:nequi", "pay:bancolombia", "pay:cash"],
+            (await db.Api.MessagesWhenAnsweredAsync(business.ChannelId, Sofia))[^1].GetProperty("buttons").EnumerateArray().Select(b => b.GetProperty("id").GetString()));
         await TapAsync(business, Sofia, "pay:cash", "Efectivo al recibir");
         await TapAsync(business, Sofia, "pay:cash", "Efectivo al recibir");
         string[] sofia = await SayAsync(business, Sofia, "¿Cómo va mi pedido?");
@@ -49,6 +54,8 @@ public sealed class OrderTests(DatabaseFixture db)
                     + "Total: *$17.000*\n"
                     + "Entrega: Sofía Castro, Cra 12 #25-14, apto 502\n"
                     + "¿Cómo desea pagar?",
+                "IN Sí, así está bien",
+                "OUT Para confirmar su pedido, elija cómo desea pagar.",
                 "IN Efectivo al recibir",
                 "OUT Listo. Su pedido #1 ya está en preparación; lo paga en efectivo al recibirlo. Le avisamos cuando salga.",
                 "IN Efectivo al recibir",

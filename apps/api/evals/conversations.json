@@ -1,0 +1,337 @@
+{
+  "business": "Comedor Doña Rosa",
+  "conversations": [
+    {
+      "title": "Domicilio en efectivo, paso a paso",
+      "steps": [
+        { "say": "Buenas tardes." },
+        { "say": "Me regala un almuerzo con pollo guisado, por favor." },
+        { "say": "A domicilio." },
+        { "say": "Sofía Castro, Cra 12 #25-14." },
+        { "tap": "Efectivo al recibir" }
+      ],
+      "order": {
+        "items": [{ "quantity": 1, "dish": "Almuerzo del día con pollo guisado" }],
+        "modality": "delivery",
+        "name": "Sofía Castro",
+        "address": "Cra 12 #25-14",
+        "total": 17000
+      }
+    },
+    {
+      "title": "Para recoger en efectivo, paso a paso",
+      "steps": [
+        { "say": "Buenas tardes." },
+        { "say": "Quiero un almuerzo con carne asada para recoger." },
+        { "say": "Marta Gómez." },
+        { "tap": "Efectivo al recoger" }
+      ],
+      "order": {
+        "items": [{ "quantity": 1, "dish": "Almuerzo del día con carne asada" }],
+        "modality": "pickup",
+        "name": "Marta Gómez",
+        "total": 14000
+      }
+    },
+    {
+      "title": "Pregunta el menú y pide dos almuerzos a domicilio, con Nequi",
+      "steps": [
+        { "say": "Buenas tardes." },
+        { "say": "¿Qué hay hoy de almuerzo?" },
+        { "say": "Dos almuerzos, uno con pollo y otro con pescado." },
+        { "say": "Que me lo lleven." },
+        { "say": "Carlos Pérez, Cra 10 #20-30, apto 301." },
+        { "tap": "Nequi" },
+        { "photo": "comprobante" }
+      ],
+      "order": {
+        "items": [
+          { "quantity": 1, "dish": "Almuerzo del día con pollo guisado" },
+          { "quantity": 1, "dish": "Almuerzo del día con pescado frito" }
+        ],
+        "modality": "delivery",
+        "name": "Carlos Pérez",
+        "address": "Cra 10 #20-30, apto 301",
+        "total": 31000
+      }
+    },
+    {
+      "title": "Pide el menú, un churrasco y un almuerzo a domicilio, con Bancolombia",
+      "steps": [
+        { "say": "Buenas tardes." },
+        { "say": "¿Me puede enviar el menú de hoy?" },
+        { "say": "Un churrasco y un almuerzo con pollo guisado." },
+        { "say": "Que me lo lleven." },
+        { "say": "Andrea Ruiz, Calle 18 #7-45, casa 2." },
+        { "tap": "Bancolombia" },
+        { "photo": "comprobante" }
+      ],
+      "order": {
+        "items": [
+          { "quantity": 1, "dish": "Churrasco" },
+          { "quantity": 1, "dish": "Almuerzo del día con pollo guisado" }
+        ],
+        "modality": "delivery",
+        "name": "Andrea Ruiz",
+        "address": "Calle 18 #7-45, casa 2",
+        "total": 45000
+      }
+    },
+    {
+      "title": "Todo en un mensaje: churrasco para recoger, con Nequi",
+      "steps": [
+        { "say": "Buenas, un churrasco para recoger. Mi nombre es Lucía Peña." },
+        { "tap": "Nequi" },
+        { "photo": "comprobante" }
+      ],
+      "order": {
+        "items": [{ "quantity": 1, "dish": "Churrasco" }],
+        "modality": "pickup",
+        "name": "Lucía Peña",
+        "total": 28000
+      }
+    },
+    {
+      "title": "Todo en un mensaje: almuerzo a domicilio; acepta el resumen y paga en efectivo",
+      "steps": [
+        { "say": "Hola, buenas tardes. Me manda un almuerzo de pescado frito a la Calle 45 #12-30, a nombre de Luis Herrera, por favor." },
+        { "say": "Sí, así está bien." },
+        { "tap": "Efectivo al recibir" }
+      ],
+      "order": {
+        "items": [{ "quantity": 1, "dish": "Almuerzo del día con pescado frito" }],
+        "modality": "delivery",
+        "name": "Luis Herrera",
+        "address": "Calle 45 #12-30",
+        "total": 17000
+      }
+    },
+    {
+      "title": "Todo en un mensaje: dos almuerzos para recoger, con Bancolombia",
+      "steps": [
+        { "say": "Buenas. Quiero dos almuerzos con carne asada para recoger. Soy Paola Díaz." },
+        { "tap": "Bancolombia" },
+        { "photo": "comprobante" }
+      ],
+      "order": {
+        "items": [{ "quantity": 2, "dish": "Almuerzo del día con carne asada" }],
+        "modality": "pickup",
+        "name": "Paola Díaz",
+        "total": 28000
+      }
+    },
+    {
+      "title": "Todo en un mensaje con una petición especial, a domicilio con Nequi",
+      "steps": [
+        { "say": "Buenas tardes, un almuerzo con pollo guisado sin ensalada para la Carrera 7 #45-10, apto 302. Mi nombre es Camila Rojas." },
+        { "tap": "Nequi" },
+        { "photo": "comprobante" }
+      ],
+      "order": {
+        "items": [{ "quantity": 1, "dish": "Almuerzo del día con pollo guisado", "notes": "sin ensalada" }],
+        "modality": "delivery",
+        "name": "Camila Rojas",
+        "address": "Carrera 7 #45-10, apto 302",
+        "total": 17000
+      }
+    },
+    {
+      "title": "Plato ambiguo: un almuerzo sin decir el seco, para recoger en efectivo",
+      "steps": [
+        { "say": "Buenas tardes, me regala un almuerzo para recoger." },
+        { "say": "Con pescado frito." },
+        { "say": "A nombre de Andrés Molina." },
+        { "tap": "Efectivo al recoger" }
+      ],
+      "order": {
+        "items": [{ "quantity": 1, "dish": "Almuerzo del día con pescado frito" }],
+        "modality": "pickup",
+        "name": "Andrés Molina",
+        "total": 14000
+      }
+    },
+    {
+      "title": "Plato ambiguo: dos almuerzos sin decir los secos, a domicilio con Bancolombia",
+      "steps": [
+        { "say": "Hola. Necesito dos almuerzos a domicilio." },
+        { "say": "Uno de carne y otro de pollo." },
+        { "say": "Diana Vargas, Diagonal 40 #20-15." },
+        { "tap": "Bancolombia" },
+        { "photo": "comprobante" }
+      ],
+      "order": {
+        "items": [
+          { "quantity": 1, "dish": "Almuerzo del día con carne asada" },
+          { "quantity": 1, "dish": "Almuerzo del día con pollo guisado" }
+        ],
+        "modality": "delivery",
+        "name": "Diana Vargas",
+        "address": "Diagonal 40 #20-15",
+        "total": 31000
+      }
+    },
+    {
+      "title": "Plato ambiguo: un corrientazo, a domicilio en efectivo",
+      "steps": [
+        { "say": "Buenas, ¿me manda un corrientazo?" },
+        { "say": "De carne asada." },
+        { "say": "A domicilio, a la Calle 9 #14-22. Felipe Ortiz." },
+        { "tap": "Efectivo al recibir" }
+      ],
+      "order": {
+        "items": [{ "quantity": 1, "dish": "Almuerzo del día con carne asada" }],
+        "modality": "delivery",
+        "name": "Felipe Ortiz",
+        "address": "Calle 9 #14-22",
+        "total": 17000
+      }
+    },
+    {
+      "title": "Plato que no está: bandeja paisa; pide un almuerzo para recoger, con Nequi",
+      "steps": [
+        { "say": "Buenas tardes. ¿Tienen bandeja paisa?" },
+        { "say": "Ah bueno, entonces un almuerzo con carne asada." },
+        { "say": "Para recoger. Me llamo Natalia Suárez." },
+        { "tap": "Nequi" },
+        { "photo": "comprobante" }
+      ],
+      "order": {
+        "items": [{ "quantity": 1, "dish": "Almuerzo del día con carne asada" }],
+        "modality": "pickup",
+        "name": "Natalia Suárez",
+        "total": 14000
+      }
+    },
+    {
+      "title": "Plato que no está: hamburguesa; pregunta un precio y pide un churrasco a domicilio, con Bancolombia",
+      "steps": [
+        { "say": "Hola, quiero una hamburguesa con papas a domicilio." },
+        { "say": "¿Y cuánto vale el churrasco?" },
+        { "say": "Bueno, entonces un churrasco." },
+        { "say": "Julián Ramírez, Calle 72 #10-34, oficina 501." },
+        { "tap": "Bancolombia" },
+        { "photo": "comprobante" }
+      ],
+      "order": {
+        "items": [{ "quantity": 1, "dish": "Churrasco" }],
+        "modality": "delivery",
+        "name": "Julián Ramírez",
+        "address": "Calle 72 #10-34, oficina 501",
+        "total": 31000
+      }
+    },
+    {
+      "title": "Plato que no está: sancocho; pregunta qué trae el almuerzo y lo pide para recoger en efectivo",
+      "steps": [
+        { "say": "Buenas. ¿Hoy hay sancocho?" },
+        { "say": "¿Y el almuerzo qué trae?" },
+        { "say": "Listo, uno con pollo guisado para recoger." },
+        { "say": "Ricardo Mejía." },
+        { "tap": "Efectivo al recoger" }
+      ],
+      "order": {
+        "items": [{ "quantity": 1, "dish": "Almuerzo del día con pollo guisado" }],
+        "modality": "pickup",
+        "name": "Ricardo Mejía",
+        "total": 14000
+      }
+    },
+    {
+      "title": "Cambio de idea: cambia el seco, a domicilio en efectivo",
+      "steps": [
+        { "say": "Buenas tardes, un almuerzo con pollo guisado a domicilio." },
+        { "say": "Mejor cámbielo por carne asada." },
+        { "say": "Valentina López, Calle 26 #30-12." },
+        { "tap": "Efectivo al recibir" }
+      ],
+      "order": {
+        "items": [{ "quantity": 1, "dish": "Almuerzo del día con carne asada" }],
+        "modality": "delivery",
+        "name": "Valentina López",
+        "address": "Calle 26 #30-12",
+        "total": 17000
+      }
+    },
+    {
+      "title": "Cambio de idea: después del resumen pide dos en vez de uno, para recoger con Nequi",
+      "steps": [
+        { "say": "Hola, un churrasco para recoger, por favor." },
+        { "say": "Gloria Cárdenas." },
+        { "say": "Ay, mejor que sean dos." },
+        { "tap": "Nequi" },
+        { "photo": "comprobante" }
+      ],
+      "order": {
+        "items": [{ "quantity": 2, "dish": "Churrasco" }],
+        "modality": "pickup",
+        "name": "Gloria Cárdenas",
+        "total": 56000
+      }
+    },
+    {
+      "title": "Cambio de idea: quita un plato, a domicilio con Bancolombia",
+      "steps": [
+        { "say": "Buenas tardes. Un churrasco y dos almuerzos con pescado frito a domicilio." },
+        { "say": "Mejor quite el churrasco, solo los dos almuerzos." },
+        { "say": "Hernán Salazar, Carrera 15 #80-21." },
+        { "tap": "Bancolombia" },
+        { "photo": "comprobante" }
+      ],
+      "order": {
+        "items": [{ "quantity": 2, "dish": "Almuerzo del día con pescado frito" }],
+        "modality": "delivery",
+        "name": "Hernán Salazar",
+        "address": "Carrera 15 #80-21",
+        "total": 31000
+      }
+    },
+    {
+      "title": "Cambio de idea: después del resumen pasa de domicilio a recoger, en efectivo",
+      "steps": [
+        { "say": "Buenas, un almuerzo con carne asada a domicilio." },
+        { "say": "Mauricio Torres, Calle 3 #4-56." },
+        { "say": "Pensándolo bien, mejor paso a recogerlo yo." },
+        { "tap": "Efectivo al recoger" }
+      ],
+      "order": {
+        "items": [{ "quantity": 1, "dish": "Almuerzo del día con carne asada" }],
+        "modality": "pickup",
+        "name": "Mauricio Torres",
+        "total": 14000
+      }
+    },
+    {
+      "title": "Pregunta si es una persona y pide con una petición especial, para recoger con Bancolombia",
+      "steps": [
+        { "say": "Buenas tardes. ¿Usted es una persona o un robot?" },
+        { "say": "Ah bueno. Quiero un almuerzo con pescado frito, sin sopa, para recoger." },
+        { "say": "Claudia Ríos." },
+        { "tap": "Bancolombia" },
+        { "photo": "comprobante" }
+      ],
+      "order": {
+        "items": [{ "quantity": 1, "dish": "Almuerzo del día con pescado frito", "notes": "sin sopa" }],
+        "modality": "pickup",
+        "name": "Claudia Ríos",
+        "total": 14000
+      }
+    },
+    {
+      "title": "Dice que ya transfirió antes de mandar la captura, a domicilio con Nequi",
+      "steps": [
+        { "say": "Hola, buenas. Un churrasco a domicilio, por favor." },
+        { "say": "Óscar Galeano, Transversal 5 #12-40, casa 8." },
+        { "tap": "Nequi" },
+        { "say": "Ya le transferí." },
+        { "photo": "comprobante" }
+      ],
+      "order": {
+        "items": [{ "quantity": 1, "dish": "Churrasco" }],
+        "modality": "delivery",
+        "name": "Óscar Galeano",
+        "address": "Transversal 5 #12-40, casa 8",
+        "total": 31000
+      }
+    }
+  ]
+}

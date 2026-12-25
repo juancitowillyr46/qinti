@@ -12,6 +12,9 @@ internal sealed class CustomerTurnState(MenuCatalog menu, int deliveryFee, Order
 {
     public MenuCatalog Menu { get; } = menu;
 
+    // The draft as the message found it; the functions change Draft.
+    public OrderDraft Before { get; } = draft;
+
     public OrderDraft Draft { get; set; } = draft;
 
     public string CustomerSaid { get; } = customerSaid;
@@ -89,7 +92,7 @@ internal static class CustomerTools
         }
 
         MenuChoice choice = found.Value;
-        bool inOrder = turn.Draft.Items.Any(item => item.OptionId == choice.Option.Id);
+        bool inOrder = turn.Draft.QuantityOf(choice.Option.Id) > 0;
         if (quantity == 0 && !inOrder)
         {
             return Failed(AgentErrors.ItemNotInOrder(choice.Name));
@@ -103,8 +106,12 @@ internal static class CustomerTools
                 : MenuCatalog.ChoiceRequired(choice.Offer));
         }
 
-        turn.Draft = turn.Draft.WithItem(choice.Option.Id, quantity, notes);
-        return Saved(turn, quantity == 0 ? $"Quitado: {choice.Name}." : $"Guardado: {quantity} x {choice.Name}{(notes is null ? "" : $" ({notes})")}.");
+        // Small models add a request nobody made, like the "sin ensalada" of the prompt (apps/api/evals): the dish goes without it.
+        string? unsaid = notes is not null && !Spanish.IsSaid(notes, turn.CustomerSaid) ? notes : null;
+        string? kept = unsaid is null ? notes : null;
+        turn.Draft = turn.Draft.WithItem(choice.Option.Id, quantity, kept);
+        string done = quantity == 0 ? $"Quitado: {choice.Name}." : $"Guardado: {quantity} x {choice.Name}{(kept is null ? "" : $" ({kept})")}.";
+        return Saved(turn, unsaid is null ? done : $"{done} La nota «{unsaid}» no se guardó: el cliente no la pidió.");
     }
 
     private static ToolOutcome SetModality(FunctionCallContent call, CustomerTurnState turn)
@@ -116,8 +123,14 @@ internal static class CustomerTools
             return Failed(AgentErrors.InvalidArguments("modality debe ser domicilio o recoger."));
         }
 
+        // The model picks one when the customer has not said it.
+        if (!Spanish.Says(modality.Value, turn.CustomerSaid))
+        {
+            return Failed(AgentErrors.ModalityNotGiven(Describe(modality.Value)));
+        }
+
         turn.Draft = turn.Draft with { Modality = modality };
-        return Saved(turn, modality == OrderModality.Delivery ? "Guardado: a domicilio." : "Guardado: para recoger en el local.");
+        return Saved(turn, $"Guardado: {Describe(modality.Value)}.");
     }
 
     private static ToolOutcome SetCustomer(FunctionCallContent call, CustomerTurnState turn)
@@ -134,19 +147,80 @@ internal static class CustomerTools
             return Failed(AgentErrors.InvalidArguments($"El nombre tiene hasta {MaxNameLength} caracteres y la dirección hasta {MaxAddressLength}."));
         }
 
-        // The model makes up a whole customer when it has none.
+        // The model makes up a whole customer when it has none, or writes "para recoger en el local" as the address: only
+        // what the customer wrote is kept.
         string[] unsaid = [.. new[] { name, address }.OfType<string>().Where(value => !Spanish.IsSaid(value, turn.CustomerSaid))];
-        if (unsaid.Length > 0)
+        string? keptName = unsaid.Contains(name) ? null : name;
+        string? keptAddress = unsaid.Contains(address) ? null : address;
+        if (keptName is null && keptAddress is null)
         {
             return Failed(AgentErrors.DataNotGiven(string.Join("; ", unsaid)));
         }
 
-        turn.Draft = turn.Draft with { Name = name ?? turn.Draft.Name, Address = address ?? turn.Draft.Address };
-        return Saved(turn, "Datos guardados.");
+        turn.Draft = turn.Draft with { Name = keptName ?? turn.Draft.Name, Address = keptAddress ?? turn.Draft.Address };
+        return Saved(turn, unsaid.Length == 0 ? "Datos guardados." : $"Datos guardados, sin lo que el cliente no dijo: {string.Join("; ", unsaid)}.");
     }
 
-    private static ToolOutcome Saved(CustomerTurnState turn, string done) =>
-        new(turn.Draft.Missing() is { Count: > 0 } missing ? $"{done} Falta: {string.Join(", ", missing)}." : done);
+    // Small models reply without calling the functions for what the customer just asked: a dish, the modality, or taking
+    // out or changing a dish (apps/api/evals).
+    public static IReadOnlyList<string> Unsaved(string message, CustomerTurnState turn, IReadOnlyList<ToolCallRecord> calls)
+    {
+        ArgumentNullException.ThrowIfNull(message);
+        ArgumentNullException.ThrowIfNull(turn);
+        ArgumentNullException.ThrowIfNull(calls);
+        if (message.Contains('?', StringComparison.Ordinal))
+        {
+            return [];
+        }
+
+        IReadOnlyList<MenuChoice> named = turn.Menu.NamedIn(message);
+        if (Spanish.TakesOut(message))
+        {
+            return [.. named.Where(choice => Stayed(turn, choice)).Select(choice => $"quitar {choice.Name}")];
+        }
+
+        if (Spanish.Refuses(message))
+        {
+            return [];
+        }
+
+        // After a failed set_item the model may be asking which dish the customer means, and that question is right.
+        List<string> unsaved = calls.Any(call => call is { ToolName: SetItemName, IsError: true })
+            ? []
+            : [.. named.Where(choice => turn.Draft.QuantityOf(choice.Option.Id) == 0).Select(Asked)];
+        if (Spanish.Swaps(message) && AddedBesideTheOthers(turn) is { } added)
+        {
+            unsaved.Add($"cambiar un plato por {added.Name}");
+        }
+
+        OrderModality[] said = [.. Enum.GetValues<OrderModality>().Where(modality => Spanish.Says(modality, message))];
+        if (calls.All(call => call.ToolName != SetModalityName) && said is [var modality] && turn.Draft.Modality != modality)
+        {
+            unsaved.Add(Describe(modality));
+        }
+
+        return unsaved;
+    }
+
+    // qwen2.5 asks for a seco that the churrasco does not have (apps/api/evals).
+    private static string Asked(MenuChoice choice) => choice.Offer.ChoiceLabel is null ? $"{choice.Name} (no trae nada a elegir)" : choice.Name;
+
+    // A dish the order had when the message came and still has as many of.
+    private static bool Stayed(CustomerTurnState turn, MenuChoice choice)
+    {
+        int had = turn.Before.QuantityOf(choice.Option.Id);
+        return had > 0 && turn.Draft.QuantityOf(choice.Option.Id) >= had;
+    }
+
+    // "Cámbielo por carne asada" answered with the new dish next to the old one: something came in and nothing went out.
+    private static MenuChoice? AddedBesideTheOthers(CustomerTurnState turn) =>
+        turn.Before.Items.Count > 0 && turn.Before.Items.All(item => turn.Draft.QuantityOf(item.OptionId) >= item.Quantity)
+            ? turn.Draft.Items.Where(item => turn.Before.QuantityOf(item.OptionId) == 0).Select(item => turn.Menu.FindOption(item.OptionId)).FirstOrDefault()
+            : null;
+
+    private static string Describe(OrderModality modality) => modality == OrderModality.Delivery ? "a domicilio" : "para recoger en el local";
+
+    private static ToolOutcome Saved(CustomerTurnState turn, string done) => new($"{done} {turn.Priced().State()}");
 
     private static ToolOutcome Failed(Error error) => new($"Error, no se hizo nada. {error.Code}: {error.Detail}", IsError: true);
 

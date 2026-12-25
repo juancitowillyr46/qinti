@@ -5,6 +5,9 @@ using System.Text.Json;
 
 namespace Qinti.ConsoleClient;
 
+// The id of the message the API accepted, or what it objected.
+internal sealed record SendOutcome(Guid? MessageId, string? Objection);
+
 // The simulator's endpoints, the same ones the web simulator uses (docs/architecture.md 8).
 internal sealed class SimulatorClient(Uri baseAddress) : IDisposable
 {
@@ -22,32 +25,40 @@ internal sealed class SimulatorClient(Uri baseAddress) : IDisposable
         return channels?.Items ?? [];
     }
 
-    // Each one returns null when the message was accepted, or what the API objected.
-    public Task<string?> SendTextAsync(Guid channelId, string from, string text) => SendAsync(channelId, from, "TEXT", null, text, null);
+    public async Task<IReadOnlyList<ChatMessage>> ListMessagesAsync(Guid channelId, string phone)
+    {
+        using var timeout = new CancellationTokenSource(RequestTimeout);
+        MessageList? chat = await _http.GetFromJsonAsync<MessageList>(ChatUri("messages", channelId, phone), Json, timeout.Token);
+        return chat?.Items ?? [];
+    }
 
-    public Task<string?> TapAsync(Guid channelId, string from, OutboundButton button) =>
+    public Task<SendOutcome> SendTextAsync(Guid channelId, string from, string text) => SendAsync(channelId, from, "TEXT", null, text, null);
+
+    public Task<SendOutcome> TapAsync(Guid channelId, string from, OutboundButton button) =>
         SendAsync(channelId, from, "BUTTON_REPLY", button.Id, button.Title, null);
 
-    public Task<string?> SendImageAsync(Guid channelId, string from, byte[] image) => SendAsync(channelId, from, "IMAGE", null, null, image);
+    public Task<SendOutcome> SendImageAsync(Guid channelId, string from, byte[] image) => SendAsync(channelId, from, "IMAGE", null, null, image);
 
-    private async Task<string?> SendAsync(Guid channelId, string from, string type, string? buttonId, string? text, byte[]? image)
+    private async Task<SendOutcome> SendAsync(Guid channelId, string from, string type, string? buttonId, string? text, byte[]? image)
     {
         using var timeout = new CancellationTokenSource(RequestTimeout);
         var message = new { channelId, from, externalId = $"console-{Guid.NewGuid():N}", type, buttonId, text, image };
         using HttpResponseMessage response = await _http.PostAsJsonAsync(new Uri("api/v1/simulator/messages", UriKind.Relative), message, Json, timeout.Token);
         if (response.IsSuccessStatusCode)
         {
-            return null;
+            SentMessage? sent = await response.Content.ReadFromJsonAsync<SentMessage>(Json, timeout.Token);
+            return new SendOutcome(sent!.MessageId, Objection: null);
         }
 
         Problem? problem = await response.Content.ReadFromJsonAsync<Problem>(Json, timeout.Token);
-        return problem?.Errors?.Values.SelectMany(errors => errors).FirstOrDefault() ?? problem?.Detail ?? $"La API respondió {(int)response.StatusCode}.";
+        string objection = problem?.Errors?.Values.SelectMany(errors => errors).FirstOrDefault() ?? problem?.Detail ?? $"La API respondió {(int)response.StatusCode}.";
+        return new SendOutcome(MessageId: null, objection);
     }
 
     public async IAsyncEnumerable<(string EventId, OutboundMessage Message)> StreamAsync(
         Guid channelId, string phone, string? lastEventId, [EnumeratorCancellation] CancellationToken ct)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri($"api/v1/simulator/stream?channelId={channelId}&phone={Uri.EscapeDataString(phone)}", UriKind.Relative));
+        using var request = new HttpRequestMessage(HttpMethod.Get, ChatUri("stream", channelId, phone));
         if (lastEventId is not null)
         {
             request.Headers.Add("Last-Event-ID", lastEventId);
@@ -64,4 +75,7 @@ internal sealed class SimulatorClient(Uri baseAddress) : IDisposable
     }
 
     public void Dispose() => _http.Dispose();
+
+    private static Uri ChatUri(string endpoint, Guid channelId, string phone) =>
+        new($"api/v1/simulator/{endpoint}?channelId={channelId}&phone={Uri.EscapeDataString(phone)}", UriKind.Relative);
 }

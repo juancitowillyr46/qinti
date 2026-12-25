@@ -36,6 +36,7 @@ internal sealed partial class ModelClient(IChatClient client, IOptions<ModelOpti
         var options = new ChatOptions { Temperature = model.Temperature, MaxOutputTokens = model.MaxOutputTokens, Tools = tools };
         options.AddOllamaOption(OllamaOption.NumCtx, model.ContextTokens);
         options.AdditionalProperties!["keep_alive"] = model.KeepAlive;
+        options.AdditionalProperties["think"] = model.Think;
         return options;
     }
 

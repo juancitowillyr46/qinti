@@ -28,4 +28,8 @@ public sealed class ModelOptions
 
     [Required]
     public string KeepAlive { get; set; } = "30m";
+
+    // Ollama: a model that reasons, like qwen3.5, does so unless told not to, and its reasoning counts against
+    // MaxOutputTokens; a model that cannot reason accepts false.
+    public bool Think { get; set; }
 }

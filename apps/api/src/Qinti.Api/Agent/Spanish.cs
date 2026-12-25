@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
+using Qinti.Api.Domain;
 
 namespace Qinti.Api.Agent;
 
@@ -41,6 +42,30 @@ internal static partial class Spanish
         "en", "para", "de", "del", "con", "mas", "menos", "todavia", "aun", "no", "sabe", "hay", "un", "una", "hora", "sera",
     };
 
+    private static readonly HashSet<string> YesWords = new(StringComparer.Ordinal)
+    {
+        "si", "listo", "dale", "ok", "okey", "vale", "bueno", "bien", "perfecto", "correcto", "exacto", "claro", "acuerdo",
+    };
+
+    private static readonly HashSet<string> YesNeutralWords = new(StringComparer.Ordinal)
+    {
+        "asi", "esta", "todo", "eso", "es", "muy", "de", "por", "favor", "gracia", "ya", "senor", "senora",
+    };
+
+    // Beginnings of words, because "lleven", "llévelo" and "llevan" all say it. "Para llevar" is to take away, so it says
+    // both. "¿Qué lleva?" asks what a dish has and "mándeme el menú" orders nothing, so "lleva", "manda" and "envíe" do not.
+    private static readonly string[] DeliveryStems =
+    [
+        "domicili", "lleven", "llevan", "llevar", "llevel", "llevem", "traig", "traer", "direccion", "calle", "carrera", "cra", "diagonal",
+        "transversal", "avenida",
+    ];
+
+    private static readonly string[] PickupStems = ["recog", "recoj", "paso", "pasar", "local", "llevar"];
+
+    private static readonly string[] TakeOutStems = ["quit", "saq", "sac", "cancel", "anul"];
+
+    private static readonly string[] SwapStems = ["cambi", "reemplaz"];
+
     public static string Money(int amount) => "$" + amount.ToString("N", Pesos);
 
     // "carne asada, pescado frito o pollo guisado"
@@ -79,6 +104,35 @@ internal static partial class Spanish
         return words.Any(StatusWords.Contains)
             && words.All(word => StatusWords.Contains(word) || StatusNeutralWords.Contains(word) || GreetingWords.Contains(word) || GreetingNeutralWords.Contains(word));
     }
+
+    // "Sí, así está bien" to the summary. A question or anything more goes to the model.
+    public static bool IsPlainYes(string message)
+    {
+        string[] words = Words(message);
+        return !message.Contains('?', StringComparison.Ordinal)
+            && words.Any(YesWords.Contains)
+            && words.All(word => YesWords.Contains(word) || YesNeutralWords.Contains(word));
+    }
+
+    // "Que me lo lleven" or "a la Calle 45" says a delivery; "paso a recogerlo", a pickup.
+    public static bool Says(OrderModality modality, string said) =>
+        StartsWithAny(Words(said), modality == OrderModality.Delivery ? DeliveryStems : PickupStems);
+
+    // "Quite el churrasco" or "sáquelo".
+    public static bool TakesOut(string message) => StartsWithAny(Words(message), TakeOutStems);
+
+    // "No quiero churrasco": what the message names is not asked for.
+    public static bool Refuses(string message) => Words(message).Contains("no");
+
+    // "Cámbielo por carne asada", "en vez del pollo".
+    public static bool Swaps(string message)
+    {
+        string[] words = Words(message);
+        return StartsWithAny(words, SwapStems) || words.Zip(words.Skip(1)).Any(pair => pair is ("en", "vez" or "lugar"));
+    }
+
+    private static bool StartsWithAny(string[] words, string[] stems) =>
+        words.Any(word => stems.Any(stem => word.StartsWith(stem, StringComparison.Ordinal)));
 
     // With numbers only those count, because "Cra 12" can be saved as "Carrera 12"; without them, every word does.
     public static bool IsSaid(string value, string said)

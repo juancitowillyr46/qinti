@@ -37,6 +37,17 @@ if (channels.Count == 0)
     return 1;
 }
 
+if (args is ["evals", ..])
+{
+    if (args is not ["evals", string model])
+    {
+        Console.WriteLine("Escriba el modelo que usa la API, por ejemplo: dotnet run --project apps/api/src/Qinti.Console -- evals qwen2.5:7b");
+        return 1;
+    }
+
+    return await Evaluation.RunAsync(simulator, channels, model, url);
+}
+
 TestChannel channel = channels[0];
 string phone = Sofia;
 await using var replies = new Replies(simulator);
@@ -95,9 +106,9 @@ while (Console.ReadLine() is { } line)
 
 return 0;
 
-static async Task SendAsync(Task<string?> sending)
+static async Task SendAsync(Task<SendOutcome> sending)
 {
-    if (await sending is { } objection)
+    if ((await sending).Objection is { } objection)
     {
         Console.WriteLine($"(No se envió: {objection})");
     }
