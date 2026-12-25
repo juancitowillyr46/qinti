@@ -12,7 +12,10 @@ namespace Qinti.Integration.Tests;
 public sealed class TenantIsolationTests(DatabaseFixture db)
 {
     private static readonly string[] TablesOfABusiness =
-        ["tenant_members", "member_roles", "channels", "payment_methods", "customers", "conversations", "messages"];
+    [
+        "tenant_members", "member_roles", "channels", "payment_methods", "customers", "conversations", "messages",
+        "dishes", "daily_menus", "menu_offers", "menu_offer_options", "tool_calls", "model_calls",
+    ];
 
     [Fact]
     public async Task Postgres_alone_shows_the_agent_only_the_business_of_the_message()
@@ -44,7 +47,7 @@ public sealed class TenantIsolationTests(DatabaseFixture db)
         await using (AppDbContext asA = db.CreatePostgresContext(a.TenantId))
         {
             Assert.Equal([a.TenantId], await VisibleToEfAsync(asA));
-            asA.PaymentMethods.Add(new PaymentMethod { TenantId = b.TenantId, Kind = PaymentKind.Nequi, IsEnabled = true, SortOrder = 2 });
+            asA.PaymentMethods.Add(new PaymentMethod { TenantId = b.TenantId, Kind = PaymentKind.Nequi, IsEnabled = true, SortOrder = 4 });
             await asA.SaveChangesAsync();
             Assert.Equal([PaymentKind.Cash, PaymentKind.Nequi], await asA.PaymentMethods.OrderBy(p => p.SortOrder).Select(p => p.Kind).ToListAsync());
         }
@@ -113,6 +116,12 @@ public sealed class TenantIsolationTests(DatabaseFixture db)
             .Concat(await context.Customers.Select(c => c.TenantId).ToListAsync())
             .Concat(await context.Conversations.Select(c => c.TenantId).ToListAsync())
             .Concat(await context.Messages.Select(m => m.TenantId).ToListAsync())
+            .Concat(await context.Dishes.Select(d => d.TenantId).ToListAsync())
+            .Concat(await context.DailyMenus.Select(m => m.TenantId).ToListAsync())
+            .Concat(await context.MenuOffers.Select(o => o.TenantId).ToListAsync())
+            .Concat(await context.MenuOfferOptions.Select(o => o.TenantId).ToListAsync())
+            .Concat(await context.ToolCalls.Select(c => c.TenantId).ToListAsync())
+            .Concat(await context.ModelCalls.Select(c => c.TenantId).ToListAsync())
             .Distinct(),
     ];
 }

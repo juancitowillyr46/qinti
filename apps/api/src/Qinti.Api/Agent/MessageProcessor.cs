@@ -6,8 +6,10 @@ using Qinti.Api.Infrastructure.Database;
 namespace Qinti.Api.Agent;
 
 // Steps 3 to 7 of docs/architecture.md 5 for the oldest pending message of a conversation, in the scope of its business.
+// The answer is worked out first, outside any transaction, because the model can take a minute on a CPU; then a short
+// serializable transaction saves the answer, the draft and the calls at once.
 internal sealed partial class MessageProcessor(
-    AppDbContext db, IEnumerable<IMessageChannel> channels, TimeProvider clock, ILogger<MessageProcessor> logger)
+    AppDbContext db, CustomerAgent agent, IEnumerable<IMessageChannel> channels, TimeProvider clock, ILogger<MessageProcessor> logger)
 {
     private const int MaxAttempts = 3;
     private const string Apology = "Perdone, ¿me lo repite?";
@@ -24,12 +26,18 @@ internal sealed partial class MessageProcessor(
         }
 
         bool givesUp = next.Attempts >= MaxAttempts;
-        if (!givesUp)
+        Answer answer;
+        if (givesUp)
+        {
+            answer = new Answer(MessageStatus.Failed, FromACustomer: false, CustomerTurn.Say(await ApologyToAsync(next, ct)));
+        }
+        else
         {
             await CountTheAttemptBeforeAnsweringAsync(next, ct);
+            answer = await DecideAsync(next, ct);
         }
 
-        Result<Delivery> delivery = await SerializableTransaction.RunRetryingConflictsAsync(db, () => CloseAsync(next.Id, givesUp, ct), ct);
+        Result<Delivery> delivery = await SerializableTransaction.RunRetryingConflictsAsync(db, () => SaveAsync(next.Id, answer, ct), ct);
         if (givesUp)
         {
             LogGaveUp(logger, next.Id, conversationId, next.Attempts);
@@ -45,50 +53,62 @@ internal sealed partial class MessageProcessor(
         await db.SaveChangesAsync(ct);
     }
 
-    private async Task<Result<Delivery>> CloseAsync(Guid messageId, bool givesUp, CancellationToken ct)
+    // Hito 3's fixed greeting goes first, to a customer's first message (decision 13); a greeting alone needs nothing else.
+    private async Task<Answer> DecideAsync(Message message, CancellationToken ct)
+    {
+        Conversation conversation = await db.Conversations.AsNoTracking().SingleAsync(c => c.Id == message.ConversationId, ct);
+        if (await IsMemberAsync(conversation.Phone, ct))
+        {
+            return new Answer(MessageStatus.Processed, FromACustomer: false, CustomerTurn.Silent); // TODO PLAN.md hito 7: the functions of the cashier, the courier and the owner
+        }
+
+        if (!await IsTheFirstOneAnsweredAsync(message, ct))
+        {
+            return Customer(await agent.AnswerAsync(conversation, message, ct));
+        }
+
+        string greetingText = await db.Tenants.Select(t => t.GreetingText).SingleAsync(ct);
+        var greeting = OutboundMessage.TextOnly(conversation.Phone, greetingText, clock.GetUtcNow());
+        if (Spanish.IsGreetingOnly(message.Body ?? ""))
+        {
+            return Customer(CustomerTurn.Say(greeting));
+        }
+
+        CustomerTurn turn = await agent.AnswerAsync(conversation, message, ct);
+        return Customer(turn with { Replies = [greeting, .. turn.Replies] });
+    }
+
+    private async Task<OutboundMessage> ApologyToAsync(Message message, CancellationToken ct)
+    {
+        string phone = await db.Conversations.Where(c => c.Id == message.ConversationId).Select(c => c.Phone).SingleAsync(ct);
+        return OutboundMessage.TextOnly(phone, Apology, clock.GetUtcNow());
+    }
+
+    private async Task<Result<Delivery>> SaveAsync(Guid messageId, Answer answer, CancellationToken ct)
     {
         Message message = (await db.Messages.FindAsync([messageId], ct))!;
         Conversation conversation = await db.Conversations.Include(c => c.Channel).SingleAsync(c => c.Id == message.ConversationId, ct);
-        DateTimeOffset now = clock.GetUtcNow();
-        IReadOnlyList<OutboundMessage> replies;
-        if (givesUp)
+        message.Status = answer.Status;
+        if (answer.FromACustomer)
         {
-            message.Status = MessageStatus.Failed;
-            replies = [TextTo(conversation.Phone, Apology, now)];
-        }
-        else
-        {
-            replies = await AnswerAsync(conversation, message, now, ct);
-            message.Status = MessageStatus.Processed;
+            conversation.CustomerId ??= await FindOrAddCustomerAsync(conversation.Phone, ct);
         }
 
-        db.Messages.AddRange(replies.Select(reply => Message.Outbound(conversation.Id, reply)));
-        if (replies.Count > 0)
+        CustomerTurn turn = answer.Turn;
+        conversation.Draft = turn.Draft ?? conversation.Draft;
+        db.ToolCalls.AddRange(turn.ToolCalls.Select(call => call.ToEntity(conversation.Id, message.Id)));
+        db.ModelCalls.AddRange(turn.ModelCalls.Select(call => call.ToEntity(conversation.Id, message.Id)));
+        db.Messages.AddRange(turn.Replies.Select(reply => Message.Outbound(conversation.Id, reply)));
+        if (turn.Replies.Count > 0)
         {
-            conversation.LastActivityAt = now;
+            conversation.LastActivityAt = clock.GetUtcNow();
         }
 
         await db.SaveChangesAsync(ct);
-        return new Delivery(conversation.Channel, replies);
+        return new Delivery(conversation.Channel, turn.Replies);
     }
 
-    // Hito 3 answers only with the business's fixed greeting (decision 13), to a customer's first message.
-    private async Task<IReadOnlyList<OutboundMessage>> AnswerAsync(Conversation conversation, Message message, DateTimeOffset now, CancellationToken ct)
-    {
-        if (await IsMemberAsync(conversation.Phone, ct))
-        {
-            return []; // TODO PLAN.md hito 7: the functions of the cashier, the courier and the owner
-        }
-
-        conversation.CustomerId ??= await FindOrAddCustomerAsync(conversation.Phone, ct);
-        if (!await IsTheFirstOneAnsweredAsync(message, ct))
-        {
-            return []; // TODO PLAN.md hito 4: the agent answers the customer
-        }
-
-        string greeting = await db.Tenants.Select(t => t.GreetingText).SingleAsync(ct);
-        return [TextTo(conversation.Phone, greeting, now)];
-    }
+    private static Answer Customer(CustomerTurn turn) => new(MessageStatus.Processed, FromACustomer: true, turn);
 
     private Task<bool> IsMemberAsync(string phone, CancellationToken ct) =>
         db.TenantMembers.ActiveWithARole().AnyAsync(m => m.Phone == phone, ct);
@@ -116,11 +136,11 @@ internal sealed partial class MessageProcessor(
         }
     }
 
-    private static OutboundMessage TextTo(string phone, string text, DateTimeOffset now) =>
-        new(Guid.CreateVersion7(), phone, text, Buttons: null, List: null, now);
-
     [LoggerMessage(Level = LogLevel.Warning, Message = "Message {MessageId} of conversation {ConversationId} failed {Attempts} times: it stays FAILED and the person is asked to repeat it")]
     private static partial void LogGaveUp(ILogger logger, Guid messageId, Guid conversationId, int attempts);
+
+    // What answering one message decided, before anything is saved.
+    private sealed record Answer(MessageStatus Status, bool FromACustomer, CustomerTurn Turn);
 
     private sealed record Delivery(Channel Channel, IReadOnlyList<OutboundMessage> Replies);
 }

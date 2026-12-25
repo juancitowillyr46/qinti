@@ -25,6 +25,9 @@ public sealed class DatabaseFixture : IAsyncLifetime
 
     public HttpClient Api => _apiClient ??= (_api = CreateApi(Environments.Development)).CreateClient();
 
+    // The tests of the collection run one at a time, so each one scripts the model for itself.
+    public ScriptedChatClient Model { get; } = new();
+
     private string PostgresConnectionString =>
         new NpgsqlConnectionStringBuilder(_container.GetConnectionString()) { Username = "postgres", Host = "127.0.0.1" }.ConnectionString;
 
@@ -55,7 +58,7 @@ public sealed class DatabaseFixture : IAsyncLifetime
         await _container.DisposeAsync();
     }
 
-    public ApiFactory CreateApi(string environment) => new(AgentConnectionString, environment);
+    public ApiFactory CreateApi(string environment) => new(AgentConnectionString, environment, Model);
 
     public AppDbContext CreatePostgresContext(Guid? tenantId) => CreateContext(PostgresConnectionString, tenantId);
 

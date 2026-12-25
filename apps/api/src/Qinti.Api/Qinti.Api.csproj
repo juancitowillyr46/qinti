@@ -12,7 +12,11 @@
     </PackageReference>
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="OllamaSharp" />
     <PackageReference Include="Scalar.AspNetCore" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Qinti.UnitTests" />
   </ItemGroup>
   <ItemGroup>
     <!-- The SQL in database/ ships inside the migrations: one source, never copied by hand. The seed stays out. -->

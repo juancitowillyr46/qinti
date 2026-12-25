@@ -71,16 +71,16 @@ Listo cuando, en la consola, Sofía escribe "Buenas tardes" y recibe el saludo f
 ### Hito 4: el agente arma el pedido (`feat/agent-take-order`)
 Listo cuando Sofía pide un almuerzo a domicilio y recibe el resumen de $17.000 con los 3 botones de pago.
 
-- [ ] Pruebas: total, búsqueda de platos, `ClaimCheck` y que el modelo no pueda inventar.
-- [ ] Tablas del menú y del registro de llamadas al modelo, y un menú del día en los datos de prueba.
-- [ ] Ciclo del agente con Ollama (`qwen2.5:7b`): tope de llamadas y solo las funciones del rol cliente.
-- [ ] Borrador en el servidor, búsqueda de platos (exacto, ambiguo, alias) y totales calculados por el código.
-- [ ] Resumen escrito por el código, con los 3 botones de pago, y `ClaimCheck` sobre lo que dice el modelo.
+- [x] Pruebas: total, búsqueda de platos, `ClaimCheck` y que el modelo no pueda inventar.
+- [x] Tablas del menú y del registro de llamadas al modelo, y un menú del día en los datos de prueba.
+- [x] Ciclo del agente con Ollama (`qwen2.5:7b`): tope de llamadas y solo las funciones del rol cliente.
+- [x] Borrador en el servidor, búsqueda de platos (exacto, ambiguo, alias) y totales calculados por el código.
+- [x] Resumen escrito por el código, con los 3 botones de pago, y `ClaimCheck` sobre lo que dice el modelo.
 
 ### Hito 5: el pedido se confirma (`feat/agent-confirm-order`)
 Listo cuando un pedido en efectivo queda "#1 en preparación" y uno con Nequi pasa a preparación al llegar el comprobante.
 
-- [ ] Pruebas: cambios de estado y día de servicio.
+- [ ] Pruebas: cambios de estado (la del día de servicio se adelantó al hito 4, que la necesita para encontrar el menú de hoy).
 - [ ] Tablas de pedidos, sus platos, su historial, el contador del día y los comprobantes.
 - [ ] Efectivo: el pedido queda en preparación con su número del día, en una transacción serializable.
 - [ ] Nequi o Bancolombia: los datos de pago; el comprobante se guarda en un bucket privado y el pedido pasa a preparación.

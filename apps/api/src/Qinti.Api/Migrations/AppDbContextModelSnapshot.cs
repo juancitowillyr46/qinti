@@ -115,6 +115,10 @@ namespace Qinti.Api.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("customer_id");
 
+                    b.Property<string>("Draft")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("draft");
+
                     b.Property<DateTimeOffset>("LastActivityAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("last_activity_at");
@@ -222,6 +226,253 @@ namespace Qinti.Api.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Qinti.Api.Infrastructure.Database.DailyMenu", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<DateTimeOffset>("OrdersUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("orders_until");
+
+                    b.Property<DateOnly>("ServiceDate")
+                        .HasColumnType("date")
+                        .HasColumnName("service_date");
+
+                    b.Property<string>("SourceImagePath")
+                        .HasColumnType("text")
+                        .HasColumnName("source_image_path");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.HasKey("Id")
+                        .HasName("pk_daily_menus");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_daily_menus_tenant_id_id");
+
+                    b.HasIndex("TenantId", "ServiceDate")
+                        .IsUnique()
+                        .HasDatabaseName("ix_daily_menus_tenant_id_service_date");
+
+                    b.ToTable("daily_menus", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_daily_menus_status", "status in ('DRAFT', 'PUBLISHED', 'CLOSED')");
+                        });
+                });
+
+            modelBuilder.Entity("Qinti.Api.Infrastructure.Database.Dish", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.PrimitiveCollection<string[]>("Aliases")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("aliases");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("category");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.HasKey("Id")
+                        .HasName("pk_dishes");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_dishes_tenant_id_id");
+
+                    b.HasIndex("TenantId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_dishes_tenant_id_name");
+
+                    b.ToTable("dishes", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_dishes_category", "category in ('SOUP', 'MAIN', 'SIDE', 'DRINK', 'DESSERT')");
+                        });
+                });
+
+            modelBuilder.Entity("Qinti.Api.Infrastructure.Database.MenuOffer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ChoiceLabel")
+                        .HasColumnType("text")
+                        .HasColumnName("choice_label");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid>("DailyMenuId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("daily_menu_id");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text")
+                        .HasColumnName("description");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<int>("Price")
+                        .HasColumnType("integer")
+                        .HasColumnName("price");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.HasKey("Id")
+                        .HasName("pk_menu_offers");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_menu_offers_tenant_id_id");
+
+                    b.HasIndex("TenantId", "DailyMenuId")
+                        .HasDatabaseName("ix_menu_offers_tenant_id_daily_menu_id");
+
+                    b.ToTable("menu_offers", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_menu_offers_price", "price >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("Qinti.Api.Infrastructure.Database.MenuOfferOption", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid>("DishId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("dish_id");
+
+                    b.Property<int>("ExtraPrice")
+                        .HasColumnType("integer")
+                        .HasColumnName("extra_price");
+
+                    b.Property<Guid>("OfferId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("offer_id");
+
+                    b.Property<int?>("Quota")
+                        .HasColumnType("integer")
+                        .HasColumnName("quota");
+
+                    b.Property<int>("SoldCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("sold_count");
+
+                    b.Property<DateTimeOffset?>("SoldOutAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sold_out_at");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.HasKey("Id")
+                        .HasName("pk_menu_offer_options");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_menu_offer_options_tenant_id_id");
+
+                    b.HasIndex("TenantId", "DishId")
+                        .HasDatabaseName("ix_menu_offer_options_tenant_id_dish_id");
+
+                    b.HasIndex("TenantId", "OfferId", "DishId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_menu_offer_options_tenant_id_offer_id_dish_id");
+
+                    b.ToTable("menu_offer_options", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_menu_offer_options_extra_price", "extra_price >= 0");
+
+                            t.HasCheckConstraint("ck_menu_offer_options_quota", "quota >= 0");
+
+                            t.HasCheckConstraint("ck_menu_offer_options_sold_count", "sold_count >= 0");
+                        });
+                });
+
             modelBuilder.Entity("Qinti.Api.Infrastructure.Database.Message", b =>
                 {
                     b.Property<Guid>("Id")
@@ -300,6 +551,66 @@ namespace Qinti.Api.Migrations
                             t.HasCheckConstraint("ck_messages_kind", "kind in ('TEXT', 'BUTTON_REPLY', 'LIST_REPLY', 'IMAGE', 'DOCUMENT', 'INTERACTIVE', 'UNSUPPORTED')");
 
                             t.HasCheckConstraint("ck_messages_status", "status in ('PENDING', 'PROCESSED', 'FAILED', 'IGNORED', 'SENT', 'DELIVERED', 'READ')");
+                        });
+                });
+
+            modelBuilder.Entity("Qinti.Api.Infrastructure.Database.ModelCall", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ConversationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("conversation_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("DurationMs")
+                        .HasColumnType("integer")
+                        .HasColumnName("duration_ms");
+
+                    b.Property<int?>("InputTokens")
+                        .HasColumnType("integer")
+                        .HasColumnName("input_tokens");
+
+                    b.Property<Guid>("MessageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("message_id");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("model");
+
+                    b.Property<int?>("OutputTokens")
+                        .HasColumnType("integer")
+                        .HasColumnName("output_tokens");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_model_calls");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_model_calls_tenant_id_id");
+
+                    b.HasIndex("TenantId", "ConversationId")
+                        .HasDatabaseName("ix_model_calls_tenant_id_conversation_id");
+
+                    b.HasIndex("TenantId", "MessageId")
+                        .HasDatabaseName("ix_model_calls_tenant_id_message_id");
+
+                    b.ToTable("model_calls", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_model_calls_duration_ms", "duration_ms >= 0");
+
+                            t.HasCheckConstraint("ck_model_calls_tokens", "input_tokens >= 0 and output_tokens >= 0");
                         });
                 });
 
@@ -515,6 +826,70 @@ namespace Qinti.Api.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Qinti.Api.Infrastructure.Database.ToolCall", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Arguments")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("arguments");
+
+                    b.Property<Guid>("ConversationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("conversation_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("DurationMs")
+                        .HasColumnType("integer")
+                        .HasColumnName("duration_ms");
+
+                    b.Property<bool>("IsError")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_error");
+
+                    b.Property<Guid>("MessageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("message_id");
+
+                    b.Property<string>("Result")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("result");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("ToolName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("tool_name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_tool_calls");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_tool_calls_tenant_id_id");
+
+                    b.HasIndex("TenantId", "ConversationId")
+                        .HasDatabaseName("ix_tool_calls_tenant_id_conversation_id");
+
+                    b.HasIndex("TenantId", "MessageId")
+                        .HasDatabaseName("ix_tool_calls_tenant_id_message_id");
+
+                    b.ToTable("tool_calls", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_tool_calls_duration_ms", "duration_ms >= 0");
+                        });
+                });
+
             modelBuilder.Entity("Qinti.Api.Infrastructure.Database.Channel", b =>
                 {
                     b.HasOne("Qinti.Api.Infrastructure.Database.Tenant", null)
@@ -562,6 +937,72 @@ namespace Qinti.Api.Migrations
                         .HasConstraintName("fk_customers_tenants_tenant_id");
                 });
 
+            modelBuilder.Entity("Qinti.Api.Infrastructure.Database.DailyMenu", b =>
+                {
+                    b.HasOne("Qinti.Api.Infrastructure.Database.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_daily_menus_tenants_tenant_id");
+                });
+
+            modelBuilder.Entity("Qinti.Api.Infrastructure.Database.Dish", b =>
+                {
+                    b.HasOne("Qinti.Api.Infrastructure.Database.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_dishes_tenants_tenant_id");
+                });
+
+            modelBuilder.Entity("Qinti.Api.Infrastructure.Database.MenuOffer", b =>
+                {
+                    b.HasOne("Qinti.Api.Infrastructure.Database.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_menu_offers_tenants_tenant_id");
+
+                    b.HasOne("Qinti.Api.Infrastructure.Database.DailyMenu", null)
+                        .WithMany("Offers")
+                        .HasForeignKey("TenantId", "DailyMenuId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_menu_offers_daily_menus_tenant_id_daily_menu_id");
+                });
+
+            modelBuilder.Entity("Qinti.Api.Infrastructure.Database.MenuOfferOption", b =>
+                {
+                    b.HasOne("Qinti.Api.Infrastructure.Database.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_menu_offer_options_tenants_tenant_id");
+
+                    b.HasOne("Qinti.Api.Infrastructure.Database.Dish", "Dish")
+                        .WithMany()
+                        .HasForeignKey("TenantId", "DishId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_menu_offer_options_dishes_tenant_id_dish_id");
+
+                    b.HasOne("Qinti.Api.Infrastructure.Database.MenuOffer", null)
+                        .WithMany("Options")
+                        .HasForeignKey("TenantId", "OfferId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_menu_offer_options_menu_offers_tenant_id_offer_id");
+
+                    b.Navigation("Dish");
+                });
+
             modelBuilder.Entity("Qinti.Api.Infrastructure.Database.Message", b =>
                 {
                     b.HasOne("Qinti.Api.Infrastructure.Database.Tenant", null)
@@ -578,6 +1019,32 @@ namespace Qinti.Api.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_messages_conversations_tenant_id_conversation_id");
+                });
+
+            modelBuilder.Entity("Qinti.Api.Infrastructure.Database.ModelCall", b =>
+                {
+                    b.HasOne("Qinti.Api.Infrastructure.Database.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_model_calls_tenants_tenant_id");
+
+                    b.HasOne("Qinti.Api.Infrastructure.Database.Conversation", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ConversationId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_model_calls_conversations_tenant_id_conversation_id");
+
+                    b.HasOne("Qinti.Api.Infrastructure.Database.Message", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "MessageId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_model_calls_messages_tenant_id_message_id");
                 });
 
             modelBuilder.Entity("Qinti.Api.Infrastructure.Database.PaymentMethod", b =>
@@ -616,6 +1083,42 @@ namespace Qinti.Api.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_member_roles_tenant_members_tenant_id_member_id");
+                });
+
+            modelBuilder.Entity("Qinti.Api.Infrastructure.Database.ToolCall", b =>
+                {
+                    b.HasOne("Qinti.Api.Infrastructure.Database.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_tool_calls_tenants_tenant_id");
+
+                    b.HasOne("Qinti.Api.Infrastructure.Database.Conversation", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ConversationId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_tool_calls_conversations_tenant_id_conversation_id");
+
+                    b.HasOne("Qinti.Api.Infrastructure.Database.Message", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "MessageId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_tool_calls_messages_tenant_id_message_id");
+                });
+
+            modelBuilder.Entity("Qinti.Api.Infrastructure.Database.DailyMenu", b =>
+                {
+                    b.Navigation("Offers");
+                });
+
+            modelBuilder.Entity("Qinti.Api.Infrastructure.Database.MenuOffer", b =>
+                {
+                    b.Navigation("Options");
                 });
 
             modelBuilder.Entity("Qinti.Api.Infrastructure.Database.TenantMember", b =>

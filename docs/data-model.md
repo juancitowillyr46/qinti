@@ -1,6 +1,6 @@
 # Modelo de datos
 
-Estado: diseño para la v0.1 (2026-12-24). Son 19 tablas. Las cinco de "Negocio y acceso" existen desde el hito 2 (migración `InitialTenancy`). Las tres de "Clientes y conversaciones" (`customers`, `conversations` y `messages`) existen desde el hito 3 (migración `Conversations`), salvo dos columnas: `conversations.draft` llega con el pedido (hito 4) y `messages.order_id`, con `orders` (hito 5). Las demás tablas llegan con sus hitos.
+Estado: diseño para la v0.1 (2026-12-24). Son 19 tablas. Las cinco de "Negocio y acceso" existen desde el hito 2 (migración `InitialTenancy`). Las tres de "Clientes y conversaciones" (`customers`, `conversations` y `messages`) existen desde el hito 3 (migración `Conversations`), salvo `messages.order_id`, que llega con `orders` (hito 5). Las cuatro del menú del día, `tool_calls`, `model_calls` y la columna `conversations.draft` existen desde el hito 4 (migración `TakeOrder`). Las demás tablas llegan con sus hitos.
 
 Todo el documento usa un mismo ejemplo ficticio, el de la demo: **Comedor Doña Rosa, viernes 15 de enero de 2027, pedido #17 de Sofía Castro, a domicilio y en efectivo.** Todos los números de teléfono y de cuenta son ficticios.
 
@@ -151,7 +151,7 @@ Los clientes no son miembros: van aparte y por negocio, porque cada restaurante 
 | `phone` | text E.164 | Quién escribe, sea cliente o miembro | +573000000101 |
 | `customer_id` | uuid opcional | Solo si es cliente | Sofía |
 | `status` | ACTIVE, EXPIRED, CLOSED | | ACTIVE |
-| `draft` | jsonb opcional | Pedido en curso antes de confirmar (lección de la POC) | {"items":[{"optionId":"…","qty":1}],"modality":"DELIVERY"} |
+| `draft` | jsonb opcional | Pedido en curso antes de confirmar (lección de la POC): platos, modalidad, nombre, dirección y el último resumen mostrado | {"items":[{"optionId":"…","quantity":1}],"modality":"DELIVERY","name":"Sofía Castro"} |
 | `last_inbound_at` | timestamptz | Último mensaje de esa persona; abre la ventana de 24 h | 2027-01-15 13:04 |
 | `last_activity_at` | timestamptz | Para el recordatorio y el vencimiento (decisión 17) | 2027-01-15 13:05 |
 
@@ -178,7 +178,7 @@ La ventana de 24 horas **también vale para la caja y el domiciliario**: si no h
 | `message_id` | uuid → `messages` | Mensaje que la causó | "un almuerzo a domicilio" |
 | `tool_name` | text | | set_item |
 | `arguments` | jsonb | Lo que pidió el modelo | {"offer":"Almuerzo del día","option":"pollo guisado","quantity":1} |
-| `result` | jsonb | Lo que respondió el código | {"ok":true,"subtotal":14000} |
+| `result` | jsonb | Lo que respondió el código: el texto que lee el modelo | "Guardado: 1 x Almuerzo del día con pollo guisado. Falta: nombre, dirección." |
 | `is_error`, `duration_ms` | boolean, integer | | false, 12 |
 
 **`model_calls`**: el contador de uso desde el primer día
