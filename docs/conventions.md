@@ -128,8 +128,9 @@ Estado: 2026-12-24. Tomadas de `academy-platform` (su `docs/conventions.md`, sec
 **Ramas y PR**, como en la academia:
 - Todo cambio llega a `main` por un PR, también la documentación. Cada hito va en su propia rama.
 - La rama se llama `<tipo>/<descripción>`, en inglés y en `kebab-case`, como en la POC (`feat/api-foundation`, `fix/agent-local-model`).
-- El CI corre en el PR, y no se fusiona con el CI fallando. En un repositorio privado, volver obligatorio el check en GitHub requiere un plan de pago; mientras tanto, la regla es nuestra.
-- Se fusiona con *squash*. El **título del PR** lleva el formato de los commits, porque GitHub lo usa como mensaje del commit en `main`.
+- El PR se abre como borrador con el primer push, para que el CI corra en cada push, y pasa a listo cuando se cumple el "Listo cuando" del hito. La descripción va en español y sigue `.github/pull_request_template.md`.
+- **GitHub exige las reglas en `main`**, porque el repositorio es público (decisión del fundador, 2026-12-24). Solo se entra por PR, con la rama al día y los checks obligatorios en verde: `secrets` desde ya y `build-test` desde el hito 1. Las reglas valen también para el administrador, y `main` no acepta *force push* ni se puede borrar.
+- Se fusiona con *squash* y se borra la rama. El **título del PR** lleva el formato de los commits, porque GitHub lo usa como mensaje del commit en `main`.
 - Antes de abrir el PR se revisa el diff contra "Código terminado en la primera entrega" (sección 2) y, si toca la API o la base, contra la lista de `apps/api/CLAUDE.md`.
 
 ## 5. TypeScript y React
