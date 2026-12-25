@@ -42,10 +42,12 @@ Una sans-serif amigable de Google Fonts (por ejemplo Nunito o Poppins). Incrusta
 ## 3. Maqueta del chat
 **Objetivo:** grabar un video de 30 a 60 segundos que muestre a un cliente pidiendo y a un agente respondiendo, con el estilo visual de Qinti.
 
+> **Sin video** (decisión del fundador, 2026-12-24): la demo se muestra desde https://qinti-blond.vercel.app y, si hace falta, el flujo de punta a punta se muestra en una laptop. Lo que este documento dice del video queda como referencia.
+
 ### Reglas de apariencia
 - Estilo de **chat genérico**: burbujas a los lados, fondo claro liso, hora en cada mensaje, indicador "escribiendo…" solo en el encabezado (sin burbuja ni colibrí animado en el chat; se puede retomar en la app real).
 - **No imitar WhatsApp:** nada de su logo, nombre, íconos, ticks de lectura ni el fondo con dibujos. Las burbujas usan los colores de Qinti (cliente en un tono suave del acento a la derecha, negocio en blanco a la izquierda).
-- Sin etiqueta "Demostración" dentro de la maqueta (decisión del fundador, 2026-12-23). Al publicar el video, aclarar en el texto o en la pantalla de cierre que es una demostración con un negocio ficticio, para que no se lea como un cliente real.
+- Sin etiqueta "Demostración" dentro de la maqueta (decisión del fundador, 2026-12-23). Al presentar la demo, aclarar que es una demostración con un negocio ficticio, para que no se lea como un cliente real.
 - **Interacción de chat de mensajería, con estilo propio:** encabezado con flecha para volver, avatar, nombre, estado ("Asistente automático", que cambia a "escribiendo…" mientras el agente escribe) y menú de tres puntos; abajo, un campo de texto donde se ve escribir letra por letra lo que envían el cliente, el dueño o el domiciliario, con botón de adjuntar (+) y botón de enviar (flecha en tinta). Los botones y listas se tocan, sin escribir. Nada de la barra verde, los íconos ni los ticks de WhatsApp.
 - Negocio y datos **ficticios**: "Comedor Doña Rosa". Teléfonos y direcciones inventados (por ejemplo, `300 000 0000`). Nada real.
 - **Los comprobantes de pago son genéricos.** La imagen del tipo `payment-receipt` es un recuadro simple con borde punteado y los colores de Qinti: título "Comprobante de transferencia (ejemplo)", monto y tres datos genéricos que trae cualquier comprobante (Pagado a, Fecha, Referencia ficticia M000000). Los campos se tomaron como referencia de comprobantes reales, sin copiar su diseño. **No replicar** la pantalla, el logo ni los colores de Nequi ni de ningún banco. Nombrar "Nequi" o "Bancolombia" en el texto del chat es correcto.
