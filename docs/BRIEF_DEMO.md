@@ -10,7 +10,7 @@ Es la guía de la Fase 0 de `PLAN.md`. Léelo completo antes de diseñar o progr
 - [ ] `brand/PALETTE.md` y `brand/tokens.css` (colores, tipografía, radios, espaciado)
 - [ ] `demo/chat/index.html` (maqueta animada, un solo archivo, sin dependencias externas)
 - [x] `demo/chat/scenarios.js` (**ya escrito**: catorce escenarios; se carga con una etiqueta script para que funcione con doble clic)
-- [x] `outreach/cold-messages.md` (**borrador escrito**, revisar con el fundador)
+- [x] `outreach/cold-messages.md` (**aprobados** por el fundador, 2026-12-24)
 - [x] `outreach/instagram.md` (**borrador escrito**)
 - [x] `outreach/observation-sheet.csv` (**plantilla escrita**)
 
@@ -117,7 +117,7 @@ Las conversaciones completas están en `demo/chat/scenarios.js` (fuente de verda
 - Verificar que el usuario `qinti` esté libre; si no, probar `qinti.app` o `qintichat`.
 
 ## 6. Mensajes en frío (`outreach/cold-messages.md`)
-Se escriben de usted. Reglas: personalizar la primera línea, máximo 3 mensajes por día, no insistir, responder siempre. Los borradores están en el archivo.
+Se escriben de usted. Reglas: personalizar la primera línea, máximo 3 mensajes por día, no insistir, responder siempre. Los textos aprobados están en el archivo.
 
 ## 7. Cómo usar las herramientas
 - Si tienes disponible la skill `frontend-design` (revisa tus skills y plugins instalados en Claude Code), úsala para las decisiones de estilo del logo y la maqueta, para que no salga una plantilla genérica.

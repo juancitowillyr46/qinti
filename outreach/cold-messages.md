@@ -1,8 +1,8 @@
-# Mensajes en frío (borrador, de usted)
+# Mensajes en frío (aprobados, de usted)
 
-Son los primeros mensajes a restaurantes que no conocen Qinti, por Instagram.
+Son los primeros mensajes a restaurantes que no conocen Qinti, por Instagram. El fundador aprobó estos textos el 2026-12-24; un texto nuevo o cambiado vuelve a pasar por él antes de enviarse.
 
-Reglas: personalizar la primera línea, máximo 3 mensajes por día, no insistir, responder siempre. No enviar nada sin que el fundador lo apruebe. Cambiar [nombre], [negocio] y [enlace], que es la demo: https://qinti-blond.vercel.app
+Reglas: personalizar la primera línea, máximo 3 mensajes por día, no insistir, responder siempre. Cambiar [nombre], [negocio] y [enlace], que es la demo: https://qinti-blond.vercel.app
 
 Los mensajes enviados y los datos de cada negocio no se guardan en este repositorio, porque es público: la hoja de observación llena va en `local/`, que git ignora.
 
