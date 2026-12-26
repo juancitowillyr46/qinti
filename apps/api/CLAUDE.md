@@ -37,7 +37,7 @@ Como en la academia (su `CLAUDE.md`), sin OpenSpec. Claude avanza los hitos de `
 - **El código decide** precios, menú, disponibilidad, totales, estados y destinatarios; el modelo entiende el texto y redacta (decisión 6).
 - **Ninguna función del modelo recibe identificadores** (negocio, cliente, teléfono ni destinatario), y cada rol ve solo sus funciones.
 - **El negocio sale solo del canal del mensaje** (o de la ruta, en el portal). El contexto se abre por mensaje, no por petición. Ver `docs/security.md`.
-- Los endpoints y la página del simulador se registran solo en `Development`, y los endpoints solo operan sobre canales `SIMULATOR`. La página sale de la misma API, así que no hay CORS. Desde el hito 9 (túnel del webhook), la página y los endpoints solo responden en `localhost`.
+- Los endpoints del simulador se registran solo en `Development` y solo operan sobre canales `SIMULATOR`. La página no es de la API: la sirve Vite en el PC y le pasa `/api`, así que no hay CORS (`apps/simulator/CLAUDE.md`). Desde el hito 9 (túnel del webhook), los endpoints solo responden en `localhost`.
 - Enums en PascalCase en C#, guardados como `text` en UPPER_SNAKE. Errores de negocio con `Result`; Problem Details con `code` y `traceId`. Ver `docs/conventions.md`.
 - Migraciones solo con EF Core; el SQL de `database/` viaja dentro de ellas.
 - Secretos en User Secrets durante el desarrollo; nunca en `appsettings.json` ni en el repositorio.
@@ -72,6 +72,7 @@ dotnet format apps/api/Qinti.slnx --verify-no-changes
 dotnet run --project apps/api/src/Qinti.Api       # http://localhost:5070: /health y, en Development, /scalar
 ollama pull qwen3.5:4b   # el modelo del agente (sección Model de appsettings.json); Ollama escucha en http://localhost:11434
 dotnet run --project apps/api/src/Qinti.Console   # escribe como cualquier número a un negocio de prueba: /numero, /negocio, /boton, /imagen, /salir
+corepack pnpm simulator   # la página del simulador en http://localhost:5173, con la API encendida
 dotnet run --project apps/api/src/Qinti.Api -- --Model:Name=qwen2.5:7b   # la API con otro modelo
 dotnet run --project apps/api/src/Qinti.Console -- evals qwen3.5:4b   # las 20 conversaciones, con la base como nueva (apps/api/evals/README.md)
 UPDATE_OPENAPI=1 dotnet test apps/api/Qinti.slnx --filter OpenApiContract   # regenera openapi/v1.json

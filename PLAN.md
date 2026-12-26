@@ -38,7 +38,7 @@ Herramientas gratuitas sugeridas: número de prueba de la consola de desarrollad
 
 ## Cadena mínima (v0.1)
 
-Nueve hitos, en este orden (decisión del fundador, 2026-12-24). El 2026-12-25 el fundador cambió el final: en el hito 7 la comanda va como texto y su PDF pasa a la fase 2. Ese mismo día dejó el piloto para después de las pruebas: el simulador web pasa a ser una página como `demo/chat/actors.html`, en lugar de una app Expo, y va primero (hito 8); después viene WhatsApp (hito 9), donde él le escribe desde su WhatsApp, como cliente, al número de prueba de Meta, y los demás actores responden desde la página. Claude los avanza sin pedir aprobación: cada hito empieza en una conversación nueva ("Sigue con el hito N de PLAN.md"), va en su propia rama y su PR, y cada actividad se marca aquí al terminarla. Cómo se trabaja y cuándo se le pregunta al fundador: `apps/api/CLAUDE.md`. Estimación del 2026-12-24: la consola (hitos 1 a 6) hacia la tercera semana de enero y WhatsApp a comienzos de febrero. La consola quedó lista el 2026-12-25.
+Nueve hitos, en este orden (decisión del fundador, 2026-12-24). El 2026-12-25 el fundador cambió el final: en el hito 7 la comanda va como texto y su PDF pasa a la fase 2. Ese mismo día dejó el piloto para después de las pruebas: el simulador web pasa a ser una página como `demo/chat/actors.html`, en lugar de una app Expo, y va primero (hito 8; durante el hito pidió hacerla con React); después viene WhatsApp (hito 9), donde él le escribe desde su WhatsApp, como cliente, al número de prueba de Meta, y los demás actores responden desde la página. Claude los avanza sin pedir aprobación: cada hito empieza en una conversación nueva ("Sigue con el hito N de PLAN.md"), va en su propia rama y su PR, y cada actividad se marca aquí al terminarla. Cómo se trabaja y cuándo se le pregunta al fundador: `apps/api/CLAUDE.md`. Estimación del 2026-12-24: la consola (hitos 1 a 6) hacia la tercera semana de enero y WhatsApp a comienzos de febrero. La consola quedó lista el 2026-12-25.
 
 ### Hito 1: esqueleto (`feat/api-skeleton`)
 Listo cuando el CI pasa en el PR y `/health` responde.
@@ -105,11 +105,11 @@ Listo cuando pasa la prueba de punta a punta y el pedido queda entregado, con $1
 ### Hito 8: simulador web (`feat/simulator-page`)
 Listo cuando el recorrido completo de los cuatro actores se hace a mano en el navegador.
 
-- [ ] Una página como `demo/chat/actors.html`, en `apps/simulator/`, que la API sirve solo en `Development`: sin instalar nada, sin compilar y sin CORS. Los colores de `brand/tokens.css`.
-- [ ] Un chat por número, con mensajes, caja de texto y respuestas en vivo.
-- [ ] Botones, listas, imagen adjunta y la comanda como texto.
-- [ ] Dos vistas: los chats lado a lado, o uno solo en toda la ventana, con el número en la dirección, para abrir una ventana por actor. Sin vista para celular: el fundador la usa en el PC.
-- [ ] Prueba: la página no existe fuera de `Development`.
+- [x] Una página como `demo/chat/actors.html`, en `apps/simulator/`, hecha con React y Vite (decisión del fundador, 2026-12-25, durante el hito, en lugar de una página sin dependencias que sirviera la API): Vite la sirve en el PC y le pasa `/api` a la API, así que no hay CORS, y nunca se compila ni se publica. Los colores de `brand/tokens.css`.
+- [x] Un chat por número, con mensajes, caja de texto y respuestas en vivo.
+- [x] Botones, listas, imagen adjunta y la comanda como texto.
+- [x] Dos vistas: los chats lado a lado, o uno solo en toda la ventana, con el número en la dirección, para abrir una ventana por actor. Sin vista para celular: el fundador la usa en el PC.
+- [x] Prueba: el simulador no existe fuera de `Development`. Como la API ya no sirve la página, alcanza la prueba del hito 3: en `Production`, sus endpoints responden 404.
 
 ### Hito 9: WhatsApp (`feat/whatsapp-channel`)
 Listo cuando el fundador hace un pedido de punta a punta desde su WhatsApp, como cliente, y la caja y el domiciliario lo atienden desde la página. Solo si el hito 6 llegó a 16 de 20 sin inventos. Usa el número de prueba de Meta, que ya le escribe al WhatsApp del fundador (lo comprobó el 2026-12-25). Necesita al fundador: los secretos guardados con `dotnet user-secrets` y la dirección del webhook en la app de Meta.

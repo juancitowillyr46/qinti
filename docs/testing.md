@@ -63,7 +63,7 @@ Testcontainers con la imagen `supabase/postgres` (trae el esquema `auth` y los r
 
 ## 6. La interfaz
 
-El simulador se revisa a ojo. Es una página sin compilación ([conventions.md](conventions.md), sección 5), así que no tiene trabajo en el CI ni pruebas automatizadas. Lo que puede romperse en silencio (límites de WhatsApp, roles y destinatarios) se prueba en la API, igual que la página y sus endpoints, que solo existen en `Development`. Las pruebas de un portal, si llega, se deciden con él.
+El simulador se revisa a ojo. Es una página en React que solo corre en el PC ([conventions.md](conventions.md), sección 5), así que no tiene trabajo en el CI ni pruebas automatizadas; antes del PR pasa su chequeo de tipos (`corepack pnpm --filter @qinti/simulator typecheck`). Lo que puede romperse en silencio (límites de WhatsApp, roles y destinatarios) se prueba en la API, igual que sus endpoints, que solo existen en `Development`. La página no es de la API: la sirve Vite en el PC y nunca se publica. Las pruebas de un portal, si llega, se deciden con él.
 
 ## 7. Evaluación del modelo
 
