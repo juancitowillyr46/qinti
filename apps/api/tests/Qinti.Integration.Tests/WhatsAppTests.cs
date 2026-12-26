@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Qinti.Api.Infrastructure.Database;
 
 namespace Qinti.Integration.Tests;
 
@@ -79,6 +80,27 @@ public sealed class WhatsAppTests(DatabaseFixture db)
         Assert.Empty(await db.WhatsApp.SentToAsync(business, TestBusiness.Cashier, count: 0));
         Assert.Empty(await db.Api.ChatWhenAnsweredAsync(business.ChannelId, Marta));
         Assert.Equal(0, db.Model.Remaining);
+    }
+
+    // docs/testing.md 3: a send that fails on the way (a dropped connection, Meta's 5xx or 429) is tried again until it
+    // arrives; one that Meta refuses for what it says (any other 4xx) is not tried again and stays FAILED (founder,
+    // 2026-12-26: both of his WhatsApp tests lost the summary to a dropped connection).
+    [Fact]
+    public async Task A_send_that_fails_on_the_way_is_tried_again_and_one_Meta_refuses_is_not()
+    {
+        TestBusiness business = await TestBusiness.CreateAsync(db);
+        db.WhatsApp.FailNext(business, Sofia, null, HttpStatusCode.ServiceUnavailable);
+        db.WhatsApp.FailNext(business, Marta, HttpStatusCode.BadRequest);
+
+        await PostAsync(MetaWebhook.Text(business, Sofia, "Buenas tardes"));
+        await PostAsync(MetaWebhook.Text(business, Marta, "Buenas tardes"));
+
+        SentMessage greeting = Assert.Single(await db.WhatsApp.SentToAsync(business, Sofia, count: 1));
+        Assert.Equal(business.Greeting, greeting.Line);
+        await db.WhatsAppReplyReachesAsync(business, Sofia, MessageStatus.Sent);
+        await db.WhatsAppReplyReachesAsync(business, Marta, MessageStatus.Failed);
+        Assert.Equal((3, 1), (db.WhatsApp.AttemptsTo(business, Sofia), db.WhatsApp.AttemptsTo(business, Marta)));
+        Assert.Empty(await db.WhatsApp.SentToAsync(business, Marta, count: 0));
     }
 
     private async Task PostAsync(string notification)

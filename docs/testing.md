@@ -44,6 +44,7 @@ Testcontainers con la imagen `supabase/postgres` (trae el esquema `auth` y los r
 | **Enums y `check`** | Cada enum de C# coincide con el `check` de su columna en la base, como en la academia. Si se agrega un valor sin su migración, guardar falla en segundo plano y la persona solo recibe "Perdone, ¿me lo repite?" |
 | Webhook | Firma inválida → 401; válida → se guarda, responde 200 y la respuesta sale por WhatsApp con el token del canal; canal desconocido, o con otro WABA → 200 y se ignora |
 | Canal de cada destinatario | El cliente pide por WhatsApp; la caja, que escribió una vez desde el simulador, recibe ahí la comanda, y su "Listo" le llega al cliente por WhatsApp. Nada de la caja sale por WhatsApp (`docs/architecture.md`, sección 7) |
+| Reintento de envíos a WhatsApp | Un envío que falla en el camino (la conexión se corta, o Meta responde 5xx o 429) se repite hasta que llega; uno que Meta rechaza por su contenido (otro 4xx) no se repite y queda `FAILED` |
 
 ## 4. Lo que no se prueba a propósito
 
@@ -82,5 +83,5 @@ Cómo se corren, cómo se juzga cada conversación y qué cuenta como invento es
 | | POC | Academia | **Qinti v0.1** |
 |---|---|---|---|
 | Unitarias | ~24 | 56 | **~7**, con tablas de casos |
-| Integración | ~64 | 465 | **~8**, más 1 con WhatsApp |
+| Integración | ~64 | 465 | **~8**, más 3 con WhatsApp |
 | Tiempo estimado | — | — | Unitarias en menos de 1 s; integración en unos 30 s, casi todo por el arranque del contenedor |

@@ -24,6 +24,8 @@ public sealed class ApiFactory(string connectionString, string environment, ICha
         builder.UseSetting($"WhatsApp:AccessTokens:{TestBusiness.AccessTokenRef}", WhatsAppAccessToken);
         // Every message is answered at once: no test waits for a customer to stop writing.
         builder.UseSetting("Agent:WaitForMoreSeconds", "0");
+        // A send that fails on the way is tried again at once: no test waits for the next attempt.
+        builder.UseSetting("WhatsApp:FirstRetryDelay", "00:00:00");
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton(model ?? new ScriptedChatClient());

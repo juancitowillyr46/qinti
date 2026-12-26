@@ -20,6 +20,14 @@ public sealed class WhatsAppOptions
     [Required]
     public Uri GraphApi { get; set; } = new("https://graph.facebook.com/v26.0/");
 
+    // A send that fails on the way is tried again (founder, 2026-12-26) this many times, first after FirstRetryDelay and
+    // then waiting twice as long each time: 2, 4, 8, 16 and 32 seconds, about a minute in all.
+    [Range(0, 10)]
+    public int SendRetries { get; set; } = 5;
+
+    [Range(typeof(TimeSpan), "00:00:00", "00:01:00")]
+    public TimeSpan FirstRetryDelay { get; set; } = TimeSpan.FromSeconds(2);
+
     public string? AccessTokenFor(string? reference) =>
         reference is not null && AccessTokens.TryGetValue(reference, out string? token) && !string.IsNullOrWhiteSpace(token) ? token : null;
 }

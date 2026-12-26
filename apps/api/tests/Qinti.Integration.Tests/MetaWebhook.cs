@@ -68,6 +68,31 @@ internal static class MetaWebhook
         }
     }
 
+    // Waits until the business's last message to the number has this status: a reply turns FAILED only after its send.
+    public static async Task WhatsAppReplyReachesAsync(this DatabaseFixture db, TestBusiness business, string phone, MessageStatus status)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        ArgumentNullException.ThrowIfNull(business);
+        DateTime deadline = DateTime.UtcNow + MaxWait;
+        while (true)
+        {
+            await using AppDbContext context = db.CreatePostgresContext(business.TenantId);
+            MessageStatus? last = await context.Messages
+                .Where(m => m.Direction == MessageDirection.Out
+                    && context.Conversations.Any(c => c.Id == m.ConversationId && c.ChannelId == business.WhatsAppChannelId && c.Phone == phone))
+                .OrderByDescending(m => m.CreatedAt).ThenByDescending(m => m.Id)
+                .Select(m => (MessageStatus?)m.Status)
+                .FirstOrDefaultAsync();
+            if (last == status || DateTime.UtcNow > deadline)
+            {
+                Assert.Equal(status, last);
+                return;
+            }
+
+            await Task.Delay(TimeSpan.FromMilliseconds(50));
+        }
+    }
+
     private static object Message(string from, string type, object? text = null, object? interactive = null) => new
     {
         From = from.TrimStart('+'),

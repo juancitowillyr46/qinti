@@ -6,12 +6,29 @@ using System.Text.Json;
 namespace Qinti.Integration.Tests;
 
 // Meta's WhatsApp Cloud API in the tests: every HttpClient of the API ends here (ApiFactory), so no test reaches Meta.
-// It keeps what Qinti sends and accepts it.
+// It keeps what Qinti sends and accepts it, unless a test asked it to fail first.
 public sealed class WhatsAppStub : HttpMessageHandler
 {
     private static readonly TimeSpan MaxWait = TimeSpan.FromSeconds(5);
 
     private readonly ConcurrentQueue<SentMessage> _sent = new();
+    private readonly ConcurrentDictionary<(string From, string To), ConcurrentQueue<HttpStatusCode?>> _failures = new();
+    private readonly ConcurrentDictionary<(string From, string To), int> _attempts = new();
+
+    // The next sends from the business's number to the phone fail in this order: null drops the connection, as a cut in
+    // the network does; a status is Meta's answer.
+    public void FailNext(TestBusiness business, string phone, params HttpStatusCode?[] failures)
+    {
+        ArgumentNullException.ThrowIfNull(business);
+        _failures[(business.WhatsAppPhoneNumberId, phone)] = new ConcurrentQueue<HttpStatusCode?>(failures);
+    }
+
+    // Every send from the business's number to the phone, the failed ones included.
+    public int AttemptsTo(TestBusiness business, string phone)
+    {
+        ArgumentNullException.ThrowIfNull(business);
+        return _attempts.GetValueOrDefault((business.WhatsAppPhoneNumberId, phone));
+    }
 
     // A message goes out after its answer is saved: waits until the business's number has sent that many to the phone.
     public async Task<SentMessage[]> SentToAsync(TestBusiness business, string phone, int count)
@@ -34,7 +51,16 @@ public sealed class WhatsAppStub : HttpMessageHandler
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         JsonElement body = await request.Content!.ReadFromJsonAsync<JsonElement>(cancellationToken);
-        _sent.Enqueue(SentMessage.Of(request, body));
+        var message = SentMessage.Of(request, body);
+        _attempts.AddOrUpdate((message.From, message.To), 1, (_, count) => count + 1);
+        if (_failures.TryGetValue((message.From, message.To), out ConcurrentQueue<HttpStatusCode?>? failures) && failures.TryDequeue(out HttpStatusCode? failure))
+        {
+            return failure is { } status
+                ? new HttpResponseMessage(status) { Content = JsonContent.Create(new { error = new { code = 131000, message = "Something went wrong" } }) }
+                : throw new HttpRequestException("An existing connection was forcibly closed by the remote host.");
+        }
+
+        _sent.Enqueue(message);
         return new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(new { messages = new[] { new { id = $"wamid.{Guid.NewGuid():N}" } } }) };
     }
 }
