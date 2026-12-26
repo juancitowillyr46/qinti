@@ -17,7 +17,7 @@ Primer rubro candidato: **restaurantes pequeños con domicilio** (almuerzo del d
 - Sin presupuesto. Todo debe poder hacerse gratis o casi gratis.
 - Puede observar negocios de su zona caminando (restaurantes, panaderías), sin hablar con nadie.
 - IA: solo Ollama local hasta enero de 2027. Se esperan créditos de la API de Anthropic en enero. Claude Code va por suscripción.
-- Stack preferido (de su proyecto anterior): API .NET, PostgreSQL en Supabase, Supabase Auth, multi-tenant con Tenant y TenantMembership y filtros globales de EF Core. El simulador de pruebas es una página web como `demo/chat/actors.html`, sin Expo (decisión del fundador, 2026-12-25, que reemplaza la app Expo del 2026-12-24). Para la cadena mínima vale lo más simple que funcione. El diseño técnico del agente (2026-12-24) está en `docs/`, y las reglas para trabajar en la API y en el simulador, en `apps/api/CLAUDE.md` y `apps/simulator/CLAUDE.md`.
+- Stack preferido (de su proyecto anterior): API .NET, PostgreSQL en Supabase, Supabase Auth, multi-tenant con Tenant y TenantMembership y filtros globales de EF Core. El simulador de pruebas es una página web en React con Vite, como `demo/chat/actors.html`, que solo corre en el PC (decisiones del fundador, 2026-12-25: una página en lugar de la app Expo del 2026-12-24, y en React en lugar de HTML sin dependencias). Para la cadena mínima vale lo más simple que funcione. El diseño técnico del agente (2026-12-24) está en `docs/`, y las reglas para trabajar en la API y en el simulador, en `apps/api/CLAUDE.md` y `apps/simulator/CLAUDE.md`.
 
 ## Decisiones cerradas
 1. **Nombre comercial: Qinti.** Pendiente confirmar usuario de Instagram y dominio libres. Se descartaron ChatIn (ya existe un producto de chatbot con ese nombre y "chatín" es jerga en Perú), Chinka, Teño y Comanda. Chinca queda reservado para una futura línea de deportes y Teño para uso personal.
@@ -86,7 +86,7 @@ qinti/
   demo/              maqueta del chat en HTML; Vercel publica demo/chat
   outreach/          mensajes en frío, hoja de observación (plantilla)
   apps/api/          API .NET con el agente, la consola y las pruebas (reglas en apps/api/CLAUDE.md)
-  apps/simulator/    simulador para desarrollo: una página con los chats de los actores, que sirve la API (reglas en apps/simulator/CLAUDE.md)
+  apps/simulator/    simulador para desarrollo: una página en React con los chats de los actores, que Vite sirve en el PC (reglas en apps/simulator/CLAUDE.md)
   database/          SQL de funciones, políticas, roles y datos de prueba
   supabase/          Supabase local (config.jsonc; la CLI va fijada en package.json)
   scripts/           db-reset.mjs: deja la base local como nueva (corepack pnpm db:reset)

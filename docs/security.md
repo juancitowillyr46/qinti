@@ -121,9 +121,9 @@ El simulador **suplanta números a propósito**: quien lo usa elige "ser" Sofía
 - solo opera sobre canales `SIMULATOR` activos de negocios activos, nunca sobre el WhatsApp real de un negocio: un canal real responde 404, igual que uno que no existe;
 - los mensajes a sus números van al navegador, nunca a un WhatsApp real;
 - los pedidos de prueba se reconocen por su canal y no cuentan en el cierre ni en los planes;
-- sus endpoints y su página existen solo en `Development`, con una prueba que verifica que en producción responden 404;
-- la página no se publica: la sirve la misma API, así que no hace falta CORS;
-- desde el hito 9 (WhatsApp), la página y los endpoints solo responden en `localhost`: el túnel del webhook expone la API local a internet, pero no el simulador.
+- sus endpoints existen solo en `Development`, con una prueba que verifica que en producción responden 404;
+- la página no se compila ni se publica: la sirve Vite en el PC y le pasa `/api` a la API, así que no hace falta CORS;
+- desde el hito 9 (WhatsApp), los endpoints solo responden en `localhost`, y Vite ya escucha solo en `localhost`: el túnel del webhook expone la API local a internet, pero no el simulador.
 
 **Credenciales por etapa:**
 

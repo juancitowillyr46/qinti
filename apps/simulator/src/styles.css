@@ -1,0 +1,254 @@
+/* The brand's colors, type sizes, radii and spacing, from their only source; the page uses no others. */
+@import "../../../brand/tokens.css";
+
+:root {
+  /* The layout of this page */
+  --chat-min-width: 300px;
+  --chat-max-width: 560px;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--qinti-line);
+  color: var(--qinti-ink);
+  font-family: var(--qinti-font);
+  font-size: var(--qinti-text-md);
+  line-height: var(--qinti-leading);
+}
+#root { display: flex; flex-direction: column; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--qinti-magenta); outline-offset: 2px; }
+
+/* ---------- Top bar ---------- */
+.top {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--qinti-space-3) var(--qinti-space-5);
+  padding: var(--qinti-space-3) var(--qinti-space-5);
+  background: var(--qinti-white);
+  border-bottom: 1px solid var(--qinti-line);
+}
+.title { margin: 0; font-size: var(--qinti-text-lg); font-weight: var(--qinti-weight-bold); }
+.title span { color: var(--qinti-emerald-deep); }
+.business { font-weight: var(--qinti-weight-bold); }
+.top a { margin-left: auto; color: var(--qinti-emerald-deep); font-weight: var(--qinti-weight-bold); }
+.choose { display: flex; flex-wrap: wrap; align-items: center; gap: var(--qinti-space-3); }
+.field {
+  display: flex;
+  align-items: center;
+  gap: var(--qinti-space-2);
+  color: var(--qinti-ink-soft);
+  font-size: var(--qinti-text-sm);
+  font-weight: var(--qinti-weight-bold);
+}
+.field select, .field input {
+  padding: var(--qinti-space-1) var(--qinti-space-2);
+  border: 1px solid var(--qinti-line);
+  border-radius: var(--qinti-radius-sm);
+  background: var(--qinti-bg);
+  color: var(--qinti-ink);
+  font-size: var(--qinti-text-md);
+  font-weight: var(--qinti-weight-regular);
+}
+.choose button, .pop-out, .sheet-close, .attachment button {
+  padding: var(--qinti-space-1) var(--qinti-space-3);
+  border: 1px solid var(--qinti-line);
+  border-radius: var(--qinti-radius-sm);
+  background: var(--qinti-white);
+  color: var(--qinti-emerald-deep);
+  font-size: var(--qinti-text-sm);
+  font-weight: var(--qinti-weight-bold);
+}
+.notice { margin: auto; max-width: 36em; padding: var(--qinti-space-5); color: var(--qinti-ink-soft); text-align: center; }
+
+/* ---------- Chats ---------- */
+.chats {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  justify-content: safe center;
+  gap: var(--qinti-space-4);
+  padding: var(--qinti-space-4);
+  overflow-x: auto;
+}
+.chats.single { padding: 0; }
+.chat {
+  position: relative;
+  container-type: inline-size;
+  flex: 1 1 0;
+  min-width: var(--chat-min-width);
+  max-width: var(--chat-max-width);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--qinti-bg);
+  border-radius: var(--qinti-radius-lg);
+}
+.single .chat { max-width: none; border-radius: 0; }
+.chat-header {
+  display: flex;
+  align-items: center;
+  gap: var(--qinti-space-3);
+  padding: var(--qinti-space-3) var(--qinti-space-4);
+  background: var(--qinti-white);
+  border-bottom: 1px solid var(--qinti-line);
+}
+.chat-title { flex: 1 1 auto; min-width: 0; }
+/* A long role goes under the name, whole. */
+.chat-name { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--qinti-space-2); font-weight: var(--qinti-weight-bold); }
+.chat-role {
+  white-space: nowrap;
+  padding: 0 var(--qinti-space-2);
+  border-radius: var(--qinti-radius-lg);
+  background: var(--qinti-emerald-soft);
+  color: var(--qinti-emerald-deep);
+  font-size: var(--qinti-text-sm);
+}
+.chat-role::first-letter { text-transform: uppercase; }
+.chat-status { color: var(--qinti-ink-soft); font-size: var(--qinti-text-sm); }
+.chat-status.busy { color: var(--qinti-emerald-deep); font-weight: var(--qinti-weight-bold); }
+.chat-status.problem { color: var(--qinti-magenta-deep); font-weight: var(--qinti-weight-bold); }
+.pop-out { flex: 0 0 auto; white-space: nowrap; }
+.away-note { margin: auto; padding: var(--qinti-space-5); color: var(--qinti-ink-soft); text-align: center; }
+
+/* ---------- Messages: the person on the right, Qinti on the left ---------- */
+.messages {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--qinti-space-2);
+  padding: var(--qinti-space-4);
+}
+.message { display: flex; flex-direction: column; max-width: 85%; }
+.from-qinti { align-self: flex-start; }
+.from-person { align-self: flex-end; }
+.bubble { padding: var(--qinti-space-2) var(--qinti-space-3); border-radius: var(--qinti-radius-md); overflow-wrap: anywhere; }
+.from-qinti .bubble {
+  background: var(--qinti-white);
+  border: 1px solid var(--qinti-line);
+  border-bottom-left-radius: var(--qinti-radius-sm);
+}
+.from-person .bubble { background: var(--qinti-emerald-soft); border-bottom-right-radius: var(--qinti-radius-sm); }
+.customer .from-person .bubble { background: var(--qinti-magenta-soft); }
+.text { white-space: pre-wrap; }
+.text strong { font-weight: var(--qinti-weight-bold); }
+.choice { display: block; color: var(--qinti-ink-soft); font-size: var(--qinti-text-sm); font-weight: var(--qinti-weight-bold); }
+/* A generic box, never the picture itself: like the demo's receipt. */
+.image {
+  margin-bottom: var(--qinti-space-1);
+  padding: var(--qinti-space-4) var(--qinti-space-5);
+  border: 2px dashed var(--qinti-ink-soft);
+  border-radius: var(--qinti-radius-sm);
+  background: var(--qinti-white);
+  color: var(--qinti-ink-soft);
+  font-weight: var(--qinti-weight-bold);
+  text-align: center;
+}
+.time { display: block; color: var(--qinti-ink-soft); font-size: var(--qinti-text-sm); text-align: right; }
+.replies { display: flex; flex-direction: column; gap: var(--qinti-space-2); margin-top: var(--qinti-space-2); }
+.reply {
+  padding: var(--qinti-space-2) var(--qinti-space-3);
+  border: 2px solid var(--qinti-emerald);
+  border-radius: var(--qinti-radius-md);
+  background: var(--qinti-white);
+  color: var(--qinti-emerald-deep);
+  font-weight: var(--qinti-weight-bold);
+}
+.reply:hover { background: var(--qinti-emerald-soft); }
+.list-open::before { content: "\2630"; margin-right: var(--qinti-space-2); }
+.note { align-self: center; max-width: 90%; margin: 0; color: var(--qinti-magenta-deep); font-size: var(--qinti-text-sm); text-align: center; }
+
+/* ---------- Composer ---------- */
+.composer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--qinti-space-2);
+  padding: var(--qinti-space-3);
+  background: var(--qinti-white);
+  border-top: 1px solid var(--qinti-line);
+}
+.attachment {
+  flex: 1 0 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--qinti-space-2);
+  color: var(--qinti-emerald-deep);
+  font-size: var(--qinti-text-sm);
+  font-weight: var(--qinti-weight-bold);
+}
+.attach {
+  flex: 0 0 auto;
+  padding: var(--qinti-space-2);
+  border: 2px solid var(--qinti-line);
+  border-radius: var(--qinti-radius-md);
+  color: var(--qinti-ink-soft);
+  font-weight: var(--qinti-weight-bold);
+  cursor: pointer;
+}
+.attach:focus-within { outline: 3px solid var(--qinti-magenta); outline-offset: 2px; }
+.attach input { position: absolute; width: 0; height: 0; opacity: 0; }
+.composer textarea {
+  flex: 1 1 0;
+  min-width: 0;
+  max-height: 30vh;
+  field-sizing: content;
+  resize: none;
+  padding: var(--qinti-space-2) var(--qinti-space-3);
+  border: 2px solid var(--qinti-line);
+  border-radius: var(--qinti-radius-md);
+  background: var(--qinti-bg);
+}
+.send {
+  flex: 0 0 auto;
+  padding: var(--qinti-space-2) var(--qinti-space-3);
+  border: 0;
+  border-radius: var(--qinti-radius-md);
+  background: var(--qinti-emerald-deep);
+  color: var(--qinti-white);
+  font-weight: var(--qinti-weight-bold);
+}
+.send:disabled { opacity: 0.6; }
+/* In a narrow chat, the box takes the whole width for the long messages of a customer, and the buttons go below. */
+@container (width < 370px) {
+  .composer textarea { flex-basis: 100%; order: -1; }
+  .send { margin-left: auto; }
+}
+
+/* ---------- A list's rows, over the chat ---------- */
+.sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  background: color-mix(in srgb, var(--qinti-ink) 35%, transparent);
+}
+.sheet-panel {
+  width: 100%;
+  max-height: 80%;
+  overflow-y: auto;
+  padding: var(--qinti-space-4) var(--qinti-space-5) var(--qinti-space-5);
+  background: var(--qinti-white);
+  border-radius: var(--qinti-radius-lg) var(--qinti-radius-lg) 0 0;
+}
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--qinti-space-3); margin-bottom: var(--qinti-space-2); }
+.sheet-row {
+  display: block;
+  width: 100%;
+  padding: var(--qinti-space-3) 0;
+  border: 0;
+  border-top: 1px solid var(--qinti-line);
+  background: none;
+  text-align: left;
+}
+.sheet-row:hover .sheet-row-title { color: var(--qinti-emerald-deep); }
+.sheet-row-title { display: block; font-weight: var(--qinti-weight-bold); }
+.sheet-row-description { display: block; color: var(--qinti-ink-soft); font-size: var(--qinti-text-sm); }

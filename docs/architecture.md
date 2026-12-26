@@ -4,7 +4,7 @@ Estado: diseño para la v0.1 (2026-12-24). El código empezó con el hito 1, el 
 
 ## 1. Qué se construye
 
-La API de Qinti recibe los mensajes de un canal (primero el simulador, que hoy usa la consola, y después WhatsApp), los pasa al agente y envía cada respuesta por el canal de su destinatario (sección 7). El agente entiende el texto con un modelo de lenguaje, pero **los precios, el menú, la disponibilidad, los totales y los destinatarios los decide el código** (decisión 6 de `CLAUDE.md`).
+La API de Qinti recibe los mensajes de un canal (primero el simulador, que usan la consola y la página del hito 8, y después WhatsApp), los pasa al agente y envía cada respuesta por el canal de su destinatario (sección 7). El agente entiende el texto con un modelo de lenguaje, pero **los precios, el menú, la disponibilidad, los totales y los destinatarios los decide el código** (decisión 6 de `CLAUDE.md`).
 
 Es multi-tenant desde el inicio: un mismo servidor atiende a varios negocios y cada mensaje se procesa dentro del negocio de su canal. Ver [security.md](security.md).
 
@@ -19,7 +19,7 @@ Es multi-tenant desde el inicio: un mismo servidor atiende a varios negocios y c
 | Documentación de la API | OpenAPI generado desde el código y Scalar | Scalar solo en `Development` |
 | Pruebas | xUnit, `WebApplicationFactory` y Testcontainers | Ver [testing.md](testing.md) |
 | Tiempo real del simulador | SSE (`TypedResults.ServerSentEvents`) | Ver la sección 7 |
-| Interfaz | Una página web con HTML, CSS y JavaScript, sin dependencias ni compilación, que la API sirve solo en `Development` | Es el simulador, para las pruebas (decisión del fundador, 2026-12-25, en lugar de una app Expo). El portal, si llega, se decide entonces |
+| Interfaz | Una página web en React con TypeScript, que Vite sirve solo en el PC | Es el simulador, para las pruebas (decisiones del fundador, 2026-12-25: una página en lugar de una app Expo, y en React). El portal, si llega, se decide entonces |
 
 Modelos de Ollama instalados hoy:
 
@@ -52,7 +52,7 @@ apps/api/
 └── tests/
     ├── Qinti.UnitTests/
     └── Qinti.Integration.Tests/
-apps/simulator/                   página del simulador; la sirve la API solo en desarrollo
+apps/simulator/                   página del simulador, en React; Vite la sirve solo en el PC
 database/                         roles, funciones y políticas (viajan en las migraciones) y el seed
 supabase/config.jsonc             Supabase local
 scripts/db-reset.mjs              deja la base local como nueva: migraciones y seed
@@ -68,7 +68,7 @@ El repositorio sigue la forma de `academy-platform` (`apps/`, `database/`, `supa
 | 2. Simulador web | Una página con los chats en vivo: cliente, caja, domiciliario y dueño | Probar a ojo el flujo completo con caja y botones, como se ve en WhatsApp |
 | 3. WhatsApp | Webhook y canal de WhatsApp | Con el agente en 16 de 20 sin inventos (hito 6) y el número de prueba de Meta. El fundador es el cliente, desde su WhatsApp, y los demás actores responden desde la página |
 
-El simulador web va antes que WhatsApp (decisión del fundador, 2026-12-25): la prueba de WhatsApp lo usa para la caja, el domiciliario y el dueño, y como página sin compilación es corto. Esa decisión deshace otra del mismo día, que ponía WhatsApp primero para llegar antes al piloto: ahora van primero las pruebas. Conectar WhatsApp sigue siendo un traductor delgado sobre la cola del simulador, que es asíncrona. La consola no desaparece con el simulador web: queda para las pruebas automáticas, y el simulador web para las pruebas a ojo.
+El simulador web va antes que WhatsApp (decisión del fundador, 2026-12-25): la prueba de WhatsApp lo usa para la caja, el domiciliario y el dueño, y como página es corto. Esa decisión deshace otra del mismo día, que ponía WhatsApp primero para llegar antes al piloto: ahora van primero las pruebas. Conectar WhatsApp sigue siendo un traductor delgado sobre la cola del simulador, que es asíncrona. La consola no desaparece con el simulador web: queda para las pruebas automáticas, y el simulador web para las pruebas a ojo.
 
 ## 5. Flujo de un mensaje
 
@@ -204,12 +204,11 @@ Las reglas generales (respuestas sin envoltorio, Problem Details, JSON) están e
 | `GET /api/v1/simulator/stream?channelId&phone` | Lo que Qinti le envía a ese número, en vivo | `text/event-stream` |
 | `GET /api/v1/simulator/messages?channelId&phone` | Historial al recargar la página; también lo usan las pruebas | 200 `{ items }` |
 | `GET /api/v1/simulator/channels` | Negocios de prueba con sus números y roles, para armar los chats | 200 `{ items }` |
-| `GET /simulator` (hito 8) | La página del simulador; no va en el contrato OpenAPI | `text/html` |
 | `GET /health` | Salud; no va en el contrato OpenAPI, como en la academia | 200 `{ status }`, o 503 si algo falla |
 | `GET /api/v1/webhooks/whatsapp` (paso 3) | Verificación de Meta | Texto de `hub.challenge`, o 403 |
 | `POST /api/v1/webhooks/whatsapp` (paso 3) | Mensajes de Meta | 200 vacío después de guardar; 401 si la firma no es válida |
 
-Los endpoints y la página del simulador **solo existen en `Development`**, y los endpoints **solo aceptan canales `SIMULATOR`**. Desde el hito 9, también **solo responden en `localhost`**: el túnel del webhook expone la API local, pero no el simulador.
+Los endpoints del simulador **solo existen en `Development`** y **solo aceptan canales `SIMULATOR`**; su página no es de la API (sección 9). Desde el hito 9, también **solo responden en `localhost`**: el túnel del webhook expone la API local, pero no el simulador.
 
 **Mensaje entrante** (texto o botón tocado):
 
@@ -260,11 +259,11 @@ La consola usa los mismos endpoints del simulador. En la v0.1, el menú, los mie
 
 ## 9. El simulador
 
-Es una página web, como `demo/chat/actors.html`, que la API sirve solo en `Development`, en `/simulator` (decisión del fundador, 2026-12-25, en lugar de la app Expo del 2026-12-24). Es HTML, CSS y JavaScript, sin dependencias ni compilación: se cambia el archivo y se recarga el navegador. Las reglas para trabajar en ella están en `apps/simulator/CLAUDE.md`.
+Es una página web en React con TypeScript, como `demo/chat/actors.html` (decisiones del fundador, 2026-12-25: una página en lugar de la app Expo del 2026-12-24, y en React en lugar de HTML sin dependencias). Vite la sirve solo en el PC, en `http://localhost:5173`, y le pasa a la API todo lo que va a `/api`: la página y los endpoints quedan en la misma dirección, sin CORS. Nunca se compila ni se publica. Las reglas para trabajar en ella están en `apps/simulator/CLAUDE.md`.
 
-Tiene dos vistas, en el mismo archivo:
-- **Los chats lado a lado:** cliente, caja, domiciliario y dueño, como en `actors.html`.
-- **Un solo chat en toda la ventana,** con el número en la dirección: así se abre una ventana por actor y se acomodan en la pantalla.
+Tiene dos vistas, que se eligen con la dirección:
+- **Los chats lado a lado** (`?canal=…&cliente=…`): cliente, caja, domiciliario y dueño, como en `actors.html`.
+- **Un solo chat en toda la ventana** (`?canal=…&numero=…`): así se abre una ventana por actor y se acomodan en la pantalla. Mientras esa ventana está abierta, su chat sale de la vista lado a lado: cada chat abierto mantiene una conexión, y el navegador admite 6 por dirección.
 
 No tiene vista para celular, porque el fundador la usa en el PC.
 
@@ -281,9 +280,9 @@ La demo es la referencia visual: ya dibuja lo mismo que manda WhatsApp (texto, b
 Con WhatsApp (hito 9), el cliente puede ser el WhatsApp del fundador: él le escribe al número de prueba de Meta desde su celular, y la caja, el domiciliario y el dueño responden desde la página (sección 7).
 
 Cuatro cuidados:
-1. **La demo queda congelada.** Está publicada en Vercel y sirve para vender. El simulador no comparte código con ella: copia lo que necesita para dibujar (burbujas, botones, listas y tarjetas) con los colores y las medidas de `brand/tokens.css`. Si compartieran código, un cambio del simulador podría romper la demo de venta.
-2. **El simulador nunca se publica.** La API sirve la página solo en `Development`, en la misma dirección que sus endpoints, así que no hace falta CORS. Sus endpoints permiten escribir "como" cualquier número y cualquier rol: en producción, eso sería un hueco. Desde el hito 9, la página y los endpoints solo responden en `localhost`, porque el túnel del webhook expone la API local.
-3. **SSE con lo que trae el navegador** (`EventSource`), y `fetch` para escribir.
+1. **La demo queda congelada.** Está publicada en Vercel y sirve para vender. El simulador no comparte código con ella: copia lo que necesita para dibujar (burbujas, botones, listas y tarjetas) con los colores y las medidas de `brand/tokens.css`, que importa. Si compartieran código, un cambio del simulador podría romper la demo de venta.
+2. **El simulador nunca se publica.** Vite sirve la página solo en el PC y le pasa `/api` a la API, así que no hace falta CORS; los endpoints existen solo en `Development`. Permiten escribir "como" cualquier número y cualquier rol: en producción, eso sería un hueco. Desde el hito 9, los endpoints solo responden en `localhost`, porque el túnel del webhook expone la API local; Vite ya escucha solo en `localhost`.
+3. **SSE con lo que trae el navegador** (`EventSource`), y `fetch` para escribir. React, y ninguna otra librería.
 4. **No se pule.** La interfaz debe ser funcional: se parece a la demo, pero sin animaciones ni guion.
 
 Los mensajes a los números del simulador van al navegador, nunca a un WhatsApp real. Los pedidos de prueba se reconocen por su canal y no cuentan en el cierre ni en los planes. Las credenciales, cuando hagan falta, están en [security.md](security.md) (sección 7).

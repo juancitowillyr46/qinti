@@ -1,6 +1,6 @@
 # Convenciones
 
-Estado: 2026-12-24. Tomadas de `academy-platform` (su `docs/conventions.md`, secciones 6.1 y 6.2) y de la POC de pizza; las del simulador, del móvil de la academia. Donde los dos proyectos difieren, gana la academia, porque el portal del dueño vendrá después, salvo en el dinero (pesos enteros, como la POC). Las convenciones de la base de datos están en [data-model.md](data-model.md) (sección 1).
+Estado: 2026-12-24. Tomadas de `academy-platform` (su `docs/conventions.md`, secciones 6.1 y 6.2) y de la POC de pizza; las del simulador son propias (sección 5). Donde los dos proyectos difieren, gana la academia, porque el portal del dueño vendrá después, salvo en el dinero (pesos enteros, como la POC). Las convenciones de la base de datos están en [data-model.md](data-model.md) (sección 1).
 
 ## 1. Idioma y nombres
 
@@ -138,18 +138,18 @@ Un 4xx que arma el framework sin código propio (por ejemplo, 415 por un `Conten
 
 ## 5. La página del simulador
 
-Una página web sin dependencias ni compilación, como `demo/chat/actors.html` (decisión del fundador, 2026-12-25, en lugar de una app Expo). Las reglas para trabajar en ella están en `apps/simulator/CLAUDE.md`.
+Una página web en React, como `demo/chat/actors.html` (decisiones del fundador, 2026-12-25: una página en lugar de una app Expo, y en React en lugar de HTML sin dependencias). Las reglas para trabajar en ella están en `apps/simulator/CLAUDE.md`.
 
 | Pieza | Elección | Nota |
 |---|---|---|
-| Base | HTML, CSS y JavaScript moderno, sin librerías | El navegador ya trae `fetch` y `EventSource` |
-| Dónde | `apps/simulator/` | La API la sirve solo en `Development`, en `/simulator` |
-| Estilos | Los colores, radios y tipografía de `brand/tokens.css`, copiados como variables de CSS | Como la demo, que los copia para funcionar sola |
-| Calidad | Se revisa a ojo | Sin trabajo en el CI ([testing.md](testing.md), sección 6) |
+| Base | React con TypeScript estricto y Vite | El navegador ya trae `fetch` y `EventSource`: no hace falta otra librería |
+| Dónde | `apps/simulator/`, un paquete del workspace de pnpm | Vite la sirve solo en el PC, en `http://localhost:5173`, y le pasa `/api` a la API; nunca se compila ni se publica |
+| Estilos | Un `styles.css` que importa `brand/tokens.css` | Sin librerías de estilos |
+| Calidad | El chequeo de tipos y una revisión a ojo | Sin trabajo en el CI ([testing.md](testing.md), sección 6) |
 
 **Reglas:**
-- **Archivos en `kebab-case`** (`index.html`, `chat-view.js`).
-- **Sin `package.json` ni paso de compilación.** Si algún día hace falta una librería, se pregunta antes.
+- **Archivos en `kebab-case`** (`chat-view.tsx`, `use-chat.ts`); los componentes, en PascalCase dentro del archivo.
+- **React y nada más.** Otra librería (estado, rutas, estilos o pruebas) se pregunta antes. Las versiones van fijas en `package.json`.
 - **Estilos solo con las variables de los tokens.** Sin colores ni medidas sueltas.
 - **Textos de la interfaz en español y de usted**, como en todo Qinti.
-- **Sin secretos:** todo lo que tiene la página queda en el navegador. La dirección de la API es la misma de la página, así que no se configura.
+- **Sin secretos:** todo lo que tiene la página queda en el navegador. La API está detrás de la misma dirección que la página, así que no se configura.
