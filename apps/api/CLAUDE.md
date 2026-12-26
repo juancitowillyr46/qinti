@@ -81,4 +81,10 @@ corepack pnpm db:reset   # base local como nueva: migraciones, contraseña de ap
 corepack pnpm db:stop
 # Una vez: la API se conecta como app_agent (la contraseña local la pone db:reset)
 dotnet user-secrets set ConnectionStrings:Default "Host=127.0.0.1;Port=54322;Database=postgres;Username=app_agent;Password=app_agent_local_password" --project apps/api/src/Qinti.Api
+# WhatsApp (hito 9). Los secretos los guarda el fundador, una vez; los nombres están en .env.example
+dotnet user-secrets set WhatsApp:AppSecret "<secreto de la app de Meta>" --project apps/api/src/Qinti.Api
+dotnet user-secrets set WhatsApp:VerifyToken "<token de verificación del webhook>" --project apps/api/src/Qinti.Api
+dotnet user-secrets set WhatsApp:AccessTokens:whatsapp-token-dona-rosa "<token de acceso>" --project apps/api/src/Qinti.Api
+# El canal de WhatsApp de la base local: un insert en channels con el phone_number_id, el WABA y access_token_ref, en local/whatsapp-channel.sql (git lo ignora); db:reset lo carga
+ngrok http 5070 --url https://<su-dominio>.ngrok-free.dev   # el túnel del webhook; en Meta: https://<su-dominio>.ngrok-free.dev/api/v1/webhooks/whatsapp
 ```

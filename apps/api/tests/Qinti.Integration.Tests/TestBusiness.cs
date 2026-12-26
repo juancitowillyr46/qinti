@@ -6,19 +6,26 @@ namespace Qinti.Integration.Tests;
 // Each test creates its own business with new ids (docs/testing.md 5), saved through EF like the API saves. Its team is
 // the demo's: Rosa, the owner and admin; Luisa, the cashier; and Pedro, the courier.
 // It has rows in every table of a business, so the isolation tests reach them all, and a greeting of its own,
-// so a reply from another business shows. Its WhatsApp channel's external id is that channel's id, like a test channel's.
-// Today's menu is the demo's: the lunch at $14.000 with three secos to choose from, and a churrasco. Its only order is
-// from yesterday, paid with a receipt, so today's numbers start at #1.
+// so a reply from another business shows. Its WhatsApp channel has Meta's ids of its own: the phone number id is the
+// channel's id, and the WABA is the business's. Today's menu is the demo's: the lunch at $14.000 with three secos to
+// choose from, and a churrasco. Its only order is from yesterday, paid with a receipt, so today's numbers start at #1.
 public sealed record TestBusiness(Guid TenantId, Guid ChannelId, Guid WhatsAppChannelId, string Greeting)
 {
     public const string Owner = "+573000000010";
     public const string Cashier = "+573000000011";
     public const string Courier = "+573000000012";
 
+    // The name of the secret with the WhatsApp token, which ApiFactory sets.
+    public const string AccessTokenRef = "whatsapp-token-test";
+
     // A generic receipt, never a real one: a PNG of one pixel.
     public static readonly byte[] Receipt = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=");
 
     private static readonly TimeSpan Bogota = TimeSpan.FromHours(-5);
+
+    public string WhatsAppPhoneNumberId => WhatsAppChannelId.ToString();
+
+    public string WabaId => WabaOf(TenantId);
 
     public static async Task<TestBusiness> CreateAsync(DatabaseFixture db, string cashierPhone = Cashier)
     {
@@ -68,7 +75,15 @@ public sealed record TestBusiness(Guid TenantId, Guid ChannelId, Guid WhatsAppCh
         context.TenantMembers.AddRange(owner, cashier, courier);
         context.Channels.AddRange(
             new Channel { Id = channelId, Kind = ChannelKind.Simulator, ExternalId = channelId.ToString(), DisplayPhone = "+573000000001" },
-            new Channel { Id = whatsAppChannelId, Kind = ChannelKind.Whatsapp, ExternalId = whatsAppChannelId.ToString(), DisplayPhone = "+573000000002" });
+            new Channel
+            {
+                Id = whatsAppChannelId,
+                Kind = ChannelKind.Whatsapp,
+                ExternalId = whatsAppChannelId.ToString(),
+                WabaId = WabaOf(tenantId),
+                DisplayPhone = "+573000000002",
+                AccessTokenRef = AccessTokenRef,
+            });
         context.PaymentMethods.Add(new PaymentMethod { Kind = PaymentKind.Cash, IsEnabled = true, SortOrder = 3 });
         context.Customers.Add(customer);
         context.Conversations.Add(conversation);
@@ -107,6 +122,8 @@ public sealed record TestBusiness(Guid TenantId, Guid ChannelId, Guid WhatsAppCh
             });
         await context.SaveChangesAsync();
     }
+
+    private static string WabaOf(Guid tenantId) => $"waba-{tenantId:N}";
 
     private static MenuOfferOption AddTodaysMenu(AppDbContext context, string timezone)
     {

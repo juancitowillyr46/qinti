@@ -12,4 +12,8 @@ public sealed class AgentOptions
 
     [Range(0, 200)]
     public int HistoryMessages { get; set; } = 20;
+
+    // A customer's texts in a row get a single answer once they stop writing for this long.
+    [Range(0, 30)]
+    public int WaitForMoreSeconds { get; set; } = 5;
 }

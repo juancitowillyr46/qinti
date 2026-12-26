@@ -1,7 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Microsoft.Extensions.Hosting;
 
 namespace Qinti.Integration.Tests;
 
@@ -25,9 +24,12 @@ public sealed class SimulatorTests(DatabaseFixture db)
         Assert.Equal(["IN Buenas tardes", $"OUT {business.Greeting}"], await db.Api.ChatWhenAnsweredAsync(business.ChannelId, Sofia));
     }
 
-    // The simulator writes as any number: in production that would be a hole (docs/security.md 7).
-    [Fact]
-    public async Task In_production_every_simulator_route_answers_404()
+    // The simulator writes as any number: in production, or through the webhook's tunnel, which keeps its own address as
+    // the host, that would be a hole (docs/security.md 7).
+    [Theory]
+    [InlineData("Production", "localhost")]
+    [InlineData("Development", "qinti-tunnel.ngrok-free.dev")]
+    public async Task Every_simulator_route_answers_404_in_production_and_through_the_tunnel(string environment, string host)
     {
         TestBusiness business = await TestBusiness.CreateAsync(db);
         string chat = $"channelId={business.ChannelId}&phone={Uri.EscapeDataString(Sofia)}";
@@ -40,14 +42,15 @@ public sealed class SimulatorTests(DatabaseFixture db)
             (HttpMethod.Get, "/api/v1/simulator/channels"),
         ];
 
-        await using ApiFactory production = db.CreateApi(Environments.Production);
-        using HttpClient api = production.CreateClient();
+        await using ApiFactory api = db.CreateApi(environment);
+        using HttpClient client = api.CreateClient();
         foreach ((HttpMethod method, string path) in routes)
         {
             using var request = new HttpRequestMessage(method, new Uri(path, UriKind.Relative));
+            request.Headers.Host = host;
             request.Content = method == HttpMethod.Post ? JsonContent.Create(message) : null;
-            using HttpResponseMessage response = await api.SendAsync(request);
-            Assert.True(response.StatusCode == HttpStatusCode.NotFound, $"{method} {path} answered {response.StatusCode} in production.");
+            using HttpResponseMessage response = await client.SendAsync(request);
+            Assert.True(response.StatusCode == HttpStatusCode.NotFound, $"{method} {path} answered {response.StatusCode} in {environment} on {host}.");
         }
     }
 }

@@ -7,10 +7,10 @@ internal sealed class SimulatorChannel(SimulatorStreams streams) : IMessageChann
 {
     public ChannelKind Kind => ChannelKind.Simulator;
 
-    public Task SendAsync(Channel channel, OutboundMessage message, CancellationToken ct)
+    public Task<bool> SendAsync(Channel channel, OutboundMessage message, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(channel);
         streams.Publish(channel.Id, message);
-        return Task.CompletedTask;
+        return Task.FromResult(true);
     }
 }

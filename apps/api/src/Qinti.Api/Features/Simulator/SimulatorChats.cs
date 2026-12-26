@@ -10,7 +10,7 @@ internal static class SimulatorChats
 {
     // Only test channels: from the simulator a business's real WhatsApp does not exist (docs/security.md 7).
     public static Task<ResolvedChannel?> FindSimulatorChannelAsync(this AppDbContext db, Guid channelId, CancellationToken ct) =>
-        db.ResolveActiveChannelAsync(ChannelKind.Simulator, channelId.ToString(), ct);
+        db.ResolveActiveChannelAsync(ChannelKind.Simulator, channelId.ToString(), wabaId: null, ct);
 
     // The request reads a single chat, so its own scope takes the business of the channel.
     public static async Task<Result<Chat>> OpenChatAsync(this AppDbContext db, TenantContext tenant, ChatQuery query, CancellationToken ct)

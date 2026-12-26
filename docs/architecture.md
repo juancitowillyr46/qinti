@@ -82,7 +82,7 @@ Simulador web ─▶ /simulator/... (solo desarrollo) ─┘    (canal WHATSAPP 
 
 1. **Entrada.** El mensaje se guarda como `PENDING` en `messages`, con un `external_id` único: el `wamid` de WhatsApp o el id que genera el simulador. Un reintento de Meta o un doble clic no se procesan dos veces.
 2. **Respuesta inmediata.** 200 a Meta o 202 al simulador, **después de guardar**. Si la app se reinicia, el mensaje no se pierde.
-3. **Proceso en segundo plano.** Un trabajador toma el mensaje y abre un contexto **por mensaje**: el negocio del canal y el rol del número que escribe (miembro con rol, o cliente).
+3. **Proceso en segundo plano.** Un trabajador toma el mensaje y abre un contexto **por mensaje**: el negocio del canal y el rol del número que escribe (miembro con rol, o cliente). Los textos seguidos de un cliente se contestan juntos (hito 9): el trabajador espera unos segundos después del último (`Agent:WaitForMoreSeconds`, 5 por omisión) y el agente los lee como un solo mensaje, así "un almuerzo", "con pollo" y "a domicilio" reciben una sola respuesta. Un botón, una foto o un mensaje de la caja o del domiciliario se contestan enseguida.
 4. **Agente.** El modelo recibe el historial, el menú del día y **solo las funciones de ese rol**. Las funciones validan todo contra la base.
 5. **Revisión.** El código revisa lo que dice el modelo (`ClaimCheck`) y arma los resúmenes y los totales.
 6. **Salida.** El código decide los destinatarios (el cliente, la caja o el domiciliario) y envía cada `OutboundMessage` por el canal de su destinatario (sección 7).
@@ -175,9 +175,9 @@ La salida es una interfaz con dos implementaciones reales, que son la razón con
 | Canal | Cómo entrega |
 |---|---|
 | `SimulatorChannel` | Publica el mensaje en el flujo SSE del número destino |
-| `WhatsAppChannel` (paso 3) | Lo traduce a la API de WhatsApp Cloud y lo envía con el token del canal |
+| `WhatsAppChannel` | Lo traduce a la API de WhatsApp Cloud y lo envía con el token del canal |
 
-**Cada destinatario, por su canal** (hito 9; decisión del fundador, 2026-12-25). Un negocio puede tener un canal de WhatsApp y otro del simulador. Cada mensaje sale por el canal donde su destinatario le escribió por última vez a ese negocio; si nunca le escribió, por el del mensaje que se contesta. Así, en la prueba de WhatsApp, el fundador hace el pedido desde su WhatsApp, y la caja y el domiciliario lo atienden desde la página después de escribir una vez. Con un solo canal, como en el piloto, todo sale por ese canal. La búsqueda pasa por el filtro del negocio: un número que les escribe a dos negocios recibe lo de cada uno por el canal de ese negocio. Hasta el hito 9, todo sale por el canal del mensaje que se contesta.
+**Cada destinatario, por su canal** (hito 9; decisión del fundador, 2026-12-25). Un negocio puede tener un canal de WhatsApp y otro del simulador. Cada mensaje sale por el canal donde su destinatario le escribió por última vez a ese negocio; si nunca le escribió, por el del mensaje que se contesta. Así, en la prueba de WhatsApp, el fundador hace el pedido desde su WhatsApp, y la caja y el domiciliario lo atienden desde la página después de escribir una vez. Con un solo canal, como en el piloto, todo sale por ese canal. La búsqueda pasa por el filtro del negocio: un número que les escribe a dos negocios recibe lo de cada uno por el canal de ese negocio. Un mensaje que su canal no logra entregar (WhatsApp lo rechaza o no contesta) queda `FAILED`, para revisarlo; no se reintenta.
 
 **SSE y no SignalR para el simulador.** El navegador escribe con un `POST` normal y el servidor responde por SSE, que es nativo en el navegador y en .NET. No hace falta el canal de ida y vuelta de SignalR, y en el navegador no se necesita ninguna librería (`EventSource`). SignalR puede tener sentido más adelante en el portal del dueño, para ver pedidos en vivo con grupos por negocio y varios servidores.
 
@@ -205,8 +205,8 @@ Las reglas generales (respuestas sin envoltorio, Problem Details, JSON) están e
 | `GET /api/v1/simulator/messages?channelId&phone` | Historial al recargar la página; también lo usan las pruebas | 200 `{ items }` |
 | `GET /api/v1/simulator/channels` | Negocios de prueba con sus números y roles, para armar los chats | 200 `{ items }` |
 | `GET /health` | Salud; no va en el contrato OpenAPI, como en la academia | 200 `{ status }`, o 503 si algo falla |
-| `GET /api/v1/webhooks/whatsapp` (paso 3) | Verificación de Meta | Texto de `hub.challenge`, o 403 |
-| `POST /api/v1/webhooks/whatsapp` (paso 3) | Mensajes de Meta | 200 vacío después de guardar; 401 si la firma no es válida |
+| `GET /api/v1/webhooks/whatsapp` | Verificación de Meta | Texto de `hub.challenge`, o 403 |
+| `POST /api/v1/webhooks/whatsapp` | Mensajes de Meta | 200 vacío después de guardar, también si el canal no existe; 401 si la firma no es válida |
 
 Los endpoints del simulador **solo existen en `Development`** y **solo aceptan canales `SIMULATOR`**; su página no es de la API (sección 9). Desde el hito 9, también **solo responden en `localhost`**: el túnel del webhook expone la API local, pero no el simulador.
 
