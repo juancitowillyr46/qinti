@@ -121,7 +121,7 @@ Listo cuando el fundador hace un pedido de punta a punta desde su WhatsApp, como
 - [x] Túnel gratuito para el webhook local (ngrok, con el dominio gratis del fundador). El túnel no expone el simulador: su página y sus endpoints solo responden en `localhost`.
 - [x] Juntar los mensajes seguidos del cliente: esperar unos segundos después del último antes de responder (5, `Agent:WaitForMoreSeconds`), para contestar una sola vez a "un almuerzo", "con pollo" y "a domicilio" (fundador, 2026-12-25).
 - [x] Reintento de los envíos a WhatsApp (fundador, 2026-12-26): un envío que falla en el camino se repite hasta 5 veces, en cerca de un minuto; uno que Meta rechaza no se repite y queda `FAILED` (`docs/architecture.md`, sección 7).
-- [ ] El pedido de punta a punta del fundador desde su WhatsApp.
+- [x] El pedido de punta a punta del fundador desde su WhatsApp: el 2026-12-25 en efectivo y el 2026-12-26 por Nequi, con la foto del comprobante. Los dos quedaron entregados, con $17.000.
 
 ## Fase 2: piloto (enero)
 - [ ] Ofrecer a quienes respondan una prueba gratis de dos semanas con su menú, presentada como versión piloto.
