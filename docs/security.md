@@ -1,6 +1,6 @@
 # Seguridad
 
-Estado: diseño para la v0.1 (2026-12-24). Desde el hito 2 existen en el código `resolve_channel`, el filtro `Tenant` con sus interceptores (B4) y RLS con el rol `app_agent` (B5). Desde el hito 3, la entrada del simulador, el trabajador que responde en segundo plano y dos funciones más que leen antes de saber el negocio (sección 2). Desde el hito 4, los pasos 10 a 15 con el cliente: sus tres funciones (`set_item`, `set_modality` y `set_customer`), el tope de llamadas al modelo y `ClaimCheck`. Desde el hito 5, los pedidos y los comprobantes con sus políticas, la consulta del cliente limitada a sus pedidos (sección 5) y la validación de las imágenes (sección 6). Desde el hito 7, la caja, el domiciliario y el dueño: sus mensajes no pasan por el modelo, cada botón se valida de nuevo (rol, negocio y estado) y el código decide a quién va cada mensaje (sección 5). El detalle multi-tenant del portal web (invitaciones, validación del JWT con JWKS, auditoría) se define cuando llegue el portal. Aquí está lo que el agente necesita desde el primer día.
+Estado: diseño para la v0.1 (2026-12-24). Desde el hito 2 existen en el código `resolve_channel`, el filtro `Tenant` con sus interceptores (B4) y RLS con el rol `app_agent` (B5). Desde el hito 3, la entrada del simulador, el trabajador que responde en segundo plano y dos funciones más que leen antes de saber el negocio (sección 2). Desde el hito 4, los pasos 10 a 15 con el cliente: sus tres funciones (`set_item`, `set_modality` y `set_customer`), el tope de llamadas al modelo y `ClaimCheck`. Desde el hito 5, los pedidos y los comprobantes con sus políticas, la consulta del cliente limitada a sus pedidos (sección 5) y la validación de las imágenes (sección 6). Desde el hito 7, la caja, el domiciliario y el dueño: sus mensajes no pasan por el modelo, cada botón se valida de nuevo (rol, negocio y estado) y el código decide a quién va cada mensaje (sección 5). Desde el hito 9, el webhook de WhatsApp (pasos 0 a 6: la verificación, la firma sobre el cuerpo crudo y el canal por su `phone_number_id` y su WABA), el envío con el token que nombra el canal, la descarga de las imágenes desde Meta y el simulador solo en `localhost` (sección 7). El detalle multi-tenant del portal web (invitaciones, validación del JWT con JWKS, auditoría) se define cuando llegue el portal. Aquí está lo que el agente necesita desde el primer día.
 
 ## 1. Dos puertas de entrada
 
@@ -82,9 +82,9 @@ Después de cada una, el negocio se abre como siempre y RLS limita todo lo que s
 | Paso | Qué pasa | Control de seguridad |
 |---|---|---|
 | 0 (una vez) | Meta verifica el webhook con un GET | Compara `hub.verify_token` con el secreto y devuelve `hub.challenge` |
-| 1 | Meta envía el mensaje | Solo HTTPS y tamaño máximo del cuerpo |
+| 1 | Meta envía el mensaje | Solo HTTPS (lo pone el túnel y, en producción, el servidor) y un cuerpo de hasta 3 MB, el máximo de Meta |
 | 2 | Calcula el HMAC-SHA256 del **cuerpo crudo** con el App Secret y lo compara con `X-Hub-Signature-256` | Comparación en tiempo constante. Si falla: 401, sin leer el JSON |
-| 3–4 | Busca el `phone_number_id` (y el WABA) en `channels` con la función `resolve_channel` | **El negocio sale solo de ahí.** Canal desconocido: se descarta con 200 y se registra. Negocio suspendido: mensaje fijo |
+| 3–4 | Busca el `phone_number_id` (y el WABA) en `channels` con la función `resolve_channel` | **El negocio sale solo de ahí.** Canal desconocido, o con otro WABA: se descarta con 200 y se registra. Negocio suspendido: por ahora se descarta igual, porque en la v0.1 no hay cómo suspender un negocio; el mensaje fijo está en la lista de ideas de `PLAN.md` |
 | 5 | Guarda el mensaje como `PENDING` | `external_id` único: el reintento de Meta no duplica nada |
 | 6 | Responde 200 | Se responde **después de guardar**: si la app se reinicia, el mensaje no se pierde |
 | 7–8 | El agente abre un contexto **por mensaje**: el negocio del canal y el rol del número que escribe | Un mismo POST puede traer mensajes de varios negocios. Con ese contexto funcionan B4 y B5 |
@@ -123,7 +123,7 @@ El simulador **suplanta números a propósito**: quien lo usa elige "ser" Sofía
 - los pedidos de prueba se reconocen por su canal y no cuentan en el cierre ni en los planes;
 - sus endpoints existen solo en `Development`, con una prueba que verifica que en producción responden 404;
 - la página no se compila ni se publica: la sirve Vite en el PC y le pasa `/api` a la API, así que no hace falta CORS;
-- desde el hito 9 (WhatsApp), los endpoints solo responden en `localhost`, y Vite ya escucha solo en `localhost`: el túnel del webhook expone la API local a internet, pero no el simulador.
+- desde el hito 9 (WhatsApp), los endpoints solo responden en `localhost`, y Vite ya escucha solo en `localhost`: el túnel del webhook expone la API local a internet, pero no el simulador. Una prueba lo verifica con otra dirección como host, y con ngrok se comprobó a mano (2026-12-25): por el túnel responde 404, y un `Host: localhost` falso no pasa de ngrok (421). Por el túnel sí responden `/health` y, en `Development`, Scalar, que no muestran nada que no esté en el repositorio.
 
 **Credenciales por etapa:**
 

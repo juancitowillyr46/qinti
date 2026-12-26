@@ -7,5 +7,6 @@ public interface IMessageChannel
 {
     public ChannelKind Kind { get; }
 
-    public Task SendAsync(Channel channel, OutboundMessage message, CancellationToken ct);
+    // False if the message could not be delivered: it stays FAILED, to be reviewed (docs/security.md 3, step 17).
+    public Task<bool> SendAsync(Channel channel, OutboundMessage message, CancellationToken ct);
 }

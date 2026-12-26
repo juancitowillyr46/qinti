@@ -7,17 +7,25 @@ internal static class ConversationQueries
     // A number has one active conversation per channel (ux_conversations_one_active_per_phone): the one it writes in,
     // and the one Qinti writes in to the cashier or the courier.
     public static async Task<Conversation> FindOrStartAsync(this DbSet<Conversation> conversations, Guid channelId, string phone, CancellationToken ct) =>
-        (await conversations.FindOrStartAsync(channelId, [phone], ct))[phone];
+        await conversations.SingleOrDefaultAsync(c => c.ChannelId == channelId && c.Status == ConversationStatus.Active && c.Phone == phone, ct)
+            ?? conversations.Add(new Conversation { ChannelId = channelId, Phone = phone }).Entity;
 
-    public static async Task<Dictionary<string, Conversation>> FindOrStartAsync(
-        this DbSet<Conversation> conversations, Guid channelId, IReadOnlyCollection<string> phones, CancellationToken ct)
+    // Each number gets its messages in the chat where it last wrote to the business, on whichever channel; a number that
+    // never wrote gets them on the channel of the message answered (docs/architecture.md 7).
+    public static async Task<Dictionary<string, Conversation>> FindWhereTheyLastWroteAsync(
+        this DbSet<Conversation> conversations, Channel answeredOn, IReadOnlyCollection<string> phones, CancellationToken ct)
     {
-        Dictionary<string, Conversation> chats = await conversations
-            .Where(c => c.ChannelId == channelId && c.Status == ConversationStatus.Active && phones.Contains(c.Phone))
-            .ToDictionaryAsync(c => c.Phone, StringComparer.Ordinal, ct);
-        foreach (string phone in phones.Where(phone => !chats.ContainsKey(phone)))
+        ArgumentNullException.ThrowIfNull(answeredOn);
+        List<Conversation> active = await conversations.Include(c => c.Channel)
+            .Where(c => c.Status == ConversationStatus.Active && phones.Contains(c.Phone))
+            .ToListAsync(ct);
+        var chats = new Dictionary<string, Conversation>(StringComparer.Ordinal);
+        foreach (string phone in phones)
         {
-            chats[phone] = conversations.Add(new Conversation { ChannelId = channelId, Phone = phone }).Entity;
+            Conversation[] theirs = [.. active.Where(c => c.Phone == phone)];
+            chats[phone] = theirs.Where(c => c.LastInboundAt is not null).MaxBy(c => c.LastInboundAt)
+                ?? theirs.SingleOrDefault(c => c.ChannelId == answeredOn.Id)
+                ?? conversations.Add(new Conversation { ChannelId = answeredOn.Id, Channel = answeredOn, Phone = phone }).Entity;
         }
 
         return chats;

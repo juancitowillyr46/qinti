@@ -3,10 +3,12 @@
 //   2. applies the EF Core migrations as postgres; they also create app_agent, its grants and the RLS policies
 //   3. sets the local password of app_agent
 //   4. loads database/seed/seed_local.sql (fictitious data)
+//   5. if it exists, loads local/whatsapp-channel.sql: the WhatsApp channel of the test with Meta (hito 9), which git
+//      ignores because it carries Meta's real ids
 // Only acts on the local container supabase_db_qinti (started with `corepack pnpm db:start`).
 // Needs Node, Docker and the .NET SDK; neither psql nor the EF CLI installed on the system.
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -40,7 +42,7 @@ if (state.status !== 0 || state.stdout.trim() !== 'true') {
   fail(`the container ${container} is not running. Open Docker Desktop and run: corepack pnpm db:start`);
 }
 
-console.log('1/4 Recreating the public schema...');
+console.log('1/5 Recreating the public schema...');
 psql(`
 drop schema if exists public cascade;
 create schema public;
@@ -51,17 +53,25 @@ alter default privileges in schema public grant all on functions to postgres, se
 alter default privileges in schema public grant all on sequences to postgres, service_role;
 `);
 
-console.log('2/4 Applying the EF Core migrations...');
+console.log('2/5 Applying the EF Core migrations...');
 run('dotnet', ['tool', 'restore']);
 run('dotnet', ['ef', 'database', 'update', '--project', 'apps/api/src/Qinti.Api'], {
   env: { ...process.env, ConnectionStrings__Default: migrationsConnection },
 });
 
-console.log('3/4 Setting the local password of app_agent...');
+console.log('3/5 Setting the local password of app_agent...');
 psql(`alter role app_agent password '${agentPassword}';`);
 
-console.log('4/4 Loading the seed...');
+console.log('4/5 Loading the seed...');
 psql(readFileSync(join(root, 'database', 'seed', 'seed_local.sql'), 'utf8'));
+
+const whatsAppChannel = join(root, 'local', 'whatsapp-channel.sql');
+if (existsSync(whatsAppChannel)) {
+  console.log('5/5 Loading local/whatsapp-channel.sql...');
+  psql(readFileSync(whatsAppChannel, 'utf8'));
+} else {
+  console.log('5/5 No local/whatsapp-channel.sql: the business has only its test channel.');
+}
 
 const apiConnection = `Host=127.0.0.1;Port=54322;Database=postgres;Username=app_agent;Password=${agentPassword}`;
 console.log('Done. The API connects as app_agent. Save its connection string once in User Secrets:');

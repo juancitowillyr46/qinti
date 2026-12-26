@@ -13,11 +13,12 @@ internal static class TenantLookup
     private static readonly string ActiveChannel = UpperSnake.ToCode(nameof(ChannelStatus.Active));
     private static readonly string ActiveTenant = UpperSnake.ToCode(nameof(TenantStatus.Active));
 
-    public static Task<ResolvedChannel?> ResolveActiveChannelAsync(this AppDbContext db, ChannelKind kind, string externalId, CancellationToken ct)
+    // A WhatsApp channel is also checked by its WABA, which comes in Meta's signed notification; a test channel has none.
+    public static Task<ResolvedChannel?> ResolveActiveChannelAsync(this AppDbContext db, ChannelKind kind, string externalId, string? wabaId, CancellationToken ct)
     {
         string kindCode = UpperSnake.ToCode(kind.ToString());
         return db.Database.SqlQuery<ResolvedChannel>($"""
-            select tenant_id, channel_id from public.resolve_channel({kindCode}, {externalId})
+            select tenant_id, channel_id from public.resolve_channel({kindCode}, {externalId}, {wabaId})
             where channel_status = {ActiveChannel} and tenant_status = {ActiveTenant}
             """).SingleOrDefaultAsync(ct);
     }

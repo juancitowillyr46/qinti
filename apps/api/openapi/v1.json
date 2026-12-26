@@ -10,6 +10,141 @@
     }
   ],
   "paths": {
+    "/api/v1/webhooks/whatsapp": {
+      "get": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "summary": "Meta's check when the webhook's address is saved: it answers hub.challenge if hub.verify_token matches",
+        "operationId": "VerifyWebhook",
+        "parameters": [
+          {
+            "name": "hub.mode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hub.verify_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hub.challenge",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (INTERNAL_ERROR).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "summary": "Meta's notification with the messages people send: signed with the app's secret, saved and answered in the background",
+        "operationId": "ReceiveMessages",
+        "parameters": [
+          {
+            "name": "X-Hub-Signature-256",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiveMessagesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (INTERNAL_ERROR).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/simulator/messages": {
       "post": {
         "tags": [
@@ -560,6 +695,25 @@
         },
         "description": "A message Qinti sends to a number: the simulator draws it and the WhatsApp channel translates it."
       },
+      "ReceiveMessagesRequest": {
+        "required": [
+          "entry"
+        ],
+        "type": "object",
+        "properties": {
+          "entry": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/WebhookEntry"
+            },
+            "description": "One per WhatsApp Business Account (WABA)."
+          }
+        },
+        "description": "A notification of Meta's webhook for WhatsApp Cloud API."
+      },
       "SendMessageRequest": {
         "required": [
           "channelId",
@@ -715,10 +869,299 @@
           "IMAGE",
           null
         ]
+      },
+      "WebhookChange": {
+        "required": [
+          "field",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "\"messages\" for the messages people send."
+          },
+          "value": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The messages and the number of the business that received them.",
+                "$ref": "#/components/schemas/WebhookValue"
+              }
+            ]
+          }
+        },
+        "description": "A change of a field of the WABA."
+      },
+      "WebhookEntry": {
+        "required": [
+          "id",
+          "changes"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The WABA's id."
+          },
+          "changes": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/WebhookChange"
+            },
+            "description": "What changed; Qinti reads only the field \"messages\"."
+          }
+        },
+        "description": "The changes of a WABA."
+      },
+      "WebhookInteractive": {
+        "required": [
+          "type",
+          "button_reply",
+          "list_reply"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "button_reply or list_reply."
+          },
+          "button_reply": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The button, with the id Qinti gave it.",
+                "$ref": "#/components/schemas/WebhookReply"
+              }
+            ]
+          },
+          "list_reply": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The row of the list, with the id Qinti gave it.",
+                "$ref": "#/components/schemas/WebhookReply"
+              }
+            ]
+          }
+        },
+        "description": "The button or the row of a list a person chose."
+      },
+      "WebhookMedia": {
+        "required": [
+          "id",
+          "caption"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The media id, to download it from Meta with the channel's token."
+          },
+          "caption": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The text the person wrote with it."
+          }
+        },
+        "description": "A photo or a file, kept by Meta."
+      },
+      "WebhookMessage": {
+        "required": [
+          "from",
+          "id",
+          "type",
+          "text",
+          "interactive",
+          "image",
+          "document"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The person's number, digits only."
+          },
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The message's id in WhatsApp (wamid): a notification sent again carries the same one."
+          },
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "text, interactive, image, document or another type, which Qinti does not read."
+          },
+          "text": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The text, if the type is text.",
+                "$ref": "#/components/schemas/WebhookText"
+              }
+            ]
+          },
+          "interactive": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The button or the row of a list the person chose, if the type is interactive.",
+                "$ref": "#/components/schemas/WebhookInteractive"
+              }
+            ]
+          },
+          "image": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The photo, if the type is image.",
+                "$ref": "#/components/schemas/WebhookMedia"
+              }
+            ]
+          },
+          "document": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The file, if the type is document.",
+                "$ref": "#/components/schemas/WebhookMedia"
+              }
+            ]
+          }
+        },
+        "description": "A message a person sent to the business."
+      },
+      "WebhookMetadata": {
+        "required": [
+          "phone_number_id"
+        ],
+        "type": "object",
+        "properties": {
+          "phone_number_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Its id in Meta, the channel's external id."
+          }
+        },
+        "description": "The number of the business that received the messages."
+      },
+      "WebhookReply": {
+        "required": [
+          "id",
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The id Qinti gave it."
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What the person read on it."
+          }
+        },
+        "description": "A button or a row of a list."
+      },
+      "WebhookText": {
+        "required": [
+          "body"
+        ],
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What the person wrote."
+          }
+        },
+        "description": "The text of a message."
+      },
+      "WebhookValue": {
+        "required": [
+          "metadata",
+          "messages"
+        ],
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The number of the business.",
+                "$ref": "#/components/schemas/WebhookMetadata"
+              }
+            ]
+          },
+          "messages": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/WebhookMessage"
+            },
+            "description": "The messages; a delivery status comes without them."
+          }
+        },
+        "description": "The messages a number of the business received."
       }
     }
   },
   "tags": [
+    {
+      "name": "WhatsApp"
+    },
     {
       "name": "Simulator"
     }

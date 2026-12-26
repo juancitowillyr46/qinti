@@ -81,6 +81,7 @@ Estado: 2026-12-24. Tomadas de `academy-platform` (su `docs/conventions.md`, sec
 |---|---|---|
 | `VALIDATION_ERROR` | 400 | La petición no cumple el contrato; trae `errors` por campo |
 | `INVALID_SIGNATURE` | 401 | La firma del webhook no es válida |
+| `INVALID_VERIFY_TOKEN` | 403 | El token de verificación del webhook no coincide (la verificación de Meta) |
 | `RESOURCE_NOT_FOUND` | 404 | No existe, es de otro negocio o es un canal real visto desde el simulador (para no revelarlo) |
 | `METHOD_NOT_ALLOWED` | 405 | La ruta existe, pero no con ese método HTTP (como en la POC y la academia) |
 | `RATE_LIMITED` | 429 | Demasiados mensajes de un número; trae `Retry-After` |

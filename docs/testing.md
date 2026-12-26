@@ -26,7 +26,7 @@ Sin Docker y en menos de un segundo. Son unas 7:
 | Día de servicio | Un pedido a las 23:30 de Bogotá cae en el día correcto, y el #17 se reinicia cada día |
 | Límites de WhatsApp en `OutboundMessage` | 4 botones, un título de 21 caracteres o una lista de 11 filas se rechazan |
 | `ClaimCheck` (de la POC) | El modelo dice "ya confirmé" sin haber llamado a la función |
-| *Paso 3:* firma de Meta | Firma válida, cuerpo alterado, sin encabezado y secreto equivocado |
+| Firma de Meta | Firma válida, cuerpo alterado, sin encabezado, secreto equivocado y API sin secreto |
 
 ## 3. Integración
 
@@ -39,16 +39,19 @@ Testcontainers con la imagen `supabase/postgres` (trae el esquema `auth` y los r
 | **Aislamiento entre negocios** | El mismo número escribe a dos negocios y cada uno ve solo lo suyo. Es la prueba obligatoria de la academia |
 | **Mensaje duplicado** | El mismo `externalId` dos veces produce una sola respuesta |
 | **Botones revalidados** | El cliente usa el id del botón "Listo" de la caja y no pasa nada. La caja toca dos veces y el pedido cambia una sola vez |
-| **Simulador cerrado en producción** | Con el entorno `Production`, `/api/v1/simulator/*` responde 404 |
+| **Simulador cerrado en producción y por el túnel** | Con el entorno `Production`, `/api/v1/simulator/*` responde 404; en `Development`, también si llega por el túnel del webhook, con otra dirección como host |
 | **Contrato OpenAPI** | El documento generado debe ser igual al guardado en el repositorio. Una sola prueba protege todo el contrato |
 | **Enums y `check`** | Cada enum de C# coincide con el `check` de su columna en la base, como en la academia. Si se agrega un valor sin su migración, guardar falla en segundo plano y la persona solo recibe "Perdone, ¿me lo repite?" |
-| *Paso 3:* webhook | Firma inválida → 401; válida → se guarda y responde 200; canal desconocido → 200 y se ignora |
+| Webhook | Firma inválida → 401; válida → se guarda, responde 200 y la respuesta sale por WhatsApp con el token del canal; canal desconocido, o con otro WABA → 200 y se ignora |
+| Canal de cada destinatario | El cliente pide por WhatsApp; la caja, que escribió una vez desde el simulador, recibe ahí la comanda, y su "Listo" le llega al cliente por WhatsApp. Nada de la caja sale por WhatsApp (`docs/architecture.md`, sección 7) |
+| Reintento de envíos a WhatsApp | Un envío que falla en el camino (la conexión se corta, o Meta responde 5xx o 429) se repite hasta que llega; uno que Meta rechaza por su contenido (otro 4xx) no se repite y queda `FAILED` |
 
 ## 4. Lo que no se prueba a propósito
 
 - Cada regla de validación por separado: la cubren la prueba del contrato y la de punta a punta.
 - El mapeo de EF: lo recorre la prueba de punta a punta.
 - El transporte SSE: las pruebas leen el historial con `GET /api/v1/simulator/messages`, y el SSE se revisa a ojo en el simulador.
+- Juntar los textos seguidos del cliente: depende del reloj, así que las pruebas no esperan (`Agent:WaitForMoreSeconds` en 0) y se revisa a ojo con el modelo real.
 - La arquitectura: la API es un solo proyecto. La interfaz tiene su propia sección (6).
 - El inventario manual de pruebas de la academia: su costo hoy no se justifica.
 
@@ -80,5 +83,5 @@ Cómo se corren, cómo se juzga cada conversación y qué cuenta como invento es
 | | POC | Academia | **Qinti v0.1** |
 |---|---|---|---|
 | Unitarias | ~24 | 56 | **~7**, con tablas de casos |
-| Integración | ~64 | 465 | **~8**, más 1 con WhatsApp |
+| Integración | ~64 | 465 | **~8**, más 3 con WhatsApp |
 | Tiempo estimado | — | — | Unitarias en menos de 1 s; integración en unos 30 s, casi todo por el arranque del contenedor |

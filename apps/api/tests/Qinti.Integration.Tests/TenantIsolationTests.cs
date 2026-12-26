@@ -34,8 +34,11 @@ public sealed class TenantIsolationTests(DatabaseFixture db)
             Assert.Empty(await VisibleToPostgresAsync(beforeKnowingTheBusiness, table, "tenant_id"));
         }
 
-        Assert.Equal(a.TenantId, await ResolveChannelAsync(beforeKnowingTheBusiness, "SIMULATOR", a.ChannelId));
-        Assert.Null(await ResolveChannelAsync(beforeKnowingTheBusiness, "WHATSAPP", a.ChannelId));
+        Assert.Equal(a.TenantId, await ResolveChannelAsync(beforeKnowingTheBusiness, "SIMULATOR", a.ChannelId.ToString(), wabaId: null));
+        Assert.Null(await ResolveChannelAsync(beforeKnowingTheBusiness, "WHATSAPP", a.ChannelId.ToString(), wabaId: null));
+        Assert.Equal(a.TenantId, await ResolveChannelAsync(beforeKnowingTheBusiness, "WHATSAPP", a.WhatsAppPhoneNumberId, a.WabaId));
+        Assert.Null(await ResolveChannelAsync(beforeKnowingTheBusiness, "WHATSAPP", a.WhatsAppPhoneNumberId, wabaId: null));
+        Assert.Null(await ResolveChannelAsync(beforeKnowingTheBusiness, "WHATSAPP", a.WhatsAppPhoneNumberId, "200000000000999"));
     }
 
     [Fact]
@@ -110,9 +113,9 @@ public sealed class TenantIsolationTests(DatabaseFixture db)
         return context.Database.SqlQueryRaw<Guid>(sql).ToListAsync();
     }
 
-    private static Task<Guid?> ResolveChannelAsync(AppDbContext context, string kind, Guid channelId) =>
+    private static Task<Guid?> ResolveChannelAsync(AppDbContext context, string kind, string externalId, string? wabaId) =>
         context.Database
-            .SqlQuery<Guid?>($"select tenant_id as \"Value\" from public.resolve_channel({kind}, {channelId.ToString()})")
+            .SqlQuery<Guid?>($"select tenant_id as \"Value\" from public.resolve_channel({kind}, {externalId}, {wabaId})")
             .SingleOrDefaultAsync();
 
     private static async Task<List<Guid>> VisibleToEfAsync(AppDbContext context) =>

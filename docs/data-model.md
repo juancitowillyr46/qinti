@@ -42,7 +42,7 @@ tenants ─┬─ tenant_members ── member_roles
 | Campo | Tipo y regla | Descripción | Ejemplo |
 |---|---|---|---|
 | `name` | text, obligatorio | Nombre comercial | Comedor Doña Rosa |
-| `status` | ACTIVE, SUSPENDED | Suspendido: el agente solo responde un mensaje fijo | ACTIVE |
+| `status` | ACTIVE, SUSPENDED | Suspendido: el agente solo responde un mensaje fijo (por ahora sus mensajes se descartan; lista de ideas de `PLAN.md`) | ACTIVE |
 | `timezone` | text (IANA) | Define el día de servicio | America/Bogota |
 | `greeting_text` | text | Saludo fijo (decisión 13) | Gracias por comunicarse con Comedor Doña Rosa. Cuéntenos por favor en qué podemos servirle. |
 | `delivery_fee` | integer ≥ 0 | Domicilio fijo (v0.1) | 3000 |
@@ -68,8 +68,8 @@ tenants ─┬─ tenant_members ── member_roles
 | Campo | Tipo y regla | Descripción | Ejemplo |
 |---|---|---|---|
 | `kind` | WHATSAPP, SIMULATOR | | WHATSAPP |
-| `external_id` | text, **único en todo el sistema** | `phone_number_id` de Meta; en un canal SIMULATOR, el `id` del propio canal (lo exige un `check`). **De aquí sale el negocio**, con `resolve_channel(kind, external_id)` | 100000000000001 |
-| `waba_id` | text opcional | Cuenta de WhatsApp Business; sirve como segunda comprobación | 200000000000001 |
+| `external_id` | text, **único en todo el sistema** | `phone_number_id` de Meta; en un canal SIMULATOR, el `id` del propio canal (lo exige un `check`). **De aquí sale el negocio**, con `resolve_channel(kind, external_id, waba_id)` | 100000000000001 |
+| `waba_id` | text opcional | Cuenta de WhatsApp Business. Segunda comprobación: `resolve_channel` la compara con la de la notificación firmada de Meta. Vacío en un canal SIMULATOR | 200000000000001 |
 | `display_phone` | text | Número visible del negocio | +573000000001 |
 | `status` | ACTIVE, DISABLED | | ACTIVE |
 | `access_token_ref` | text | **Nombre** del secreto que guarda el token, nunca el token | whatsapp-token-dona-rosa |

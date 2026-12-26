@@ -36,7 +36,7 @@ Le recuerda una sola vez a los 15 minutos. Si no responde, no insiste. *(Demo: e
 ## Pagos y cierre
 
 **¿Qinti verifica los pagos?**
-No. Recibe la captura del comprobante y pasa el pedido a preparación; usted cruza las transferencias con su app del banco una vez al día. El riesgo de un comprobante falso lo asume el negocio, como hoy. *(Decisión 13.)*
+Qinti no: lo verifica una persona del negocio. Qinti recibe la captura del comprobante y pasa el pedido a preparación. A la caja, o a usted si lo prefiere, le llega la foto para revisar en su app del banco que el dinero llegó, y con un botón aprueba el pago. Sin esa aprobación el pedido no sale ni se entrega, así que no se entrega comida sin pago. *(Para el piloto; decisión 13. La demo todavía muestra el flujo anterior.)*
 
 **¿Qué formas de pago acepta?**
 Las que usted use: Nequi, Bancolombia o efectivo (al recibir o al recoger). *(Demo: botones de pago en los escenarios 1, 2 y 7.)*

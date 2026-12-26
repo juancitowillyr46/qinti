@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Qinti.Api.Domain;
 using Qinti.Api.Infrastructure.Database;
@@ -104,7 +103,7 @@ public sealed class DeliveryTests(DatabaseFixture db)
         await SayAsync(business, Marta, "Un churrasco para recoger, a nombre de Marta Gómez");
         await TapAsync(business, Marta, "Nequi");
         await SendReceiptAsync(business, Marta);
-        string ready = await ButtonIdAsync(business, TestBusiness.Cashier, "Listo");
+        string ready = await db.Api.ButtonIdAsync(business.ChannelId, TestBusiness.Cashier, "Listo");
         await TapIdAsync(business, Marta, ready);
         await TapIdAsync(business, TestBusiness.Courier, ready);
         await TapIdAsync(another, TestBusiness.Cashier, ready);
@@ -166,9 +165,8 @@ public sealed class DeliveryTests(DatabaseFixture db)
         await db.Api.MessagesWhenAnsweredAsync(business.ChannelId, phone);
     }
 
-    // As a person does it: the button with that title in the latest message of the chat that brought it.
     private async Task TapAsync(TestBusiness business, string phone, string title) =>
-        await TapIdAsync(business, phone, await ButtonIdAsync(business, phone, title), title);
+        await TapIdAsync(business, phone, await db.Api.ButtonIdAsync(business.ChannelId, phone, title), title);
 
     private async Task TapIdAsync(TestBusiness business, string phone, string buttonId, string title = "Listo")
     {
@@ -182,31 +180,7 @@ public sealed class DeliveryTests(DatabaseFixture db)
         await db.Api.MessagesWhenAnsweredAsync(business.ChannelId, phone);
     }
 
-    private async Task<string> ButtonIdAsync(TestBusiness business, string phone, string title)
-    {
-        string? id = (await db.Api.MessagesWhenAnsweredAsync(business.ChannelId, phone))
-            .Reverse()
-            .Where(m => m.GetProperty("buttons").ValueKind == JsonValueKind.Array)
-            .SelectMany(m => m.GetProperty("buttons").EnumerateArray())
-            .Where(b => b.GetProperty("title").GetString() == title)
-            .Select(b => b.GetProperty("id").GetString())
-            .FirstOrDefault();
-        Assert.True(id is not null, $"Qinti did not send {phone} a button [{title}].");
-        return id;
-    }
-
-    // "IN text" and "OUT text", with the titles of the buttons Qinti sent.
-    private async Task<string[]> ChatAsync(TestBusiness business, string phone) =>
-    [
-        .. (await db.Api.MessagesWhenAnsweredAsync(business.ChannelId, phone)).Select(m =>
-        {
-            string text = m.GetProperty("text").GetString() ?? m.GetProperty("kind").GetString()!;
-            string buttons = m.GetProperty("buttons") is { ValueKind: JsonValueKind.Array } sent
-                ? " " + string.Join(' ', sent.EnumerateArray().Select(b => $"[{b.GetProperty("title").GetString()}]"))
-                : "";
-            return $"{m.GetProperty("direction").GetString()} {text}{buttons}";
-        }),
-    ];
+    private Task<string[]> ChatAsync(TestBusiness business, string phone) => db.Api.ChatWhenAnsweredAsync(business.ChannelId, phone, withButtons: true);
 
     private static async Task<SavedOrder> TodaysOrderAsync(AppDbContext context) =>
         await context.Orders.Where(o => o.ServiceDate == Today)
